@@ -29,6 +29,7 @@ export const ApplicationFrameworkProvider = observer(
     simple?: boolean | undefined;
     enableTransitions?: boolean | undefined;
     customFonts?: string | undefined;
+    enableResponsiveLayout?: boolean | undefined;
     disableVirtualAssistant?: boolean | undefined;
   }) => {
     const {
@@ -36,6 +37,7 @@ export const ApplicationFrameworkProvider = observer(
       simple,
       enableTransitions,
       customFonts,
+      enableResponsiveLayout,
       disableVirtualAssistant,
     } = props;
     const platform = useApplicationPlatform();
@@ -58,6 +60,7 @@ export const ApplicationFrameworkProvider = observer(
         <SimpleApplicationComponentFrameworkProvider
           enableTransitions={enableTransitions}
           customFonts={customFonts}
+          enableResponsiveLayout={enableResponsiveLayout}
         >
           {children}
         </SimpleApplicationComponentFrameworkProvider>
@@ -67,6 +70,7 @@ export const ApplicationFrameworkProvider = observer(
       <ApplicationComponentFrameworkProvider
         enableTransitions={enableTransitions}
         customFonts={customFonts}
+        enableResponsiveLayout={enableResponsiveLayout}
         disableVirtualAssistant={disableVirtualAssistant}
       >
         {children}

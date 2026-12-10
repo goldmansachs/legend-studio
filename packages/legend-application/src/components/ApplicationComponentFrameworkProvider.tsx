@@ -123,12 +123,14 @@ export const ApplicationComponentFrameworkProvider = observer(
     children: React.ReactNode;
     enableTransitions?: boolean | undefined;
     customFonts?: string | undefined;
+    enableResponsiveLayout?: boolean | undefined;
     disableVirtualAssistant?: boolean | undefined;
   }) => {
     const {
       children,
       enableTransitions,
       customFonts,
+      enableResponsiveLayout,
       disableVirtualAssistant,
     } = props;
     const applicationStore = useApplicationStore();
@@ -187,6 +189,7 @@ export const ApplicationComponentFrameworkProvider = observer(
       <LegendStyleProvider
         enableTransitions={enableTransitions}
         customFonts={customFonts}
+        enableResponsiveLayout={enableResponsiveLayout}
       >
         <BlockingAlert />
         <ActionAlert />
@@ -241,8 +244,10 @@ export const SimpleApplicationComponentFrameworkProvider = observer(
     children: React.ReactNode;
     enableTransitions?: boolean | undefined;
     customFonts?: string | undefined;
+    enableResponsiveLayout?: boolean | undefined;
   }) => {
-    const { children, enableTransitions, customFonts } = props;
+    const { children, enableTransitions, customFonts, enableResponsiveLayout } =
+      props;
     const applicationStore = useApplicationStore();
     const disableContextMenu: React.MouseEventHandler = (event) => {
       event.stopPropagation();
@@ -276,6 +281,7 @@ export const SimpleApplicationComponentFrameworkProvider = observer(
       <LegendStyleProvider
         enableTransitions={enableTransitions}
         customFonts={customFonts}
+        enableResponsiveLayout={enableResponsiveLayout}
       >
         <BackendOverridesDialog />
         <DndProvider backend={HTML5Backend}>
