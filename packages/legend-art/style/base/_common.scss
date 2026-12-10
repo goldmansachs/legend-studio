@@ -226,3 +226,10 @@
   position: absolute;
   z-index: 1;
 }
+
+// NOTE: iOS enlarges text when a phone rotates to landscape and flashes a grey
+// box on every tap, neither of which the responsive layout wants.
+body.legend-responsive {
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}

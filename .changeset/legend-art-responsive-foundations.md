@@ -1,0 +1,6 @@
+---
+'@finos/legend-art': patch
+'@finos/legend-dev-utils': patch
+---
+
+Add an opt-in responsive layout foundation. `@finos/legend-art` exports `LEGEND_BREAKPOINTS`, which the MUI theme now reads its breakpoints from (values unchanged); the `useIsResponsiveLayoutEnabled`, `useIsCompactLayout`, `useIsPhoneLayout`, `useIsCoarsePointer` and `useResponsiveDialogProps` hooks; and `scss/_breakpoints.scss` with the `$legend-breakpoints` map and the `responsiveLayout`, `responsiveDown`, `responsiveRootDown`, `touch` and `touchTarget` mixins. `LegendStyleProvider` accepts `enableResponsiveLayout`: while it is set, `document.body` gets the `legend-responsive` class before the first paint, the mixin rules apply, the hooks report the viewport, full screen dialogs are padded by the device safe-area insets, iOS neither enlarges text on rotation nor highlights taps, and `--legend-keyboard-inset` on `document.body` tracks the height the on-screen keyboard covers (0 while the page is zoomed, so keep form fields at 16px or more on touch screens, below which iOS zooms in on focus); while it is not set (the default) every hook returns `false` and nothing changes. `@finos/legend-dev-utils` adds the opt-in `jest/mockMatchMedia` helper, which installs a `window.matchMedia` for width and pointer queries driven by `setViewportWidth`, `setPointer` and `resetViewport`.

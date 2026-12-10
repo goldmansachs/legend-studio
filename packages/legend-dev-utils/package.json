@@ -27,6 +27,7 @@
     "./jest/setupDOMPolyfills": "./jest/setupDOMPolyfills.js",
     "./jest/setupResizeObserverPolyfill": "./jest/setupResizeObserverPolyfill.js",
     "./jest/mockCanvas": "./jest/mockCanvas.js",
+    "./jest/mockMatchMedia": "./jest/mockMatchMedia.js",
     "./jest/testUtils": "./jest/testUtils.js",
     "./mocks/fileMock": "./mocks/fileMock.js",
     "./ChangesetUtils": "./ChangesetUtils.js",
