@@ -27,7 +27,7 @@ Layout checks live in [`LayoutAssertions.ts`](./src/support/LayoutAssertions.ts)
 | `ipad-portrait`       | iPad (gen 7), 810 px              | WebKit   | compact                 |
 | `ipad-landscape`      | iPad (gen 7), 1080 px             | WebKit   | wide                    |
 
-The layout is compact below 900 px: `COMPACT_LAYOUT_BREAKPOINT` mirrors the `md` entry of `LEGEND_BREAKPOINTS` in `@finos/legend-art` (`src/utils/ResponsiveLayout.tsx`) and of `$legend-breakpoints` in `scss/_breakpoints.scss`, so change all three together. Tests that only apply to one layout skip themselves on the other. WebKit on Linux is not Safari or Edge on iOS: real devices are still needed before a release.
+The layout is compact below 900 px and phone below 600 px: `COMPACT_LAYOUT_BREAKPOINT` and `PHONE_LAYOUT_BREAKPOINT` mirror the `md` and `sm` entries of `LEGEND_BREAKPOINTS` in `@finos/legend-art` (`src/utils/ResponsiveLayout.tsx`) and of `$legend-breakpoints` in `scss/_breakpoints.scss`, so change them together. Tests that only apply to one layout skip themselves on the other. WebKit on Linux is not Safari or Edge on iOS: real devices are still needed before a release.
 
 ## Running the tests
 

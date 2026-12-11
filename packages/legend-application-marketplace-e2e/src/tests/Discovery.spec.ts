@@ -21,6 +21,7 @@ import {
   type MarketplaceBackends,
 } from '../support/MarketplaceSetup.js';
 import {
+  DATA_SPACE_SEARCH_PAGE_COUNT,
   DATA_SPACE_SEARCH_TOTAL_COUNT,
   getExampleDataSpaceTitle,
 } from '../support/SearchAnswers.js';
@@ -29,11 +30,14 @@ import {
   expectNotObscured,
   expectTouchTarget,
   isCompactViewport,
+  isPhoneViewport,
 } from '../support/LayoutAssertions.js';
 
 const SEARCH_QUERY = 'prices';
 
 const SIDEBAR_SELECTOR = '.marketplace-lakehouse-search-results__sidebar';
+
+const LIST_VIEW_SELECTOR = '.marketplace-lakehouse-search-results__list-view';
 
 const getFiltersButton = (page: Page) =>
   page.getByRole('button', { name: /^Filters/u });
@@ -73,6 +77,12 @@ test.describe('with the responsive layout on', () => {
       ({ viewport }) => !isCompactViewport(viewport),
       'the filters sheet only shows below the compact breakpoint',
     );
+
+    test('the search results load without horizontal overflow', async ({
+      page,
+    }) => {
+      await expectNoHorizontalOverflow(page.locator('.app'));
+    });
 
     test('a filters button replaces the sidebar', async ({ page }) => {
       await expect(page.locator(SIDEBAR_SELECTOR)).toHaveCount(0);
@@ -119,6 +129,45 @@ test.describe('with the responsive layout on', () => {
       await page.keyboard.press('Escape');
       await expect(getFiltersSheet(page)).toBeHidden();
       await expect(getFiltersButton(page)).toBeFocused();
+    });
+  });
+
+  test.describe('on a phone viewport', () => {
+    test.skip(
+      ({ viewport }) => !isPhoneViewport(viewport),
+      'the grid view and full pagination only go away below the phone breakpoint',
+    );
+
+    test('the results offer only the tile and list views', async ({ page }) => {
+      await expectTouchTarget(page.getByTitle('Tile View', { exact: true }));
+      await expectTouchTarget(page.getByTitle('List View', { exact: true }));
+      await expect(page.getByTitle('Grid View', { exact: true })).toHaveCount(
+        0,
+      );
+    });
+
+    test('the list view and compact pagination fit the screen', async ({
+      page,
+    }) => {
+      await page.getByTitle('List View', { exact: true }).click();
+      await expect(page.locator(LIST_VIEW_SELECTOR)).toBeVisible();
+      await expect(
+        page.getByText(getExampleDataSpaceTitle(1), { exact: true }),
+      ).toBeVisible();
+
+      await expect(page.getByText('Items per page:')).toHaveCount(0);
+      await expect(
+        page.getByRole('button', { name: 'Go to first page' }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole('button', {
+          name: `Go to page ${DATA_SPACE_SEARCH_PAGE_COUNT}`,
+        }),
+      ).toBeVisible();
+      await expectTouchTarget(
+        page.getByRole('button', { name: 'Go to next page' }),
+      );
+      await expectNoHorizontalOverflow(page.locator('.app'));
     });
   });
 

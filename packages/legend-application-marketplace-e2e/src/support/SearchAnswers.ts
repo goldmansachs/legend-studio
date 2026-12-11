@@ -19,6 +19,9 @@ export const DATA_SPACE_SEARCH_TOTAL_COUNT = 60;
 
 const DATA_SPACE_SEARCH_PAGE_SIZE = 12;
 
+export const DATA_SPACE_SEARCH_PAGE_COUNT =
+  DATA_SPACE_SEARCH_TOTAL_COUNT / DATA_SPACE_SEARCH_PAGE_SIZE;
+
 const DATA_SPACE_GROUP_ID = 'com.example.dataspaces';
 const DATA_SPACE_ARTIFACT_ID = 'example-dataspaces';
 const DATA_SPACE_VERSION_ID = '1.0.0';
@@ -53,7 +56,7 @@ export const DATA_SPACE_SEARCH_RESPONSE = {
   }),
   metadata: {
     total_count: DATA_SPACE_SEARCH_TOTAL_COUNT,
-    num_pages: DATA_SPACE_SEARCH_TOTAL_COUNT / DATA_SPACE_SEARCH_PAGE_SIZE,
+    num_pages: DATA_SPACE_SEARCH_PAGE_COUNT,
     page_size: DATA_SPACE_SEARCH_PAGE_SIZE,
     page_number: 1,
     next_page_number: 2,

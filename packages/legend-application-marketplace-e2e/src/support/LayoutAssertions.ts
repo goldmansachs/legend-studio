@@ -22,11 +22,17 @@ import { expect, type Locator, type ViewportSize } from '@playwright/test';
  */
 export const COMPACT_LAYOUT_BREAKPOINT = 900;
 
+/** The width `useIsPhoneLayout` turns phone below: the `sm` entry, kept in sync the same way. */
+export const PHONE_LAYOUT_BREAKPOINT = 600;
+
 /** The smallest size, in CSS pixels, of a control people tap. */
 export const MIN_TOUCH_TARGET_SIZE = 44;
 
 export const isCompactViewport = (viewport: ViewportSize | null): boolean =>
   viewport !== null && viewport.width < COMPACT_LAYOUT_BREAKPOINT;
+
+export const isPhoneViewport = (viewport: ViewportSize | null): boolean =>
+  viewport !== null && viewport.width < PHONE_LAYOUT_BREAKPOINT;
 
 /** Fails when the element's content is wider than the element or the element spills past the viewport. */
 export const expectNoHorizontalOverflow = async (
