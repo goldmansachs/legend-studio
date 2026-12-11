@@ -127,6 +127,9 @@ export const LegendMarketplaceCard = (props: {
             onMouseLeave={
               moreInfoPreview !== undefined ? hideMoreInfo : undefined
             }
+            onFocus={
+              isCoarsePointer ? () => setIsMoreInfoVisible(true) : undefined
+            }
           >
             <div className="legend-marketplace-card__more-info__content">
               {moreInfo}
@@ -202,7 +205,7 @@ export const LegendMarketplaceCard = (props: {
         <IconButton
           ref={moreInfoToggleRef}
           className="legend-marketplace-card__more-info-toggle"
-          aria-label="More info"
+          aria-label={isMoreInfoVisible ? 'Hide details' : 'Show details'}
           aria-expanded={isMoreInfoVisible}
           aria-controls={moreInfoId}
           onClick={() => setIsMoreInfoVisible(!isMoreInfoVisible)}

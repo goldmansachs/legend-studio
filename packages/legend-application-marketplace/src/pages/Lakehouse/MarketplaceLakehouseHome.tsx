@@ -300,11 +300,15 @@ export const MarketplaceLakehouseHome = observer(() => {
               slidesPerView={1}
               navigation={false}
               pagination={{ clickable: true }}
-              autoplay={{
-                delay: 5000,
-                disableOnInteraction: isCoarsePointer,
-                pauseOnMouseEnter: true,
-              }}
+              autoplay={
+                isCoarsePointer
+                  ? false
+                  : {
+                      delay: 5000,
+                      disableOnInteraction: false,
+                      pauseOnMouseEnter: true,
+                    }
+              }
               onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
               className="marketplace-lakehouse-home__carousel"
             >

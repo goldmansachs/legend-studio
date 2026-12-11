@@ -535,7 +535,7 @@ const setUpHomePageForPointer = async (options: {
 const hasSwiper = (element: Element): element is Element & { swiper: Swiper } =>
   'swiper' in element;
 
-const getCarouselDisableOnInteraction = (): boolean | undefined => {
+const getCarouselSwiper = (): Swiper => {
   const carousel = guaranteeNonNullable(
     document.querySelector('.marketplace-lakehouse-home__carousel'),
     'expected the home page to render its carousel',
@@ -543,55 +543,60 @@ const getCarouselDisableOnInteraction = (): boolean | undefined => {
   if (!hasSwiper(carousel)) {
     throw new Error('expected the carousel to hold its Swiper instance');
   }
-  const autoplay = carousel.swiper.params.autoplay;
-  return typeof autoplay === 'object'
-    ? autoplay.disableOnInteraction
-    : undefined;
+  return carousel.swiper;
 };
 
-test('stops the carousel autoplay after a touch interaction on a coarse pointer', async () => {
+const MORE_INFO_TOGGLE_NAME = /^(?:Show|Hide) details$/;
+
+const getTrendingCardToggle = (): HTMLElement =>
+  within(
+    guaranteeNonNullable(
+      screen
+        .getByText('Trending Product Alpha')
+        .closest<HTMLElement>('.legend-marketplace-card'),
+      'expected the trending product to render as a card',
+    ),
+  ).getByRole('button', { name: MORE_INFO_TOGGLE_NAME });
+
+test('does not autoplay the carousel on a coarse pointer, even after a card toggle tap', async () => {
   await setUpHomePageForPointer({
     pointer: 'coarse',
     enableResponsiveLayout: true,
   });
 
-  expect(getCarouselDisableOnInteraction()).toBe(true);
+  expect(getCarouselSwiper().autoplay.running).toBe(false);
+  fireEvent.click(getTrendingCardToggle());
+  expect(getCarouselSwiper().autoplay.running).toBe(false);
 });
 
-test('keeps the carousel autoplay running after an interaction on a fine pointer', async () => {
+test('autoplays the carousel on a fine pointer', async () => {
   await setUpHomePageForPointer({
     pointer: 'fine',
     enableResponsiveLayout: true,
   });
 
-  expect(getCarouselDisableOnInteraction()).toBe(false);
+  expect(getCarouselSwiper().autoplay.running).toBe(true);
 });
 
-test('keeps the carousel autoplay running on a coarse pointer while the responsive layout is off', async () => {
+test('autoplays the carousel and offers no card toggle on a coarse pointer while the responsive layout is off', async () => {
   await setUpHomePageForPointer({
     pointer: 'coarse',
     enableResponsiveLayout: false,
   });
 
-  expect(getCarouselDisableOnInteraction()).toBe(false);
-  expect(screen.queryAllByRole('button', { name: 'More info' })).toHaveLength(
-    0,
-  );
+  expect(getCarouselSwiper().autoplay.running).toBe(true);
+  expect(
+    screen.queryAllByRole('button', { name: MORE_INFO_TOGGLE_NAME }),
+  ).toHaveLength(0);
 });
 
-test('opens a home card panel from its More info toggle on a coarse pointer', async () => {
+test('opens a home card panel from its details toggle on a coarse pointer', async () => {
   await setUpHomePageForPointer({
     pointer: 'coarse',
     enableResponsiveLayout: true,
   });
 
-  const card = guaranteeNonNullable(
-    screen
-      .getByText('Trending Product Alpha')
-      .closest<HTMLElement>('.legend-marketplace-card'),
-    'expected the trending product to render as a card',
-  );
-  const toggle = within(card).getByRole('button', { name: 'More info' });
+  const toggle = getTrendingCardToggle();
   fireEvent.click(toggle);
 
   expect(toggle.getAttribute('aria-expanded')).toBe('true');

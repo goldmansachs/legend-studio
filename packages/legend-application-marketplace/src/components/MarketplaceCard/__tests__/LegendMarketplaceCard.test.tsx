@@ -43,7 +43,12 @@ const renderCard = (options: {
       <LegendMarketplaceCard
         size="large"
         content={<span>Card content</span>}
-        moreInfo={<span>{MORE_INFO_TEXT}</span>}
+        moreInfo={
+          <>
+            <span>{MORE_INFO_TEXT}</span>
+            <button>Panel action</button>
+          </>
+        }
         moreInfoPreview={options.moreInfoPreview}
         onClick={onClick}
       />
@@ -61,11 +66,13 @@ const getMoreInfoPanel = (): HTMLElement =>
     'expected the card to render its more info panel',
   );
 
+const MORE_INFO_TOGGLE_NAME = /^(?:Show|Hide) details$/;
+
 const queryMoreInfoToggle = (): HTMLElement | null =>
-  screen.queryByRole('button', { name: 'More info' });
+  screen.queryByRole('button', { name: MORE_INFO_TOGGLE_NAME });
 
 const getMoreInfoToggle = (): HTMLElement =>
-  screen.getByRole('button', { name: 'More info' });
+  screen.getByRole('button', { name: MORE_INFO_TOGGLE_NAME });
 
 /** MUI's click-away listener ignores clicks until a tick after it mounts. */
 const activateClickAwayListener = (): Promise<void> =>
@@ -107,15 +114,18 @@ describe(unitTest('LegendMarketplaceCard more info'), () => {
     await activateClickAwayListener();
 
     const toggle = getMoreInfoToggle();
+    expect(toggle.getAttribute('aria-label')).toBe('Show details');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(toggle.getAttribute('aria-controls')).toBe(getMoreInfoPanel().id);
 
     fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-label')).toBe('Hide details');
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(getMoreInfoPanel().classList).toContain(VISIBLE_PANEL_CLASS);
 
     fireEvent.touchEnd(toggle);
     fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-label')).toBe('Show details');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(getMoreInfoPanel().classList).not.toContain(VISIBLE_PANEL_CLASS);
     expect(onClick).not.toHaveBeenCalled();
@@ -147,6 +157,29 @@ describe(unitTest('LegendMarketplaceCard more info'), () => {
     fireEvent.click(screen.getByRole('button', { name: 'Outside' }));
     expect(getMoreInfoPanel().classList).not.toContain(VISIBLE_PANEL_CLASS);
     expect(getMoreInfoToggle().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  test('opens on a coarse pointer when focus moves into the collapsed panel', () => {
+    renderCard({
+      pointer: 'coarse',
+      enableResponsiveLayout: true,
+      moreInfoPreview: 'large',
+    });
+
+    act(() => screen.getByRole('button', { name: 'Panel action' }).focus());
+    expect(getMoreInfoPanel().classList).toContain(VISIBLE_PANEL_CLASS);
+    expect(getMoreInfoToggle().getAttribute('aria-expanded')).toBe('true');
+  });
+
+  test('leaves the panel closed on focus on a fine pointer', () => {
+    renderCard({
+      pointer: 'fine',
+      enableResponsiveLayout: true,
+      moreInfoPreview: 'large',
+    });
+
+    act(() => screen.getByRole('button', { name: 'Panel action' }).focus());
+    expect(getMoreInfoPanel().classList).not.toContain(VISIBLE_PANEL_CLASS);
   });
 
   test('offers the toggle when the panel has no preview', () => {
