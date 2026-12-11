@@ -21,12 +21,12 @@
     "clean:cache": "rimraf \"build\"",
     "lint:js": "cross-env NODE_ENV=production eslint --cache --cache-location ./build/.eslintcache --report-unused-disable-directives --parser-options=project:\"./tsconfig.json\",requireConfigFile:false \"./src/**/*.{js,ts,tsx}\"",
     "test:e2e": "playwright test",
-    "test:e2e:chromium": "playwright test --project=desktop-chrome --project=pixel-7",
+    "test:e2e:chromium": "playwright test --project=desktop-chrome --project=pixel-7 --project=galaxy-s8",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:report": "playwright show-report build/playwright-report",
     "test:e2e:setup": "playwright install chromium webkit",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:webkit": "playwright test --project=iphone-se --project=iphone-13 --project=ipad-portrait --project=ipad-landscape"
+    "test:e2e:webkit": "playwright test --project=iphone-se --project=iphone-13 --project=iphone-13-landscape --project=ipad-portrait --project=ipad-landscape"
   },
   "devDependencies": {
     "@finos/legend-dev-utils": "workspace:*",

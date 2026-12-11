@@ -51,12 +51,20 @@ export default defineConfig({
       use: { ...devices['Pixel 7'] },
     },
     {
+      name: 'galaxy-s8',
+      use: { ...devices['Galaxy S8'] },
+    },
+    {
       name: 'iphone-se',
       use: { ...devices['iPhone SE'] },
     },
     {
       name: 'iphone-13',
       use: { ...devices['iPhone 13'] },
+    },
+    {
+      name: 'iphone-13-landscape',
+      use: { ...devices['iPhone 13 landscape'] },
     },
     {
       name: 'ipad-portrait',

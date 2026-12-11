@@ -16,14 +16,16 @@ Layout checks live in [`LayoutAssertions.ts`](./src/support/LayoutAssertions.ts)
 
 ## Device projects
 
-| Project          | Device                  | Browser  | Layout with the flag on |
-| ---------------- | ----------------------- | -------- | ----------------------- |
-| `desktop-chrome` | Desktop Chrome, 1280 px | Chromium | wide                    |
-| `pixel-7`        | Pixel 7, 412 px         | Chromium | compact                 |
-| `iphone-se`      | iPhone SE, 320 px       | WebKit   | compact                 |
-| `iphone-13`      | iPhone 13, 390 px       | WebKit   | compact                 |
-| `ipad-portrait`  | iPad (gen 7), 810 px    | WebKit   | compact                 |
-| `ipad-landscape` | iPad (gen 7), 1080 px   | WebKit   | wide                    |
+| Project               | Device                            | Browser  | Layout with the flag on |
+| --------------------- | --------------------------------- | -------- | ----------------------- |
+| `desktop-chrome`      | Desktop Chrome, 1280 px           | Chromium | wide                    |
+| `pixel-7`             | Pixel 7, 412 px                   | Chromium | compact                 |
+| `galaxy-s8`           | Galaxy S8, 360 px                 | Chromium | compact                 |
+| `iphone-se`           | iPhone SE, 320 px                 | WebKit   | compact                 |
+| `iphone-13`           | iPhone 13, 390 px                 | WebKit   | compact                 |
+| `iphone-13-landscape` | iPhone 13 landscape, 750 x 342 px | WebKit   | compact                 |
+| `ipad-portrait`       | iPad (gen 7), 810 px              | WebKit   | compact                 |
+| `ipad-landscape`      | iPad (gen 7), 1080 px             | WebKit   | wide                    |
 
 The layout is compact below 900 px: `COMPACT_LAYOUT_BREAKPOINT` mirrors `LEGEND_BREAKPOINTS.md` in `@finos/legend-art`'s `src/utils/ResponsiveLayout.tsx`, so change both together. Tests that only apply to one layout skip themselves on the other. WebKit on Linux is not Safari or Edge on iOS: real devices are still needed before a release.
 
