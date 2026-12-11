@@ -230,7 +230,6 @@ $-carousel-bullet-touch-inset: calc((44px - #{$-carousel-bullet-size}) / 2);
       padding: 0.3rem;
       border-radius: 50%;
 
-      // keeps the larger button inside the banner's side padding
       @include touch {
         right: 0.6rem;
       }

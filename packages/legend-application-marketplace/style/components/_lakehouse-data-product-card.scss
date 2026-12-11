@@ -173,7 +173,6 @@
       opacity: 1;
     }
 
-    // the card's More info toggle takes the bottom-right corner on touch
     @include touch {
       right: auto;
       left: 10px;

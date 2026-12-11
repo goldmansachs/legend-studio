@@ -193,7 +193,6 @@ $-more-info-toggle-offset: 0.8rem;
 
     @include touch {
       transform: none;
-      box-shadow: var(--legend-marketplace-card-shadow);
     }
   }
 }
