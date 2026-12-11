@@ -63,14 +63,12 @@ import {
   UserRenderer,
   getOrganizationalScopeTypeName,
   getOrganizationalScopeTypeDetails,
-  stringifyOrganizationalScope,
   DataAccessRequestViewer,
 } from '@finos/legend-extension-dsl-data-product';
 import {
   CONTRACT_ACTION,
   LegendMarketplaceTelemetryHelper,
 } from '../../../__lib__/LegendMarketplaceTelemetryHelper.js';
-import { formatOrderDate } from '../../../stores/orders/OrderHelpers.js';
 import {
   ContractCreatedByUserDetails,
   type EntitlementsDashboardState,
@@ -82,7 +80,14 @@ import {
   ROW_KIND_REQUEST,
   getSelectedRowId,
   getSelectedContractGuid,
-  getPendingTaskAccessPointGroup,
+  getAccessRequestAccessPointGroup,
+  getAccessRequestBusinessJustification,
+  getAccessRequestConsumerType,
+  getAccessRequestCreatedTime,
+  getAccessRequestDataProduct,
+  getAccessRequestDateCreated,
+  getAccessRequestRequester,
+  getPendingTaskTargetUser,
   PendingTaskTargetUserRenderer,
   useSelectedViewerState,
   useGetDataProductUrl,
@@ -508,25 +513,23 @@ export const EntitlementsPendingTasksDashboard = observer(
           colId: 'dateCreated',
           valueGetter: (params) => {
             const contractId = params.data?.accessRequestId;
-            const createdAt = pendingTaskContracts.find(
-              (c) => c.guid === contractId,
-            )?.createdAt;
-            return formatOrderDate(createdAt) ?? 'Unknown';
+            return getAccessRequestDateCreated(
+              pendingTaskContracts.find((c) => c.guid === contractId),
+            );
           },
           sortable: true,
           sort: 'desc',
           comparator: (_, __, val1, val2) => {
             const contractId1 = val1.data?.accessRequestId;
             const contractId2 = val2.data?.accessRequestId;
-            const createdAt1 = pendingTaskContracts.find(
-              (c) => c.guid === contractId1,
-            )?.createdAt;
-            const createdAt2 = pendingTaskContracts.find(
-              (c) => c.guid === contractId2,
-            )?.createdAt;
-            const dateA = createdAt1 ? new Date(createdAt1).getTime() : 0;
-            const dateB = createdAt2 ? new Date(createdAt2).getTime() : 0;
-            return dateA - dateB;
+            return (
+              getAccessRequestCreatedTime(
+                pendingTaskContracts.find((c) => c.guid === contractId1),
+              ) -
+              getAccessRequestCreatedTime(
+                pendingTaskContracts.find((c) => c.guid === contractId2),
+              )
+            );
           },
         },
         {
@@ -540,16 +543,10 @@ export const EntitlementsPendingTasksDashboard = observer(
           floatingFilter: true,
           valueGetter: (params) => {
             const contractId = params.data?.accessRequestId;
-            const consumer = pendingTaskContracts.find(
-              (c) => c.guid === contractId,
-            )?.consumer;
-            const typeName = consumer
-              ? getOrganizationalScopeTypeName(
-                  consumer,
-                  dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins(),
-                )
-              : undefined;
-            return typeName ?? 'Unknown';
+            return getAccessRequestConsumerType(
+              pendingTaskContracts.find((c) => c.guid === contractId),
+              dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins(),
+            );
           },
           cellRenderer: (
             params: DataGridCellRendererParams<V1_PendingTaskRecord>,
@@ -595,19 +592,12 @@ export const EntitlementsPendingTasksDashboard = observer(
           filter: 'agTextColumnFilter',
           floatingFilter: true,
           valueGetter: (params) => {
-            if (params.data?.consumer) {
-              return params.data.consumer;
-            }
             const contractId = params.data?.accessRequestId;
-            const consumer = pendingTaskContracts.find(
-              (c) => c.guid === contractId,
-            )?.consumer;
-            return consumer
-              ? stringifyOrganizationalScope(
-                  consumer,
-                  dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins(),
-                )
-              : 'Unknown';
+            return getPendingTaskTargetUser(
+              params.data,
+              pendingTaskContracts.find((c) => c.guid === contractId),
+              dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins(),
+            );
           },
           cellRenderer: (
             params: DataGridCellRendererParams<V1_PendingTaskRecord>,
@@ -629,10 +619,9 @@ export const EntitlementsPendingTasksDashboard = observer(
           floatingFilter: true,
           valueGetter: (params) => {
             const contractId = params.data?.accessRequestId;
-            const requester = pendingTaskContracts.find(
-              (c) => c.guid === contractId,
-            )?.createdBy;
-            return requester ?? 'Unknown';
+            return getAccessRequestRequester(
+              pendingTaskContracts.find((c) => c.guid === contractId),
+            );
           },
           cellRenderer: (
             params: DataGridCellRendererParams<V1_PendingTaskRecord>,
@@ -668,10 +657,9 @@ export const EntitlementsPendingTasksDashboard = observer(
           floatingFilter: true,
           valueGetter: (params) => {
             const contractId = params.data?.accessRequestId;
-            const contract = pendingTaskContracts.find(
-              (c) => c.guid === contractId,
+            return getAccessRequestDataProduct(
+              pendingTaskContracts.find((c) => c.guid === contractId),
             );
-            return contract?.resourceId ?? 'Unknown';
           },
         },
         {
@@ -685,10 +673,9 @@ export const EntitlementsPendingTasksDashboard = observer(
           floatingFilter: true,
           valueGetter: (params) => {
             const contractId = params.data?.accessRequestId;
-            const contract = pendingTaskContracts.find(
-              (c) => c.guid === contractId,
+            return getAccessRequestAccessPointGroup(
+              pendingTaskContracts.find((c) => c.guid === contractId),
             );
-            return getPendingTaskAccessPointGroup(contract);
           },
         },
         {
@@ -702,10 +689,9 @@ export const EntitlementsPendingTasksDashboard = observer(
           floatingFilter: true,
           valueGetter: (params) => {
             const contractId = params.data?.accessRequestId;
-            const businessJustification = pendingTaskContracts.find(
-              (c) => c.guid === contractId,
-            )?.description;
-            return businessJustification ?? 'Unknown';
+            return getAccessRequestBusinessJustification(
+              pendingTaskContracts.find((c) => c.guid === contractId),
+            );
           },
         },
         {

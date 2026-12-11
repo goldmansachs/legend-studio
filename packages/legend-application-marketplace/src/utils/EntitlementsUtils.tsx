@@ -24,6 +24,7 @@ import {
   renderPluginOrganizationalScope,
   DataContractViewerState,
   PermitDataAccessRequestState,
+  type DataProductDataAccess_LegendApplicationPlugin_Extension,
 } from '@finos/legend-extension-dsl-data-product';
 import {
   GraphManagerState,
@@ -183,10 +184,38 @@ const TargetUserCellRenderer = observer(
 );
 
 /**
- * The access point group a pending task's contract targets, followed by the
- * resource type when the contract targets another kind of resource.
+ * When an access request was created, in milliseconds since the epoch, or 0
+ * when unknown, so the oldest sorts first.
  */
-export const getPendingTaskAccessPointGroup = (
+export const getAccessRequestCreatedTime = (
+  contract: V1_LiteAccessRequest | undefined,
+): number => (contract?.createdAt ? new Date(contract.createdAt).getTime() : 0);
+
+export const getAccessRequestDateCreated = (
+  contract: V1_LiteAccessRequest | undefined,
+): string => formatOrderDate(contract?.createdAt) ?? UNKNOWN;
+
+export const getAccessRequestConsumerType = (
+  contract: V1_LiteAccessRequest | undefined,
+  plugins: DataProductDataAccess_LegendApplicationPlugin_Extension[],
+): string =>
+  contract
+    ? getOrganizationalScopeTypeName(contract.consumer, plugins)
+    : UNKNOWN;
+
+export const getAccessRequestRequester = (
+  contract: V1_LiteAccessRequest | undefined,
+): string => contract?.createdBy ?? UNKNOWN;
+
+export const getAccessRequestDataProduct = (
+  contract: V1_LiteAccessRequest | undefined,
+): string => contract?.resourceId ?? UNKNOWN;
+
+/**
+ * The access point group an access request targets, followed by the resource
+ * type when the request targets another kind of resource.
+ */
+export const getAccessRequestAccessPointGroup = (
   contract: V1_LiteAccessRequest | undefined,
 ): string => {
   const accessPointGroup =
@@ -194,6 +223,27 @@ export const getPendingTaskAccessPointGroup = (
       ? contract.accessPointGroup
       : `${contract?.accessPointGroup ?? 'Unknown'} (${contract?.resourceType ?? 'Unknown Type'})`;
   return accessPointGroup ?? 'Unknown';
+};
+
+export const getAccessRequestBusinessJustification = (
+  contract: V1_LiteAccessRequest | undefined,
+): string => contract?.description ?? UNKNOWN;
+
+/**
+ * A pending task's own target user, else its contract's stringified consumer
+ * scope: each task of a bulk contract pertains to a single candidate.
+ */
+export const getPendingTaskTargetUser = (
+  task: V1_PendingTaskRecord | undefined,
+  contract: V1_LiteAccessRequest | undefined,
+  plugins: DataProductDataAccess_LegendApplicationPlugin_Extension[],
+): string => {
+  if (task?.consumer) {
+    return task.consumer;
+  }
+  return contract
+    ? stringifyOrganizationalScope(contract.consumer, plugins)
+    : UNKNOWN;
 };
 
 /**
