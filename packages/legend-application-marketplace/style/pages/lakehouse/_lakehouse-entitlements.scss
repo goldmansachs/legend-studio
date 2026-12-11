@@ -17,17 +17,17 @@
 @use 'mixins' as *;
 @use 'breakpoints' as *;
 
-/// On phones, moves an action bar below the content of its flex column and
-/// sticks it to the bottom of the screen, above the home indicator.
+/// On phones, moves an action bar below its flex column's content and sticks it
+/// to the screen edge, over the home indicator inset that `.app` pads.
 @mixin -phoneStickyActionBar {
   @include responsiveDown(sm) {
     position: sticky;
-    bottom: 0;
+    bottom: calc(-1 * env(safe-area-inset-bottom));
     z-index: 1;
     order: 1;
     margin: 0;
-    padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
-    background: var(--color-hclight-white);
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    background: var(--marketplace-bg-primary);
     box-shadow: 0 -0.1rem 0.4rem rgb(0 0 0 / 15%);
 
     button {
