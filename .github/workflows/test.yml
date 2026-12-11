@@ -198,9 +198,25 @@ jobs:
           retention-days: 14
 
   run-marketplace-e2e-tests:
-    name: Run Legend Marketplace End-to-End Tests (Chromium)
+    name: Run Legend Marketplace End-to-End Tests (${{ matrix.engine }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # NOTE: as in `run-e2e-tests`, Chromium is installed without `--with-deps` and shares
+        # that job's browser cache. WebKit needs system libraries the runner image does not
+        # have, so it is installed `--with-deps`, accepting the apt cost; each engine runs in
+        # its own job so that slow mirrors only hold up the WebKit projects
+        include:
+          - engine: chromium
+            install-args: chromium
+            install-timeout: 10
+            cache-suffix: ''
+          - engine: webkit
+            install-args: --with-deps webkit
+            install-timeout: 15
+            cache-suffix: -webkit
     steps:
       - name: Checkout code
         uses: actions/checkout@v4.2.2
@@ -233,79 +249,21 @@ jobs:
       - name: Get Playwright version
         id: playwright-version
         run: echo "version=$(node -p "require('./packages/legend-application-marketplace-e2e/package.json').devDependencies['@playwright/test']")" >> $GITHUB_OUTPUT
-      # NOTE: as in `run-e2e-tests`, Chromium is installed without `--with-deps`
       - name: Setup Playwright browser cache
         uses: actions/cache@v4.2.3
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-${{ env.ImageOS }}-playwright-${{ steps.playwright-version.outputs.version }}
+          key: ${{ runner.os }}-${{ env.ImageOS }}-playwright${{ matrix.cache-suffix }}-${{ steps.playwright-version.outputs.version }}
       - name: Install Playwright browser
-        timeout-minutes: 10
-        run: yarn workspace @finos/legend-application-marketplace-e2e exec playwright install chromium
+        timeout-minutes: ${{ matrix.install-timeout }}
+        run: yarn workspace @finos/legend-application-marketplace-e2e exec playwright install ${{ matrix.install-args }}
       - name: Run end-to-end tests
-        run: yarn workspace @finos/legend-application-marketplace-e2e test:e2e:chromium
+        run: yarn workspace @finos/legend-application-marketplace-e2e test:e2e:${{ matrix.engine }}
       - name: Upload end-to-end test report
         if: failure()
         uses: actions/upload-artifact@v4.6.2
         with:
-          name: marketplace-e2e-test-report
-          path: packages/legend-application-marketplace-e2e/build/playwright-report
-          retention-days: 14
-
-  run-marketplace-e2e-webkit-tests:
-    name: Run Legend Marketplace End-to-End Tests (WebKit)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4.2.2
-      - name: Get Yarn cache directory path
-        id: yarn-cache-dir-path
-        run: echo "dir=$(yarn config get cacheFolder)" >> $GITHUB_OUTPUT
-      - name: Setup Yarn cache
-        uses: actions/cache@v4.2.3
-        id: yarn-cache
-        with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: ${{ runner.os }}-yarn-
-      - name: Setup Node
-        uses: actions/setup-node@v4.3.0
-        with:
-          node-version: 24
-      - name: Install dependencies
-        run: yarn
-      - name: Restore build cache
-        uses: actions/cache/restore@v4.2.3
-        with:
-          path: |
-            packages/*/lib
-            packages/*/build/prod.tsbuildinfo
-          key: ${{ runner.os }}-build-${{ hashFiles('yarn.lock') }}-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-build-${{ hashFiles('yarn.lock') }}-
-      - name: Build
-        run: yarn build:ts && yarn build:sass
-      - name: Get Playwright version
-        id: playwright-version
-        run: echo "version=$(node -p "require('./packages/legend-application-marketplace-e2e/package.json').devDependencies['@playwright/test']")" >> $GITHUB_OUTPUT
-      # NOTE: unlike Chromium, WebKit needs system libraries the runner image does not have,
-      # so this job installs it `--with-deps` and accepts the apt cost; it runs apart from the
-      # Chromium job so that slow mirrors only hold up the WebKit projects
-      - name: Setup Playwright browser cache
-        uses: actions/cache@v4.2.3
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-${{ env.ImageOS }}-playwright-webkit-${{ steps.playwright-version.outputs.version }}
-      - name: Install Playwright browser
-        timeout-minutes: 15
-        run: yarn workspace @finos/legend-application-marketplace-e2e exec playwright install --with-deps webkit
-      - name: Run end-to-end tests
-        run: yarn workspace @finos/legend-application-marketplace-e2e test:e2e:webkit
-      - name: Upload end-to-end test report
-        if: failure()
-        uses: actions/upload-artifact@v4.6.2
-        with:
-          name: marketplace-e2e-webkit-test-report
+          name: marketplace-e2e-${{ matrix.engine }}-test-report
           path: packages/legend-application-marketplace-e2e/build/playwright-report
           retention-days: 14
 

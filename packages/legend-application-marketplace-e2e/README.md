@@ -71,4 +71,4 @@ On failure, screenshots land in `build/test-results/`; in CI, traces are recorde
 
 ## CI
 
-Two jobs in [`.github/workflows/test.yml`](../../.github/workflows/test.yml) run this suite on every PR and on pushes to `master`: `run-marketplace-e2e-tests` runs the Chromium projects, and `run-marketplace-e2e-webkit-tests` runs the WebKit projects, installing WebKit's system libraries with `--with-deps`. Failed runs retry twice and upload the HTML report as an artifact.
+The `run-marketplace-e2e-tests` job in [`.github/workflows/test.yml`](../../.github/workflows/test.yml) runs this suite on every PR and on pushes to `master`, as one job per browser engine: one runs the Chromium projects, the other the WebKit projects, installing WebKit's system libraries with `--with-deps`. Failed runs retry twice and upload the HTML report as an artifact.
