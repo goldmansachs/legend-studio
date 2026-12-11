@@ -33,6 +33,7 @@ import { LegendMarketplaceMcpServerCard } from '../../components/CatalogCard/Leg
 import { LegendMarketplaceAgentCard } from '../../components/CatalogCard/LegendMarketplaceAgentCard.js';
 import { IntelligenceFiltersPanel } from '../../components/IntelligenceFiltersPanel/IntelligenceFiltersPanel.js';
 import { PaginationControls } from '../../components/Pagination/PaginationControls.js';
+import { MarketplaceCardGrid } from '../../components/MarketplaceCardGrid/MarketplaceCardGrid.js';
 import {
   IntelligenceCatalogType,
   isCatalogTypeAvailable,
@@ -98,19 +99,6 @@ const CatalogSection = (props: {
   );
 };
 
-const CatalogCardGrid = (props: {
-  children: React.ReactNode;
-}): React.ReactNode => (
-  <Grid
-    container={true}
-    spacing={{ xs: 2, sm: 3, xxl: 4 }}
-    columns={{ sm: 1, md: 2, lg: 3, xxl: 4 }}
-    className="marketplace-lakehouse-search-results__data-product-cards"
-  >
-    {props.children}
-  </Grid>
-);
-
 const AgentsCatalogSection = observer(
   (props: {
     intelligenceCatalogStore: IntelligenceCatalogStore;
@@ -134,11 +122,11 @@ const AgentsCatalogSection = observer(
         }
       >
         {isAgentMatchingSearch ? (
-          <CatalogCardGrid>
+          <MarketplaceCardGrid>
             <Grid size={1}>
               <LegendMarketplaceAgentCard onClick={onSelectAgent} />
             </Grid>
-          </CatalogCardGrid>
+          </MarketplaceCardGrid>
         ) : (
           <div className="marketplace-intelligence-section__empty">
             No agents match the current filters
@@ -191,7 +179,7 @@ const McpServersCatalogBody = observer(
     }
 
     return (
-      <CatalogCardGrid>
+      <MarketplaceCardGrid>
         {mcpServers.map((mcpServer) => {
           const vendor = intelligenceCatalogStore.getVendorForServer(mcpServer);
           return (
@@ -213,7 +201,7 @@ const McpServersCatalogBody = observer(
             </Grid>
           );
         })}
-      </CatalogCardGrid>
+      </MarketplaceCardGrid>
     );
   },
 );

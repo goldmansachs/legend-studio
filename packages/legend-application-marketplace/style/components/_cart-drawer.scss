@@ -984,7 +984,7 @@
 .blocking-alert.search-modal {
   width: auto;
   max-width: min(55rem, 90vw);
-  min-width: 40rem;
+  min-width: min(40rem, calc(100vw - 3.2rem));
 
   .modal__header {
     padding: 2.4rem 3rem 1.8rem;
@@ -1034,7 +1034,7 @@
 
   // Responsive adjustments
   @media (width <= 768px) {
-    min-width: 32rem;
+    min-width: min(32rem, calc(100vw - 3.2rem));
     max-width: 95vw;
 
     .modal__header {

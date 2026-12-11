@@ -181,7 +181,7 @@
     padding: 1rem;
     border-radius: 1rem;
     font-size: 1.6rem;
-    min-width: 40rem;
+    min-width: min(40rem, calc(100vw - 3.2rem));
 
     &__name {
       @include flexVCenter;

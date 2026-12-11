@@ -27,6 +27,7 @@ import {
 } from '../LakehouseProductCard/LakehouseProductGridView.js';
 import { PaginationControls } from '../Pagination/PaginationControls.js';
 import { SearchResultsLoadingIndicator } from './SearchResultsLoadingIndicator.js';
+import { MarketplaceCardGrid } from '../MarketplaceCardGrid/MarketplaceCardGrid.js';
 import type { LakehouseProductIdsDisplay } from '../LakehouseProductCard/LakehouseProductIds.js';
 
 /**
@@ -137,12 +138,7 @@ export const SearchResultsCardGrid: React.FC<{
     return (
       <>
         {viewMode === SearchResultsViewMode.TILE && (
-          <Grid
-            container={true}
-            spacing={{ xs: 2, sm: 3, xxl: 4 }}
-            columns={{ sm: 1, md: 2, lg: 3, xxl: 4 }}
-            className="marketplace-lakehouse-search-results__data-product-cards"
-          >
+          <MarketplaceCardGrid>
             {products?.map((productCardState) => (
               <Grid key={productCardState.guid} size={1}>
                 <LakehouseProductCard
@@ -154,7 +150,7 @@ export const SearchResultsCardGrid: React.FC<{
                 />
               </Grid>
             ))}
-          </Grid>
+          </MarketplaceCardGrid>
         )}
         {viewMode === SearchResultsViewMode.LIST && (
           <div className="marketplace-lakehouse-search-results__list-view">

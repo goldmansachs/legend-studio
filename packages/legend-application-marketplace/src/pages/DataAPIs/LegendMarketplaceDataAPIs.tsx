@@ -54,6 +54,7 @@ import { LegendServiceListRow } from '../../components/LegendServiceCard/LegendS
 import { LegendServiceGridView } from '../../components/LegendServiceCard/LegendServiceGrid.js';
 import { LegendServiceTreeView } from '../../components/LegendServiceCard/LegendServiceTreeView.js';
 import { PaginationControls } from '../../components/Pagination/PaginationControls.js';
+import { MarketplaceCardGrid } from '../../components/MarketplaceCardGrid/MarketplaceCardGrid.js';
 import { DataAPIsFiltersPanel } from '../../components/DataAPIsFiltersPanel/DataAPIsFiltersPanel.js';
 import { useSearchParams } from '@finos/legend-application/browser';
 import { LEGEND_MARKETPLACE_DATA_APIS_QUERY_PARAM_TOKEN } from '../../__lib__/LegendMarketplaceNavigation.js';
@@ -253,12 +254,7 @@ export const LegendMarketplaceDataAPIs = withLegendMarketplaceDataAPIsStore(
           );
         case ServicesViewMode.TILE:
           return (
-            <Grid
-              container={true}
-              spacing={{ xs: 2, sm: 3, xxl: 4 }}
-              columns={{ sm: 1, md: 2, lg: 3, xxl: 4 }}
-              className="marketplace-lakehouse-search-results__data-product-cards"
-            >
+            <MarketplaceCardGrid>
               {dataAPIsStore.paginatedServices.map((serviceCardState) => (
                 <Grid key={serviceCardState.guid} size={1}>
                   <LegendServiceCard
@@ -285,7 +281,7 @@ export const LegendMarketplaceDataAPIs = withLegendMarketplaceDataAPIsStore(
                   </CubesLoadingIndicator>
                 </Grid>
               )}
-            </Grid>
+            </MarketplaceCardGrid>
           );
         default:
           return null;
