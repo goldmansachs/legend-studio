@@ -80,7 +80,7 @@ export const createMockDataProductDetailsResponse = (deploymentId: number) => ({
 
 export const taskContractDescriptions: Record<
   string,
-  { description: string; deploymentId: number }
+  { description: string; deploymentId: number; createdAt?: string }
 > = {
   'contract-pm-prod-1': {
     description: 'Prod PM task 1',
@@ -89,6 +89,7 @@ export const taskContractDescriptions: Record<
   'contract-pm-prod-2': {
     description: 'Prod PM task 2',
     deploymentId: PROD_DEPLOYMENT_ID,
+    createdAt: '2026-03-06T12:00:00.000Z',
   },
   'contract-pm-pp-1': {
     description: 'ProdPar PM task 1',
@@ -179,7 +180,7 @@ export const mockPendingTasksRawResponse = {
   ],
   contracts: Object.fromEntries(
     Object.entries(taskContractDescriptions).map(
-      ([guid, { description, deploymentId }]) => [
+      ([guid, { description, deploymentId, createdAt }]) => [
         guid,
         {
           description,
@@ -189,7 +190,7 @@ export const mockPendingTasksRawResponse = {
           resourceType: 'ACCESS_POINT_GROUP',
           deploymentId,
           accessPointGroup: 'TestAPG',
-          createdAt: '2026-03-05T12:00:00.000Z',
+          createdAt: createdAt ?? '2026-03-05T12:00:00.000Z',
           state: 'OPEN_FOR_PRIVILEGE_MANAGER_APPROVAL',
         },
       ],

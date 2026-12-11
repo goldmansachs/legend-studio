@@ -23,7 +23,10 @@ import {
   within,
 } from '@testing-library/react';
 import { guaranteeNonNullable } from '@finos/legend-shared';
-import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
+import {
+  setPointer,
+  setViewportWidth,
+} from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   TEST__provideMockLegendMarketplaceBaseStore,
   TEST__setUpMarketplaceLakehouse,
@@ -397,7 +400,10 @@ describe('LakehouseEntitlements - phone layout', () => {
   };
 
   afterEach(() => {
-    act(() => setViewportWidth(DEFAULT_WIDTH));
+    act(() => {
+      setViewportWidth(DEFAULT_WIDTH);
+      setPointer('fine');
+    });
   });
 
   test('scrolls the tabs horizontally', async () => {
@@ -433,6 +439,50 @@ describe('LakehouseEntitlements - phone layout', () => {
     ).getByText('Prod DO task 1');
     expect(screen.queryByText('ProdPar PM task 1')).toBeNull();
     expect(document.querySelector('.ag-root')).toBeNull();
+  });
+
+  test('lists the newest approvals first, as the grid sorts them', async () => {
+    await setupPhoneRenderTest();
+    await findCard('Privilege Manager Approvals', 'Prod PM task 1');
+
+    const cards = within(
+      screen.getByRole('list', { name: 'Privilege Manager Approvals' }),
+    ).getAllByRole('listitem');
+    expect(
+      cards.map(
+        (card) => within(card).queryByText(/Prod PM task/u)?.textContent,
+      ),
+    ).toEqual(['Prod PM task 2', 'Prod PM task 1']);
+  });
+
+  test('names each approval checkbox after its target user', async () => {
+    await setupPhoneRenderTest();
+    await findCard('Privilege Manager Approvals', 'Prod PM task 1');
+
+    screen.getByRole('checkbox', {
+      name: 'Select TestDataProduct, TestAPG, user1',
+    });
+    screen.getByRole('checkbox', {
+      name: 'Select TestDataProduct, TestAPG, user2',
+    });
+  });
+
+  test('explains each approval section behind a toggle on coarse pointers', async () => {
+    setPointer('coarse');
+    await setupPhoneRenderTest();
+
+    const toggle = await screen.findByRole('button', {
+      name: 'Privilege Manager approvals details',
+    });
+    const details = screen.getByText(
+      'These are pending requests for which you are listed as a Privilege Manager.',
+    );
+    expect(details.hidden).toBe(true);
+    fireEvent.click(toggle);
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(details.hidden).toBe(false);
+    screen.getByRole('button', { name: 'Data Owner approvals details' });
   });
 
   test('approves exactly the ticked card through the bulk action', async () => {
@@ -499,7 +549,11 @@ describe('LakehouseEntitlements - phone layout', () => {
       ).toBeNull();
     });
     screen.getByText('No approvals match your search');
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'Select all Privilege Manager Approvals',
+      }),
+    );
 
     await screen.findByRole('button', { name: 'Approve 1 tasks' });
   });
@@ -517,7 +571,7 @@ describe('LakehouseEntitlements - phone layout', () => {
     );
     fireEvent.click(
       within(card).getByRole('button', {
-        name: 'Details for TestDataProduct, TestAPG',
+        name: 'Details for TestDataProduct, TestAPG, user1',
       }),
     );
 

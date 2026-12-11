@@ -22,21 +22,23 @@ import { InfoHint } from '@finos/legend-art';
 import {
   UserRenderer,
   getOrganizationalScopeTypeDetails,
-  getOrganizationalScopeTypeName,
-  stringifyOrganizationalScope,
 } from '@finos/legend-extension-dsl-data-product';
 import { observer } from 'mobx-react-lite';
 import type { EntitlementsDashboardState } from '../../../stores/lakehouse/entitlements/EntitlementsDashboardState.js';
-import { formatOrderDate } from '../../../stores/orders/OrderHelpers.js';
-import {
-  PendingTaskTargetUserRenderer,
-  UNKNOWN,
-  getPendingTaskAccessPointGroup,
-} from '../../../utils/EntitlementsUtils.js';
 import {
   type EntitlementsCard,
-  EntitlementsCardList,
-} from './EntitlementsCardList.js';
+  PendingTaskTargetUserRenderer,
+  UNKNOWN,
+  getAccessRequestAccessPointGroup,
+  getAccessRequestBusinessJustification,
+  getAccessRequestConsumerType,
+  getAccessRequestCreatedTime,
+  getAccessRequestDataProduct,
+  getAccessRequestDateCreated,
+  getAccessRequestRequester,
+  getPendingTaskTargetUser,
+} from '../../../utils/EntitlementsUtils.js';
+import { EntitlementsCardList } from './EntitlementsCardList.js';
 
 /**
  * Whether every word of the search text is in one of the values, as the grid
@@ -51,8 +53,8 @@ const matchesSearchText = (values: string[], searchText: string): boolean => {
 };
 
 /**
- * Renders pending approval tasks as selectable cards on phones, filtered by the
- * dashboard search; the selection is the one the bulk actions use.
+ * Renders pending approval tasks as selectable cards on phones, newest first and
+ * filtered by the dashboard search; the selection is the one the bulk actions use.
  */
 export const EntitlementTaskCardList = observer(
   (props: {
@@ -75,97 +77,100 @@ export const EntitlementTaskCardList = observer(
     } = props;
     const { applicationStore, marketplaceBaseStore } =
       dashboardState.lakehouseEntitlementsStore;
-    const contractsById = new Map<string, V1_LiteAccessRequest>(
-      dashboardState.pendingTaskContracts.map((contract) => [
-        contract.guid,
-        contract,
-      ]),
-    );
-
     const plugins = applicationStore.pluginManager.getApplicationPlugins();
-    const cards = tasks.flatMap((task): EntitlementsCard[] => {
-      const contract = contractsById.get(task.accessRequestId);
-      const dataProduct = contract?.resourceId ?? UNKNOWN;
-      const accessPointGroup = getPendingTaskAccessPointGroup(contract);
-      const consumerType = contract
-        ? getOrganizationalScopeTypeName(contract.consumer, plugins)
-        : UNKNOWN;
-      const consumerTypeDetails = contract
-        ? getOrganizationalScopeTypeDetails(contract.consumer, plugins)
-        : undefined;
-      const targetUser =
-        task.consumer ||
-        (contract
-          ? stringifyOrganizationalScope(contract.consumer, plugins)
-          : UNKNOWN);
-      const requester = contract?.createdBy;
-      const dateCreated = formatOrderDate(contract?.createdAt) ?? UNKNOWN;
-      const businessJustification = contract?.description ?? UNKNOWN;
-      if (
-        !matchesSearchText(
-          [
-            dateCreated,
-            consumerType,
-            targetUser,
-            requester ?? UNKNOWN,
-            dataProduct,
-            accessPointGroup,
-            businessJustification,
-          ],
-          searchText,
-        )
-      ) {
-        return [];
-      }
-      return [
-        {
-          id: task.taskId,
-          title: dataProduct,
-          subtitle: accessPointGroup,
-          fields: [
-            {
-              label: 'Target User',
-              value: (
-                <PendingTaskTargetUserRenderer
-                  task={task}
-                  contract={contract}
-                  dashboardState={dashboardState}
-                />
-              ),
-            },
-            {
-              label: 'Requester',
-              value: requester ? (
-                <UserRenderer
-                  userId={requester}
-                  applicationStore={applicationStore}
-                  userSearchService={marketplaceBaseStore.userSearchService}
-                  options={{ disableOnClick: true }}
-                />
-              ) : (
-                UNKNOWN
-              ),
-            },
-            {
-              label: 'Consumer Type',
-              value: (
-                <>
-                  {consumerType}
-                  {consumerTypeDetails !== undefined && (
-                    <InfoHint
-                      details={consumerTypeDetails}
-                      label="Consumer type details"
-                    />
-                  )}
-                </>
-              ),
-            },
-            { label: 'Date Created', value: dateCreated },
-            { label: 'Business Justification', value: businessJustification },
-          ],
-        },
-      ];
-    });
+    const getContract = (
+      task: V1_PendingTaskRecord,
+    ): V1_LiteAccessRequest | undefined =>
+      dashboardState.pendingTaskContractMap.get(task.accessRequestId);
+
+    const cards = tasks
+      .toSorted(
+        (taskA, taskB) =>
+          getAccessRequestCreatedTime(getContract(taskB)) -
+          getAccessRequestCreatedTime(getContract(taskA)),
+      )
+      .flatMap((task): EntitlementsCard[] => {
+        const contract = getContract(task);
+        const dataProduct = getAccessRequestDataProduct(contract);
+        const accessPointGroup = getAccessRequestAccessPointGroup(contract);
+        const targetUser = getPendingTaskTargetUser(task, contract, plugins);
+        const requester = contract?.createdBy;
+        const dateCreated = getAccessRequestDateCreated(contract);
+        const businessJustification =
+          getAccessRequestBusinessJustification(contract);
+        const consumerType = getAccessRequestConsumerType(contract, plugins);
+        const consumerTypeDetails = contract
+          ? getOrganizationalScopeTypeDetails(contract.consumer, plugins)
+          : undefined;
+        if (
+          !matchesSearchText(
+            [
+              dateCreated,
+              consumerType,
+              targetUser,
+              getAccessRequestRequester(contract),
+              dataProduct,
+              accessPointGroup,
+              businessJustification,
+            ],
+            searchText,
+          )
+        ) {
+          return [];
+        }
+        return [
+          {
+            id: task.taskId,
+            title: dataProduct,
+            subtitle: accessPointGroup,
+            accessibleDetail: targetUser,
+            fields: [
+              {
+                label: 'Target User',
+                value: (
+                  <PendingTaskTargetUserRenderer
+                    task={task}
+                    contract={contract}
+                    dashboardState={dashboardState}
+                  />
+                ),
+              },
+              {
+                label: 'Requester',
+                value: requester ? (
+                  <UserRenderer
+                    userId={requester}
+                    applicationStore={applicationStore}
+                    userSearchService={marketplaceBaseStore.userSearchService}
+                    options={{ disableOnClick: true }}
+                  />
+                ) : (
+                  UNKNOWN
+                ),
+              },
+              {
+                label: 'Consumer Type',
+                value: (
+                  <>
+                    {consumerType}
+                    {consumerTypeDetails !== undefined && (
+                      <InfoHint
+                        details={consumerTypeDetails}
+                        label="Consumer type details"
+                      />
+                    )}
+                  </>
+                ),
+              },
+              { label: 'Date Created', value: dateCreated },
+              {
+                label: 'Business Justification',
+                value: businessJustification,
+              },
+            ],
+          },
+        ];
+      });
 
     const onOpenCard = (id: string): void => {
       const task = tasks.find((candidate) => candidate.taskId === id);

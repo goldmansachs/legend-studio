@@ -39,7 +39,6 @@ import {
   DialogContent,
   DialogTitle,
   TextField,
-  Tooltip,
 } from '@mui/material';
 import {
   useCallback,
@@ -50,7 +49,11 @@ import {
   type ChangeEvent,
 } from 'react';
 import { useLegendMarketplaceBaseStore } from '../../../application/providers/LegendMarketplaceFrameworkProvider.js';
-import { InfoCircleIcon, useIsPhoneLayout } from '@finos/legend-art';
+import {
+  InfoHint,
+  InfoHintTouchDisplay,
+  useIsPhoneLayout,
+} from '@finos/legend-art';
 import { ActionAlertType } from '@finos/legend-application';
 import { flowResult } from 'mobx';
 import { useAuth } from 'react-oidc-context';
@@ -61,7 +64,6 @@ import { showTaskActionAlert } from './showTaskActionAlert.js';
 import {
   type ContractErrorLayer,
   UserRenderer,
-  getOrganizationalScopeTypeName,
   getOrganizationalScopeTypeDetails,
   DataAccessRequestViewer,
 } from '@finos/legend-extension-dsl-data-product';
@@ -554,31 +556,24 @@ export const EntitlementsPendingTasksDashboard = observer(
             params: DataGridCellRendererParams<V1_PendingTaskRecord>,
           ) => {
             const contractId = params.data?.accessRequestId;
-            const consumer = pendingTaskContracts.find(
+            const contract = pendingTaskContracts.find(
               (c) => c.guid === contractId,
-            )?.consumer;
-            const typeName = consumer
-              ? getOrganizationalScopeTypeName(
-                  consumer,
-                  dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins(),
-                )
-              : undefined;
-            const typeDetails = consumer
-              ? getOrganizationalScopeTypeDetails(
-                  consumer,
-                  dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins(),
-                )
+            );
+            const plugins =
+              dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins();
+            const typeDetails = contract
+              ? getOrganizationalScopeTypeDetails(contract.consumer, plugins)
               : undefined;
             return (
               <>
-                {typeName ?? 'Unknown'}
+                {getAccessRequestConsumerType(contract, plugins)}
                 {typeDetails !== undefined && (
-                  <Tooltip
+                  <InfoHint
                     className="marketplace-lakehouse-entitlements__grid__consumer-type__tooltip__icon"
-                    title={typeDetails}
-                  >
-                    <InfoCircleIcon />
-                  </Tooltip>
+                    details={typeDetails}
+                    label="Consumer type details"
+                    touchDisplay={InfoHintTouchDisplay.NONE}
+                  />
                 )}
               </>
             );
@@ -845,18 +840,11 @@ export const EntitlementsPendingTasksDashboard = observer(
             <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid-container">
               <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid__header">
                 Privilege Manager Approvals
-                <Tooltip
+                <InfoHint
                   className="marketplace-lakehouse-entitlements__pending-tasks__tooltip__icon"
-                  title="These are pending requests for which you are listed as a Privilege Manager."
-                  slotProps={{
-                    tooltip: {
-                      className:
-                        'marketplace-lakehouse-entitlements__pending-tasks__tooltip',
-                    },
-                  }}
-                >
-                  <InfoCircleIcon />
-                </Tooltip>
+                  details="These are pending requests for which you are listed as a Privilege Manager."
+                  label="Privilege Manager approvals details"
+                />
               </Box>
               {isPhoneLayout ? (
                 <EntitlementTaskCardList
@@ -897,18 +885,11 @@ export const EntitlementsPendingTasksDashboard = observer(
             <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid-container">
               <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid__header">
                 Data Owner Approvals
-                <Tooltip
+                <InfoHint
                   className="marketplace-lakehouse-entitlements__pending-tasks__tooltip__icon"
-                  title="These are pending requests for which you are listed as a Data Owner."
-                  slotProps={{
-                    tooltip: {
-                      className:
-                        'marketplace-lakehouse-entitlements__pending-tasks__tooltip',
-                    },
-                  }}
-                >
-                  <InfoCircleIcon />
-                </Tooltip>
+                  details="These are pending requests for which you are listed as a Data Owner."
+                  label="Data Owner approvals details"
+                />
               </Box>
               {isPhoneLayout ? (
                 <EntitlementTaskCardList
