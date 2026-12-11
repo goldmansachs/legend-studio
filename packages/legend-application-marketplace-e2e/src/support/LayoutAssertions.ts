@@ -16,7 +16,10 @@
 
 import { expect, type Locator, type ViewportSize } from '@playwright/test';
 
-/** The viewport width the layout turns compact below (`LEGEND_BREAKPOINTS.md` in `@finos/legend-art`). */
+/**
+ * The width `useIsCompactLayout` turns compact below: keep in sync with
+ * `LEGEND_BREAKPOINTS.md` in `@finos/legend-art`'s `src/utils/ResponsiveLayout.tsx`.
+ */
 export const COMPACT_LAYOUT_BREAKPOINT = 900;
 
 /** The smallest size, in CSS pixels, of a control people tap. */
