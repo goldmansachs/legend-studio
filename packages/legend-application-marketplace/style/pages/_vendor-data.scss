@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 @use '../marketplace-mixins' as *;
 
 // Shared sizing constants for the Terminal License/Add-Ons/Order-Profile/
@@ -410,6 +411,13 @@ $vendor-data-card-group-max-width: $vendor-data-card-group-content-max-width +
   margin: 3rem auto;
   gap: 2rem;
   padding: 2rem;
+
+  @include responsiveDown(sm) {
+    flex-direction: column;
+    margin: 1.6rem auto;
+    gap: 1.2rem;
+    padding: 1.2rem 0;
+  }
 }
 
 .legend-marketplace-pagination-info {

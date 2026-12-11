@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 
 .legend-marketplace-search-results {
   width: 100%;
@@ -103,6 +104,12 @@
     margin: 0 auto;
     box-sizing: border-box;
     padding: 0.5rem;
+
+    @include responsiveDown(md) {
+      flex-wrap: wrap;
+      gap: 0.8rem 1.2rem;
+      padding: 0.8rem 1.2rem;
+    }
   }
 
   // Centres the search-type tabs (see `__search-type-tabs` below) between the result
@@ -113,6 +120,18 @@
     transform: translateX(-50%);
     display: flex;
     align-items: center;
+
+    @include responsiveDown(md) {
+      position: static;
+      order: 1;
+      flex-basis: 100%;
+      justify-content: center;
+      transform: none;
+
+      &:empty {
+        display: none;
+      }
+    }
   }
 
   &__controls {
@@ -205,6 +224,8 @@
   }
 
   &__btn {
+    @include touchTarget;
+
     flex: 1;
     display: flex;
     align-items: center;

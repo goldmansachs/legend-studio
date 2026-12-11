@@ -19,6 +19,7 @@ import {
   CheckIcon,
   clsx,
   TableIcon,
+  useIsPhoneLayout,
   ViewHeadlineIcon,
   WindowIcon,
 } from '@finos/legend-art';
@@ -27,6 +28,7 @@ import {
   DataProductSort,
   SearchResultsViewMode,
 } from '../../stores/lakehouse/LegendMarketplaceSearchResultsStore.js';
+import { useDisplayedSearchResultsViewMode } from '../SearchResultsCardGrid/SearchResultsCardGrid.js';
 
 /** The sort dropdown's placeholder option is not itself a sort value. */
 type SortSelectValue = DataProductSort | 'Sort';
@@ -41,7 +43,7 @@ export const SearchResultsSortControls: React.FC<{
   viewMode: SearchResultsViewMode;
   onTileViewClick: () => void;
   onListViewClick: () => void;
-  /** The grid toggle is only offered when this is provided. */
+  /** The grid toggle is only offered when this is provided, and never on phones. */
   onGridViewClick?: (() => void) | undefined;
   sort: DataProductSort;
   onSortChange: (sort: DataProductSort) => void;
@@ -53,92 +55,98 @@ export const SearchResultsSortControls: React.FC<{
     onGridViewClick,
     sort,
     onSortChange,
-  }) => (
-    <div className="legend-marketplace-search-results__sort-bar__controls">
-      <div
-        className={clsx('legend-marketplace-search-results__view-toggle', {
-          'legend-marketplace-search-results__view-toggle--three':
-            onGridViewClick !== undefined,
-        })}
-      >
+  }) => {
+    const isPhone = useIsPhoneLayout();
+    const displayedViewMode = useDisplayedSearchResultsViewMode(viewMode);
+    const showGridToggle = onGridViewClick !== undefined && !isPhone;
+
+    return (
+      <div className="legend-marketplace-search-results__sort-bar__controls">
         <div
-          className={clsx(
-            'legend-marketplace-search-results__view-toggle__slider',
-            viewMode === SearchResultsViewMode.LIST &&
-              'legend-marketplace-search-results__view-toggle__slider--right',
-            viewMode === SearchResultsViewMode.GRID &&
-              'legend-marketplace-search-results__view-toggle__slider--far-right',
-          )}
-        />
-        <IconButton
-          className={clsx(
-            'legend-marketplace-search-results__view-toggle__btn',
-            viewMode === SearchResultsViewMode.TILE &&
-              'legend-marketplace-search-results__view-toggle__btn--active',
-          )}
-          onClick={onTileViewClick}
-          title="Tile View"
-          size="small"
+          className={clsx('legend-marketplace-search-results__view-toggle', {
+            'legend-marketplace-search-results__view-toggle--three':
+              showGridToggle,
+          })}
         >
-          <WindowIcon />
-        </IconButton>
-        <IconButton
-          className={clsx(
-            'legend-marketplace-search-results__view-toggle__btn',
-            viewMode === SearchResultsViewMode.LIST &&
-              'legend-marketplace-search-results__view-toggle__btn--active',
-          )}
-          onClick={onListViewClick}
-          title="List View"
-          size="small"
-        >
-          <ViewHeadlineIcon />
-        </IconButton>
-        {onGridViewClick && (
+          <div
+            className={clsx(
+              'legend-marketplace-search-results__view-toggle__slider',
+              displayedViewMode === SearchResultsViewMode.LIST &&
+                'legend-marketplace-search-results__view-toggle__slider--right',
+              displayedViewMode === SearchResultsViewMode.GRID &&
+                'legend-marketplace-search-results__view-toggle__slider--far-right',
+            )}
+          />
           <IconButton
             className={clsx(
               'legend-marketplace-search-results__view-toggle__btn',
-              viewMode === SearchResultsViewMode.GRID &&
+              displayedViewMode === SearchResultsViewMode.TILE &&
                 'legend-marketplace-search-results__view-toggle__btn--active',
             )}
-            onClick={onGridViewClick}
-            title="Grid View"
+            onClick={onTileViewClick}
+            title="Tile View"
             size="small"
           >
-            <TableIcon />
+            <WindowIcon />
           </IconButton>
-        )}
-      </div>
-      <span className="legend-marketplace-search-results__sort-bar__controls-divider" />
-      <FormControl>
-        <Select<SortSelectValue>
-          autoWidth={true}
-          displayEmpty={true}
-          value={'Sort'}
-          onChange={(e) => {
-            if (e.target.value !== 'Sort') {
-              onSortChange(e.target.value);
-            }
-          }}
-          className="legend-marketplace-search-results__sort-select"
-        >
-          <MenuItem disabled={true} value="Sort">
-            Sort
-          </MenuItem>
-          {Object.values(DataProductSort).map((sortValue) => (
-            <MenuItem
-              key={sortValue}
-              value={sortValue}
-              sx={{
-                gap: '0.5rem',
-              }}
+          <IconButton
+            className={clsx(
+              'legend-marketplace-search-results__view-toggle__btn',
+              displayedViewMode === SearchResultsViewMode.LIST &&
+                'legend-marketplace-search-results__view-toggle__btn--active',
+            )}
+            onClick={onListViewClick}
+            title="List View"
+            size="small"
+          >
+            <ViewHeadlineIcon />
+          </IconButton>
+          {showGridToggle && (
+            <IconButton
+              className={clsx(
+                'legend-marketplace-search-results__view-toggle__btn',
+                displayedViewMode === SearchResultsViewMode.GRID &&
+                  'legend-marketplace-search-results__view-toggle__btn--active',
+              )}
+              onClick={onGridViewClick}
+              title="Grid View"
+              size="small"
             >
-              {sortValue}
-              {sort === sortValue && <CheckIcon />}
+              <TableIcon />
+            </IconButton>
+          )}
+        </div>
+        <span className="legend-marketplace-search-results__sort-bar__controls-divider" />
+        <FormControl>
+          <Select<SortSelectValue>
+            autoWidth={true}
+            displayEmpty={true}
+            value={'Sort'}
+            onChange={(e) => {
+              if (e.target.value !== 'Sort') {
+                onSortChange(e.target.value);
+              }
+            }}
+            className="legend-marketplace-search-results__sort-select"
+          >
+            <MenuItem disabled={true} value="Sort">
+              Sort
             </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-    </div>
-  ),
+            {Object.values(DataProductSort).map((sortValue) => (
+              <MenuItem
+                key={sortValue}
+                value={sortValue}
+                sx={{
+                  gap: '0.5rem',
+                }}
+              >
+                {sortValue}
+                {sort === sortValue && <CheckIcon />}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </div>
+    );
+  },
 );

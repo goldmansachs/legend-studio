@@ -16,6 +16,7 @@
 
 import { observer } from 'mobx-react-lite';
 import { useCallback } from 'react';
+import { useIsPhoneLayout } from '@finos/legend-art';
 import {
   Box,
   MenuItem,
@@ -45,6 +46,7 @@ export const PaginationControls = observer(
       pageSizeOptions = [12, 24, 36, 48],
     } = props;
 
+    const isPhone = useIsPhoneLayout();
     const totalPages = Math.ceil(totalItems / itemsPerPage);
 
     const handlePageChange = useCallback(
@@ -67,23 +69,25 @@ export const PaginationControls = observer(
 
     return (
       <Box className="legend-marketplace-pagination-container">
-        <Box className="legend-marketplace-pagination-page-size">
-          <Typography variant="body2" sx={{ fontSize: '2rem' }}>
-            Items per page:
-          </Typography>
-          <Select
-            value={itemsPerPage}
-            onChange={handleItemsPerPageChange}
-            size="medium"
-            disabled={disabled}
-          >
-            {pageSizeOptions.map((option) => (
-              <MenuItem key={option} value={option}>
-                {option}
-              </MenuItem>
-            ))}
-          </Select>
-        </Box>
+        {!isPhone && (
+          <Box className="legend-marketplace-pagination-page-size">
+            <Typography variant="body2" sx={{ fontSize: '2rem' }}>
+              Items per page:
+            </Typography>
+            <Select
+              value={itemsPerPage}
+              onChange={handleItemsPerPageChange}
+              size="medium"
+              disabled={disabled}
+            >
+              {pageSizeOptions.map((option) => (
+                <MenuItem key={option} value={option}>
+                  {option}
+                </MenuItem>
+              ))}
+            </Select>
+          </Box>
+        )}
         <Box className="legend-marketplace-pagination-info">
           <Typography variant="body2">
             Showing <strong>{(page - 1) * itemsPerPage + 1}</strong> to{' '}
@@ -99,11 +103,11 @@ export const PaginationControls = observer(
               page={page}
               onChange={handlePageChange}
               color="primary"
-              showFirstButton={true}
-              showLastButton={true}
+              showFirstButton={!isPhone}
+              showLastButton={!isPhone}
               disabled={disabled}
-              siblingCount={1}
-              boundaryCount={2}
+              siblingCount={isPhone ? 0 : 1}
+              boundaryCount={isPhone ? 1 : 2}
               size="large"
               sx={{
                 '& .MuiPaginationItem-root': {

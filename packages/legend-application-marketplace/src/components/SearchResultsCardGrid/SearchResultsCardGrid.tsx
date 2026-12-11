@@ -15,7 +15,7 @@
  */
 
 import { observer } from 'mobx-react-lite';
-import { InfoCircleIcon } from '@finos/legend-art';
+import { InfoCircleIcon, useIsPhoneLayout } from '@finos/legend-art';
 import { Grid, Tooltip, Typography } from '@mui/material';
 import { SearchResultsViewMode } from '../../stores/lakehouse/LegendMarketplaceSearchResultsStore.js';
 import { LakehouseProductCard } from '../LakehouseProductCard/LakehouseProductCard.js';
@@ -29,6 +29,19 @@ import { PaginationControls } from '../Pagination/PaginationControls.js';
 import { SearchResultsLoadingIndicator } from './SearchResultsLoadingIndicator.js';
 import { MarketplaceCardGrid } from '../MarketplaceCardGrid/MarketplaceCardGrid.js';
 import type { LakehouseProductIdsDisplay } from '../LakehouseProductCard/LakehouseProductIds.js';
+
+/**
+ * The grid view needs a wide screen, so phones show it as a list; the view mode
+ * the user chose, and its persisted setting, are left as they are.
+ */
+export const useDisplayedSearchResultsViewMode = (
+  viewMode: SearchResultsViewMode,
+): SearchResultsViewMode => {
+  const isPhone = useIsPhoneLayout();
+  return isPhone && viewMode === SearchResultsViewMode.GRID
+    ? SearchResultsViewMode.LIST
+    : viewMode;
+};
 
 /**
  * Shared body of a marketplace search results page: loading state, empty state, the
@@ -75,6 +88,7 @@ export const SearchResultsCardGrid: React.FC<{
     productIds,
     gridVariant,
   }) => {
+    const displayedViewMode = useDisplayedSearchResultsViewMode(viewMode);
     // With "show all" on, the products it adds back are the ones below the hygiene
     // threshold, which the search would otherwise have left out.
     const isRevealed = (productCardState: ProductCardState): boolean =>
@@ -137,7 +151,7 @@ export const SearchResultsCardGrid: React.FC<{
     }
     return (
       <>
-        {viewMode === SearchResultsViewMode.TILE && (
+        {displayedViewMode === SearchResultsViewMode.TILE && (
           <MarketplaceCardGrid>
             {products?.map((productCardState) => (
               <Grid key={productCardState.guid} size={1}>
@@ -152,7 +166,7 @@ export const SearchResultsCardGrid: React.FC<{
             ))}
           </MarketplaceCardGrid>
         )}
-        {viewMode === SearchResultsViewMode.LIST && (
+        {displayedViewMode === SearchResultsViewMode.LIST && (
           <div className="marketplace-lakehouse-search-results__list-view">
             {products?.map((productCardState) => (
               <LakehouseProductListItem
@@ -165,7 +179,7 @@ export const SearchResultsCardGrid: React.FC<{
             ))}
           </div>
         )}
-        {viewMode === SearchResultsViewMode.GRID && (
+        {displayedViewMode === SearchResultsViewMode.GRID && (
           <LakehouseProductGridView
             products={products ?? []}
             onRowClick={onProductCardClick}

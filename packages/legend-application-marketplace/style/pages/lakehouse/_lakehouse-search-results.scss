@@ -67,12 +67,21 @@
     background-size: cover;
     background-repeat: no-repeat;
     background-attachment: fixed;
+
+    @include responsiveDown(md) {
+      min-height: auto;
+      padding: 1.6rem 1.2rem;
+    }
   }
 
   &__search-bar {
     @include flexVCenter;
 
     width: clamp(32rem, 50vw, 64rem);
+
+    @include responsiveDown(md) {
+      width: 100%;
+    }
 
     .legend-marketplace__search-bar {
       flex: 1;
@@ -271,6 +280,17 @@
     padding: 1.8rem 2.5rem;
     border-bottom: 1px solid var(--color-light-grey-400);
     background: var(--color-light-grey-100);
+
+    @include responsiveDown(md) {
+      display: none;
+    }
+  }
+
+  &__list-item-grid {
+    @include responsiveDown(md) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.8rem 1.2rem;
+    }
   }
 
   &__list-header-cell {
@@ -334,6 +354,13 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     align-items: center;
+  }
+
+  &__description-cell,
+  &__data-products-cell {
+    @include responsiveDown(md) {
+      grid-column: 1 / -1;
+    }
   }
 
   &__data-product-link {
@@ -486,6 +513,8 @@
   }
 
   &__info-btn {
+    @include touchTarget;
+
     opacity: 0;
     transition: opacity 0.15s ease-in-out;
     color: var(--color-dark-grey-400);
@@ -501,6 +530,14 @@
 
     &--selected {
       opacity: 1;
+    }
+
+    @include touch {
+      opacity: 0.7;
+
+      &.marketplace-lakehouse-list-item__info-btn--selected {
+        opacity: 1;
+      }
     }
   }
 

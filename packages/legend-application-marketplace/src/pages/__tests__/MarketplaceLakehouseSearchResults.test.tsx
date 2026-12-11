@@ -65,6 +65,10 @@ import {
 } from '@finos/legend-server-marketplace';
 import { LegendMarketplaceTelemetryHelper } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
 import { generateFieldSearchResultsRoute } from '../../__lib__/LegendMarketplaceNavigation.js';
+import {
+  LEGEND_MARKETPLACE_SETTING_KEY_VIEW_MODE,
+  SearchResultsViewMode,
+} from '../../stores/lakehouse/LegendMarketplaceSearchResultsStore.js';
 
 jest.mock('react-oidc-context', () => {
   const { MOCK__reactOIDCContext } = jest.requireActual<{
@@ -1258,6 +1262,61 @@ describe('MarketplaceLakehouseSearchResults', () => {
         ),
       ).toBeNull();
       expect(screen.queryByRole('button', { name: /^Filters/u })).toBeNull();
+    });
+
+    test('offers only the tile and list views on a phone', async () => {
+      await setupTestComponent('data', 'prod', false, true);
+
+      await screen.findByText('4 Data Spaces');
+
+      expect(screen.getByTitle('Tile View')).toBeDefined();
+      expect(screen.getByTitle('List View')).toBeDefined();
+      expect(screen.queryByTitle('Grid View')).toBeNull();
+    });
+
+    test('shows the grid view as a list on a phone without changing the saved view mode', async () => {
+      setViewportWidth(1280);
+      const { MOCK__baseStore } = await setupTestComponent(
+        'data',
+        'prod',
+        false,
+        true,
+      );
+      await screen.findByText('4 Data Spaces');
+      await act(async () => {
+        fireEvent.click(screen.getByTitle('Grid View'));
+        await flushMicrotasks();
+      });
+      await waitFor(() =>
+        expect(
+          document.querySelector('.marketplace-legend-service-grid'),
+        ).not.toBeNull(),
+      );
+      (
+        MOCK__baseStore.marketplaceServerClient.dataSpaceSearch as jest.Mock
+      ).mockClear();
+
+      act(() => setViewportWidth(PHONE_WIDTH));
+
+      expect(
+        document.querySelector('.marketplace-legend-service-grid'),
+      ).toBeNull();
+      expect(
+        document.querySelector(
+          '.marketplace-lakehouse-search-results__list-view',
+        ),
+      ).not.toBeNull();
+      expect(screen.getByTitle('List View').className).toContain(
+        'legend-marketplace-search-results__view-toggle__btn--active',
+      );
+      expect(
+        MOCK__baseStore.applicationStore.settingService.getStringValue(
+          LEGEND_MARKETPLACE_SETTING_KEY_VIEW_MODE,
+        ),
+      ).toBe(SearchResultsViewMode.GRID);
+      expect(
+        MOCK__baseStore.marketplaceServerClient.dataSpaceSearch,
+      ).not.toHaveBeenCalled();
     });
   });
 
