@@ -449,6 +449,10 @@ $vendor-data-card-group-max-width: $vendor-data-card-group-content-max-width +
   .MuiPagination-ul {
     gap: 0.5rem;
     flex-wrap: wrap;
+
+    @include responsiveDown(sm) {
+      gap: 0.4rem;
+    }
   }
 
   .MuiPaginationItem-root {
@@ -460,6 +464,12 @@ $vendor-data-card-group-max-width: $vendor-data-card-group-content-max-width +
     border: 1px solid var(--color-light-grey-200);
     color: var(--color-dark-grey-300);
     transition: all 0.2s ease;
+
+    @include responsiveDown(sm) {
+      min-width: 44px;
+      height: 44px;
+      margin: 0;
+    }
 
     &:hover {
       background-color: var(--color-light-grey-50);

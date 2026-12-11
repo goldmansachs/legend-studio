@@ -33,6 +33,18 @@ enum FieldSearchResultListItemLabel {
   EMPTY_VALUE = '-',
 }
 
+/**
+ * The column headers of the data field results, also shown on each cell
+ * when the columns stack on compact screens.
+ */
+export enum FieldSearchResultColumnLabel {
+  FIELD_NAME = 'Field Name',
+  TYPE = 'Type',
+  DESCRIPTION = 'Description',
+  DATA_PRODUCTS = 'Data Products',
+  DATASETS = 'Datasets',
+}
+
 enum FieldSearchResultListItemValue {
   COLLAPSED_VISIBLE_DATA_PRODUCTS = 2,
   MAX_DESCRIPTION_LENGTH = 150,
@@ -114,12 +126,18 @@ export const FieldSearchResultListRow = observer(
             {fieldSearchResultState.fieldName}
           </Typography>
         </div>
-        <div className="marketplace-lakehouse-field-search-results__type-cell">
+        <div
+          className="marketplace-lakehouse-field-search-results__type-cell"
+          data-label={FieldSearchResultColumnLabel.TYPE}
+        >
           <Typography className="marketplace-lakehouse-field-search-results__list-item-text">
             {fieldSearchResultState.fieldType}
           </Typography>
         </div>
-        <div className="marketplace-lakehouse-field-search-results__description-cell">
+        <div
+          className="marketplace-lakehouse-field-search-results__description-cell"
+          data-label={FieldSearchResultColumnLabel.DESCRIPTION}
+        >
           <Typography className="marketplace-lakehouse-field-search-results__list-item-text">
             {displayDescription}
           </Typography>
@@ -137,7 +155,10 @@ export const FieldSearchResultListRow = observer(
             </button>
           )}
         </div>
-        <div className="marketplace-lakehouse-field-search-results__data-products-cell">
+        <div
+          className="marketplace-lakehouse-field-search-results__data-products-cell"
+          data-label={FieldSearchResultColumnLabel.DATA_PRODUCTS}
+        >
           {distinctDataProducts.length > 0 ? (
             <>
               {visibleDistinctDataProducts.map((dataProduct) => (
@@ -175,7 +196,10 @@ export const FieldSearchResultListRow = observer(
             </Typography>
           )}
         </div>
-        <div className="marketplace-lakehouse-field-search-results__data-products-cell">
+        <div
+          className="marketplace-lakehouse-field-search-results__data-products-cell"
+          data-label={FieldSearchResultColumnLabel.DATASETS}
+        >
           {fieldSearchResultState.dataProducts.length > 0 ? (
             <>
               {visibleDataProducts.map((dataProduct) => (

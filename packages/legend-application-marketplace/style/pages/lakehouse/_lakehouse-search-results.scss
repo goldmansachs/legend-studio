@@ -333,6 +333,8 @@
   }
 
   &__description-toggle {
+    @include touchTarget;
+
     display: inline-block;
     margin-top: 0.4rem;
     padding: 0;
@@ -346,6 +348,12 @@
 
     &:hover {
       text-decoration: underline;
+    }
+
+    @include touch {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 0;
     }
   }
 
@@ -363,8 +371,31 @@
     }
   }
 
+  &__type-cell,
+  &__description-cell,
+  &__data-products-cell {
+    @include responsiveDown(md) {
+      &::before {
+        content: attr(data-label);
+        display: block;
+        flex-basis: 100%;
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--marketplace-text-muted);
+      }
+    }
+  }
+
+  &__data-product-toggle {
+    @include touchTarget;
+  }
+
   &__data-product-link {
     &.MuiChip-root {
+      @include touchTarget;
+
       background-color: var(--color-light-grey-300, #646363);
       color: var(--color-dark-shade-900, #000);
       min-height: 3rem;
@@ -533,16 +564,16 @@
     }
 
     @include touch {
-      opacity: 0.7;
-
-      &.marketplace-lakehouse-list-item__info-btn--selected {
-        opacity: 1;
-      }
+      opacity: 1;
     }
   }
 
   &:hover &__info-btn {
     opacity: 0.7;
+
+    @include touch {
+      opacity: 1;
+    }
 
     &:hover {
       opacity: 1;

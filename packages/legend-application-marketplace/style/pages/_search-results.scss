@@ -138,6 +138,11 @@
     display: flex;
     align-items: center;
     gap: 1.2rem;
+
+    @include responsiveDown(md) {
+      flex-wrap: wrap;
+      row-gap: 0.8rem;
+    }
   }
 }
 

@@ -894,6 +894,21 @@ describe('MarketplaceLakehouseFieldSearchResults', () => {
     expect(screen.getAllByText('-').length).toBeGreaterThanOrEqual(2);
   });
 
+  test('labels each field cell with its column for the stacked compact layout', async () => {
+    await setupFieldSearchTestComponent('customer');
+
+    const fieldRow = guaranteeNonNullable(
+      (await screen.findByText('customerId')).closest(
+        '.marketplace-lakehouse-field-search-results__list-item-grid',
+      ),
+    );
+    expect(
+      Array.from(fieldRow.querySelectorAll('[data-label]')).map((cell) =>
+        cell.getAttribute('data-label'),
+      ),
+    ).toEqual(['Type', 'Description', 'Data Products', 'Datasets']);
+  });
+
   test('renders Unknown type and dash description when fieldType and fieldDescription are absent', async () => {
     await setupFieldSearchTestComponent('unknown', {
       results: [

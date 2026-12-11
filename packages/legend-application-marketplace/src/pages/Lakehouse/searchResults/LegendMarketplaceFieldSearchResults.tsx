@@ -43,7 +43,10 @@ import {
 } from '../../../application/providers/LegendMarketplaceFieldSearchResultsStoreProvider.js';
 import { FieldSearchFiltersPanel } from '../../../components/FieldSearchFiltersPanel/FieldSearchFiltersPanel.js';
 import { ResponsiveFiltersLayout } from '../../../components/ResponsiveFiltersLayout/ResponsiveFiltersLayout.js';
-import { FieldSearchResultListRow } from '../../../components/MarketplaceCard/FieldSearchResultListItem.js';
+import {
+  FieldSearchResultColumnLabel,
+  FieldSearchResultListRow,
+} from '../../../components/MarketplaceCard/FieldSearchResultListItem.js';
 import { LegendMarketplaceOptionSelector } from '../../../components/OptionSelector/LegendMarketplaceOptionSelector.js';
 import {
   LegendMarketplaceSearchBar,
@@ -165,19 +168,19 @@ const FieldSearchResultsContent = observer(
         >
           <div className="marketplace-lakehouse-field-search-results__list-header">
             <Typography className="marketplace-lakehouse-field-search-results__list-header-cell">
-              Field Name
+              {FieldSearchResultColumnLabel.FIELD_NAME}
             </Typography>
             <Typography className="marketplace-lakehouse-field-search-results__list-header-cell">
-              Type
+              {FieldSearchResultColumnLabel.TYPE}
             </Typography>
             <Typography className="marketplace-lakehouse-field-search-results__list-header-cell">
-              Description
+              {FieldSearchResultColumnLabel.DESCRIPTION}
             </Typography>
             <Typography className="marketplace-lakehouse-field-search-results__list-header-cell">
-              Data Products
+              {FieldSearchResultColumnLabel.DATA_PRODUCTS}
             </Typography>
             <Typography className="marketplace-lakehouse-field-search-results__list-header-cell">
-              Datasets
+              {FieldSearchResultColumnLabel.DATASETS}
             </Typography>
           </div>
           <div className="marketplace-lakehouse-field-search-results__list-body">
