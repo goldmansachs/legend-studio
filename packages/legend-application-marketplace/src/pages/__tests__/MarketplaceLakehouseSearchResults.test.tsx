@@ -1292,9 +1292,9 @@ describe('MarketplaceLakehouseSearchResults', () => {
           document.querySelector('.marketplace-legend-service-grid'),
         ).not.toBeNull(),
       );
-      (
-        MOCK__baseStore.marketplaceServerClient.dataSpaceSearch as jest.Mock
-      ).mockClear();
+      jest
+        .mocked(MOCK__baseStore.marketplaceServerClient.dataSpaceSearch)
+        .mockClear();
 
       act(() => setViewportWidth(PHONE_WIDTH));
 
