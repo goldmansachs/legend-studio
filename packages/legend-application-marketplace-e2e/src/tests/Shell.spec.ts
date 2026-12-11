@@ -20,6 +20,7 @@ import {
   setupMarketplace,
   type MarketplaceBackends,
 } from '../support/MarketplaceSetup.js';
+import { TEST_OIDC_USER_STORAGE_KEY } from '../support/AuthSeed.js';
 import {
   expectNoHorizontalOverflow,
   expectNotObscured,
@@ -35,6 +36,17 @@ const HEADER_PAGES = [
   'Terminals and Addons',
 ];
 
+const HEADER_TOOLBAR_SECTIONS = [
+  'legend-marketplace-header__name',
+  'legend-marketplace-header__tabs',
+  'legend-marketplace-header__icons',
+];
+
+const IOS_NO_ZOOM_FONT_SIZE = 16;
+
+/** Enough presses to pass every drawer control and wrap back to the first. */
+const DRAWER_TAB_PRESSES = HEADER_PAGES.length + 5;
+
 const getHeader = (page: Page) => page.getByRole('banner');
 
 const getMenuButton = (page: Page) =>
@@ -42,9 +54,34 @@ const getMenuButton = (page: Page) =>
 
 const getNavDrawer = (page: Page) => page.getByRole('dialog', { name: 'Menu' });
 
+const getSearchField = (page: Page) =>
+  page.getByPlaceholder('Which data can I help you find?');
+
+const getViewportContent = (page: Page): Promise<string | null> =>
+  page
+    .locator('meta[name="viewport"]')
+    .evaluate((meta) => meta.getAttribute('content'));
+
+const getStoredUser = (page: Page): Promise<string | null> =>
+  page.evaluate(
+    (storageKey) => window.sessionStorage.getItem(storageKey),
+    TEST_OIDC_USER_STORAGE_KEY,
+  );
+
+const isFocusWithin = (page: Page): Promise<boolean> =>
+  getNavDrawer(page).evaluate((drawer) =>
+    drawer.contains(document.activeElement),
+  );
+
+let backends: MarketplaceBackends;
+
+test.afterEach(() => {
+  expect(backends.unmockedCalls).toEqual([]);
+});
+
 test.describe('with the responsive layout off', () => {
   test.beforeEach(async ({ page }) => {
-    await setupMarketplace(page, { enableResponsiveLayout: false });
+    backends = await setupMarketplace(page, { enableResponsiveLayout: false });
     await openHome(page);
   });
 
@@ -56,22 +93,60 @@ test.describe('with the responsive layout off', () => {
     }
     await expect(getMenuButton(page)).toHaveCount(0);
   });
+
+  test('the header toolbar keeps the logo, tabs and icons in order', async ({
+    page,
+  }) => {
+    const sections = await getHeader(page)
+      .locator('.legend-marketplace-header__toolbar > *')
+      .evaluateAll(
+        (elements, knownSections) =>
+          elements.map((element) =>
+            knownSections.find((section) =>
+              element.classList.contains(section),
+            ),
+          ),
+        HEADER_TOOLBAR_SECTIONS,
+      );
+    expect(sections).toEqual(HEADER_TOOLBAR_SECTIONS);
+  });
+
+  test('the viewport meta tag is left as the page serves it', async ({
+    page,
+  }) => {
+    const servedPage = await page.request.get('./');
+    const servedContent = await page.evaluate(
+      (html) =>
+        new DOMParser()
+          .parseFromString(html, 'text/html')
+          .querySelector('meta[name="viewport"]')
+          ?.getAttribute('content') ?? null,
+      await servedPage.text(),
+    );
+    expect(servedContent).not.toBeNull();
+    expect(await getViewportContent(page)).toBe(servedContent);
+  });
 });
 
 test.describe('with the responsive layout on', () => {
-  let backends: MarketplaceBackends;
-
   test.beforeEach(async ({ page }) => {
     backends = await setupMarketplace(page, { enableResponsiveLayout: true });
     await openHome(page);
   });
 
-  test('the home page loads with every backend call answered', async ({
+  test('the home page loads without horizontal overflow', async ({ page }) => {
+    await expect(getSearchField(page)).toBeVisible();
+    await expectNoHorizontalOverflow(getHeader(page));
+    await expectNoHorizontalOverflow(page.locator('.app'));
+  });
+
+  test('the viewport follows the device width and allows zoom', async ({
     page,
   }) => {
-    await expectNoHorizontalOverflow(getHeader(page));
-    await page.waitForLoadState('networkidle');
-    expect(backends.unmockedCalls).toEqual([]);
+    const content = await getViewportContent(page);
+    expect(content).toContain('width=device-width');
+    expect(content).not.toContain('maximum-scale');
+    expect(content).not.toContain('user-scalable=no');
   });
 
   test.describe('on a compact viewport', () => {
@@ -119,6 +194,23 @@ test.describe('with the responsive layout on', () => {
       );
     });
 
+    test('the navigation drawer traps focus and returns it on close', async ({
+      page,
+    }) => {
+      await getMenuButton(page).focus();
+      await page.keyboard.press('Enter');
+      await expect(getNavDrawer(page)).toBeVisible();
+      await expect.poll(() => isFocusWithin(page)).toBe(true);
+      for (let press = 0; press < DRAWER_TAB_PRESSES; press++) {
+        await page.keyboard.press('Tab');
+        await expect.poll(() => isFocusWithin(page)).toBe(true);
+      }
+
+      await page.keyboard.press('Escape');
+      await expect(getNavDrawer(page)).toBeHidden();
+      await expect(getMenuButton(page)).toBeFocused();
+    });
+
     test('choosing a page navigates and closes the drawer', async ({
       page,
     }) => {
@@ -129,6 +221,46 @@ test.describe('with the responsive layout on', () => {
         .click();
       await expect(page).toHaveURL(/\/marketplace\/data-apis$/u);
       await expect(drawer).toBeHidden();
+    });
+
+    test('signing out clears the stored user and survives a reload', async ({
+      page,
+    }) => {
+      await expect(getSearchField(page)).toBeVisible();
+      await getMenuButton(page).click();
+      await getNavDrawer(page)
+        .getByRole('button', { name: 'Sign out', exact: true })
+        .click();
+      await expect(getSearchField(page)).toBeHidden();
+      expect(await getStoredUser(page)).toBeNull();
+
+      await page.reload();
+      const discoveryCallsAtReload =
+        backends.identityProviderDiscoveryCalls.length;
+      await expect
+        .poll(() => backends.identityProviderDiscoveryCalls.length, {
+          message: 'the reloaded page redirects to sign in',
+        })
+        .toBeGreaterThan(discoveryCallsAtReload);
+      expect(await getStoredUser(page)).toBeNull();
+      await expect(getSearchField(page)).toBeHidden();
+    });
+
+    test('form fields keep a font size that stops iOS zooming in on focus', async ({
+      page,
+      hasTouch,
+    }) => {
+      test.skip(!hasTouch, 'the font floor only applies to touch screens');
+      test.skip(
+        !(await page.evaluate(
+          () => window.matchMedia('(pointer: coarse)').matches,
+        )),
+        'the browser does not report a coarse pointer for emulated touch',
+      );
+      const fontSize = await getSearchField(page).evaluate((field) =>
+        parseFloat(window.getComputedStyle(field).fontSize),
+      );
+      expect(fontSize).toBeGreaterThanOrEqual(IOS_NO_ZOOM_FONT_SIZE);
     });
   });
 

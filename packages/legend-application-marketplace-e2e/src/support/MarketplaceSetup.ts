@@ -22,6 +22,8 @@ import {
   TEST_USER_ID,
 } from './AuthSeed.js';
 
+const IDENTITY_PROVIDER_DISCOVERY_URL = `${TEST_OIDC_AUTHORITY}/.well-known/openid-configuration`;
+
 /** Where the Marketplace dev server serves the app from. */
 export const APP_ORIGIN = 'http://localhost:9008';
 
@@ -31,6 +33,8 @@ export interface MarketplaceBackends {
    * Assert this stays empty.
    */
   unmockedCalls: string[];
+  /** Identity provider discovery calls, answered with a `501` so sign-in and sign-out redirects fail. */
+  identityProviderDiscoveryCalls: string[];
 }
 
 interface BackendAnswer {
@@ -39,8 +43,8 @@ interface BackendAnswer {
 }
 
 /**
- * The `GET` answers that let the home page and the header load: the user, an
- * empty cart, no trending data products and no pending tasks.
+ * The `GET` answers that let the home page, the header and the Data APIs page
+ * load: the user, an empty cart, no data products, tasks or services.
  */
 const BACKEND_ANSWERS: BackendAnswer[] = [
   { path: /^\/api\/server\/v1\/currentUser$/u, json: TEST_USER_ID },
@@ -58,6 +62,7 @@ const BACKEND_ANSWERS: BackendAnswer[] = [
     json: { total_items: 0, total_cost: 0, formatted_total_cost: '$0.00' },
   },
   { path: /^\/api\/v1\/analytics\/top-products\/[^/]+$/u, json: [] },
+  { path: /^\/api\/service\/v1\/list\/detailsFromCache$/u, json: [] },
   {
     path: /^\/api\/datacontractsReader\/tasks\/pending$/u,
     json: { privilegeManager: [], dataOwner: [], contracts: {} },
@@ -129,11 +134,11 @@ const buildTestConfig = (
 
 /**
  * Answers preflights, then images with a `404`, then `BACKEND_ANSWERS`;
- * records any other call and answers it with a `501`.
+ * records any other call, discovery apart from the rest, with a `501`.
  */
 const answerBackendCall = async (
   route: Route,
-  unmockedCalls: string[],
+  { unmockedCalls, identityProviderDiscoveryCalls }: MarketplaceBackends,
 ): Promise<void> => {
   const request = route.request();
   if (request.method() === 'OPTIONS') {
@@ -154,7 +159,11 @@ const answerBackendCall = async (
     return;
   }
   const call = `${request.method()} ${url.origin}${url.pathname}`;
-  unmockedCalls.push(call);
+  if (`${url.origin}${url.pathname}` === IDENTITY_PROVIDER_DISCOVERY_URL) {
+    identityProviderDiscoveryCalls.push(call);
+  } else {
+    unmockedCalls.push(call);
+  }
   await route.fulfill({
     status: 501,
     headers: corsHeaders(request),
@@ -174,7 +183,10 @@ export const setupMarketplace = async (
   { enableResponsiveLayout }: { enableResponsiveLayout: boolean },
 ): Promise<MarketplaceBackends> => {
   const context = page.context();
-  const unmockedCalls: string[] = [];
+  const backends: MarketplaceBackends = {
+    unmockedCalls: [],
+    identityProviderDiscoveryCalls: [],
+  };
 
   await seedAuthenticatedUser(context);
   await context.route(/\/marketplace\/config\.json$/u, async (route) => {
@@ -186,10 +198,10 @@ export const setupMarketplace = async (
   });
   await context.route(
     (url) => url.origin !== APP_ORIGIN,
-    (route) => answerBackendCall(route, unmockedCalls),
+    (route) => answerBackendCall(route, backends),
   );
 
-  return { unmockedCalls };
+  return backends;
 };
 
 /** Opens the home page and waits for the header. */

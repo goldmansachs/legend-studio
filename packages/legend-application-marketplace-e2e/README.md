@@ -9,8 +9,8 @@ The tests drive the Marketplace webapp served by the `@finos/legend-application-
 There is no backend. `setupMarketplace()` (see [`src/support/MarketplaceSetup.ts`](./src/support/MarketplaceSetup.ts)) prepares each test before it navigates:
 
 - **Configuration**: the app's `config.json` is intercepted to point sign-in at a test identity provider and to set `TEMPORARY__enableResponsiveLayout` as the test asks.
-- **Sign-in**: [`AuthSeed.ts`](./src/support/AuthSeed.ts) stores an unexpired user where `oidc-client-ts` looks for it, so protected pages render without a sign-in redirect.
-- **Backends**: every request outside the app's origin is answered in the browser. The calls the home page and the header make get empty answers; any other call gets a `501` naming it and is recorded in `unmockedCalls`. Nothing reaches a real server, even one running locally on a configured port.
+- **Sign-in**: [`AuthSeed.ts`](./src/support/AuthSeed.ts) stores an unexpired user where `oidc-client-ts` looks for it on the tab's first page load, so protected pages render without a sign-in redirect and a sign out survives reloads.
+- **Backends**: every request outside the app's origin is answered in the browser. The calls the home page, the header and the Data APIs page make get empty answers; any other call gets a `501` naming it and is recorded in `unmockedCalls`. The identity provider is not answered either, so sign-in and sign-out redirects fail; its discovery calls are recorded apart in `identityProviderDiscoveryCalls`. Nothing reaches a real server, even one running locally on a configured port.
 
 Layout checks live in [`LayoutAssertions.ts`](./src/support/LayoutAssertions.ts): `expectNoHorizontalOverflow`, `expectTouchTarget` (44 CSS pixels by default) and `expectNotObscured`. They measure the DOM; the suite has no screenshot baselines, since fonts differ between machines.
 
@@ -64,7 +64,7 @@ On failure, screenshots land in `build/test-results/`; in CI, traces are recorde
 ## Adding new tests
 
 1. Create a spec in [`src/tests/`](./src/tests/) named `<Feature>.spec.ts`.
-2. Call `setupMarketplace(page, { enableResponsiveLayout })` in a `beforeEach`, before navigating, and keep the returned handle to assert `unmockedCalls` stays empty.
+2. Call `setupMarketplace(page, { enableResponsiveLayout })` in a `beforeEach`, before navigating, keep the returned handle and assert `unmockedCalls` is empty in an `afterEach`.
 3. When a flow needs backend data, add a `GET` answer to `BACKEND_ANSWERS` in [`MarketplaceSetup.ts`](./src/support/MarketplaceSetup.ts). The `501` message and the `unmockedCalls` list name the endpoint to add.
 4. Prefer user-facing locators (`getByRole`, `getByText`) over CSS class selectors, per our [component testing guidelines](../../docs/technical/test-strategy.md#frontend-component-testing-guidelines), and rely on Playwright's web-first assertions rather than `waitForTimeout()`.
 5. Use `test.skip(({ viewport }) => ...)` with `isCompactViewport()` for tests that only apply to one layout.
