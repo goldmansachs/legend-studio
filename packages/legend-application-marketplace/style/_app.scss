@@ -45,6 +45,8 @@ html * {
   color: var(--marketplace-text-primary);
 
   @include responsiveDown(md) {
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
     scroll-padding-top: var(--legend-marketplace-header-height);
   }
 
@@ -116,12 +118,13 @@ html * {
   }
 }
 
-// iOS zooms into any focused field whose font is smaller than 16px
+// iOS zooms into any focused field whose font is smaller than 16px, so this
+// accessibility floor must win over every component font size
 input,
 textarea,
 select {
   @include touch {
-    font-size: max(16px, 1em);
+    font-size: max(16px, 1em) !important;
   }
 }
 
