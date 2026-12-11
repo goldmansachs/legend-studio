@@ -63,6 +63,7 @@ export const TEST__provideMockLegendMarketplaceBaseStore =
     extraPresets?: AbstractPreset[];
     dataProductEnv?: string | undefined;
     adjacentEnvUrl?: string | undefined;
+    enableResponsiveLayout?: boolean | undefined;
   }): Promise<LegendMarketplaceBaseStore> => {
     const pluginManager =
       customization?.pluginManager ?? LegendMarketplacePluginManager.create();
@@ -79,6 +80,7 @@ export const TEST__provideMockLegendMarketplaceBaseStore =
         TEST__getTestLegendMarketplaceApplicationConfig({
           dataProductEnv: customization?.dataProductEnv,
           adjacentEnvUrl: customization?.adjacentEnvUrl,
+          enableResponsiveLayout: customization?.enableResponsiveLayout,
         }),
         pluginManager,
       );

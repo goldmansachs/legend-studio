@@ -17,12 +17,44 @@
 @use 'mixins' as *;
 @use 'breakpoints' as *;
 
+/// On phones, moves an action bar below the content of its flex column and
+/// sticks it to the bottom of the screen, above the home indicator.
+@mixin -phoneStickyActionBar {
+  @include responsiveDown(sm) {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    order: 1;
+    margin: 0;
+    padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+    background: var(--color-hclight-white);
+    box-shadow: 0 -0.1rem 0.4rem rgb(0 0 0 / 15%);
+
+    button {
+      flex: 1;
+      margin: 0;
+
+      @include touchTarget(48px);
+    }
+  }
+}
+
 .marketplace-lakehouse-entitlements-dashboard {
   @include flexHCenter;
 
   flex: 1;
   flex-direction: column;
   padding: 1rem 2rem 2rem;
+
+  @include responsiveDown(sm) {
+    padding: 1rem 1rem 0;
+  }
+
+  &__tabs {
+    @include responsiveDown(md) {
+      align-self: stretch;
+    }
+  }
 }
 
 .marketplace-lakehouse-entitlements {
@@ -457,6 +489,11 @@
         transition: opacity 150ms ease;
         color: var(--color-dark-grey-300);
 
+        @include touchTarget;
+        @include touch {
+          opacity: 1;
+        }
+
         &:hover {
           color: var(--color-red-200);
         }
@@ -693,6 +730,17 @@
     padding: 2rem;
     width: 75%;
     max-width: 900px;
+
+    @include responsiveDown(md) {
+      width: 90%;
+    }
+
+    @include responsiveDown(sm) {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 1rem 1rem 0;
+    }
   }
 
   &__action-btns {
@@ -700,6 +748,8 @@
     justify-content: end;
     margin: 1rem;
     gap: 1rem;
+
+    @include -phoneStickyActionBar;
   }
 
   &__tooltip__icon {

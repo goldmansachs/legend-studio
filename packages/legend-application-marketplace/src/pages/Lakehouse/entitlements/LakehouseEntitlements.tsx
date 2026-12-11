@@ -31,6 +31,7 @@ import { useSearchParams } from '@finos/legend-application/browser';
 import { LEGEND_MARKETPLACE_ENTITLEMENTS_QUERY_PARAM_TOKEN } from '../../../__lib__/LegendMarketplaceNavigation.js';
 import { LegendMarketplaceTelemetryHelper } from '../../../__lib__/LegendMarketplaceTelemetryHelper.js';
 import { useLegendMarketplaceBaseStore } from '../../../application/providers/LegendMarketplaceFrameworkProvider.js';
+import { useIsCompactLayout } from '@finos/legend-art';
 
 const enum EntitlementsTabs {
   PENDING_TASKS = 'pendingTasks',
@@ -51,6 +52,7 @@ export const LakehouseEntitlements = withLakehouseEntitlementsStore(
     const entitlementsStore = useLakehouseEntitlementsStore();
     const marketplaceBaseStore = useLegendMarketplaceBaseStore();
     const auth = useAuth();
+    const isCompactLayout = useIsCompactLayout();
     const [searchParams, setSearchParams] = useSearchParams();
     const [selectedTab, setSelectedTab] = useState(
       searchParams.get(
@@ -101,7 +103,13 @@ export const LakehouseEntitlements = withLakehouseEntitlementsStore(
           className="marketplace-lakehouse-entitlements-dashboard"
           maxWidth="xxl"
         >
-          <Tabs value={selectedTab} onChange={handleTabChange}>
+          <Tabs
+            className="marketplace-lakehouse-entitlements-dashboard__tabs"
+            value={selectedTab}
+            onChange={handleTabChange}
+            variant={isCompactLayout ? 'scrollable' : 'standard'}
+            allowScrollButtonsMobile={isCompactLayout}
+          >
             <Tab
               label={
                 <Typography variant="h4" gutterBottom={true}>

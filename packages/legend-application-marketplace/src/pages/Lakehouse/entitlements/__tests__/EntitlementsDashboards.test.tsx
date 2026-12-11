@@ -14,8 +14,15 @@
  * limitations under the License.
  */
 
-import { describe, test, expect, jest } from '@jest/globals';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, test, expect, jest } from '@jest/globals';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   TEST__provideMockLegendMarketplaceBaseStore,
   TEST__setUpMarketplaceLakehouse,
@@ -52,9 +59,11 @@ jest.mock('swiper/modules', () => ({
 const setupEntitlementsRenderTest = async (
   dataProductEnv: string,
   selectedTab: string,
+  enableResponsiveLayout?: boolean,
 ) => {
   const mockedStore = await TEST__provideMockLegendMarketplaceBaseStore({
     dataProductEnv,
+    enableResponsiveLayout,
   });
 
   createSpy(
@@ -341,5 +350,39 @@ describe('LakehouseEntitlements - Telemetry', () => {
         }),
       );
     });
+  });
+});
+
+describe('LakehouseEntitlements - phone layout', () => {
+  const PHONE_WIDTH = 375;
+  const DEFAULT_WIDTH = 1024;
+
+  const setupPhoneRenderTest = (enableResponsiveLayout = true) => {
+    setViewportWidth(PHONE_WIDTH);
+    return setupEntitlementsRenderTest(
+      'prod',
+      'pendingTasks',
+      enableResponsiveLayout,
+    );
+  };
+
+  afterEach(() => {
+    act(() => setViewportWidth(DEFAULT_WIDTH));
+  });
+
+  test('scrolls the tabs horizontally', async () => {
+    await setupPhoneRenderTest();
+
+    expect(
+      (await screen.findByRole('tablist')).closest('.MuiTabs-scrollableX'),
+    ).not.toBeNull();
+  });
+
+  test('keeps the tabs fixed while the responsive layout is off', async () => {
+    await setupPhoneRenderTest(false);
+
+    expect(
+      (await screen.findByRole('tablist')).closest('.MuiTabs-scrollableX'),
+    ).toBeNull();
   });
 });
