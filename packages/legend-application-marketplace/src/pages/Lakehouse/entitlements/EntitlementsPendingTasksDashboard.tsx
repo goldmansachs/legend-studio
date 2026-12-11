@@ -50,7 +50,7 @@ import {
   type ChangeEvent,
 } from 'react';
 import { useLegendMarketplaceBaseStore } from '../../../application/providers/LegendMarketplaceFrameworkProvider.js';
-import { InfoCircleIcon } from '@finos/legend-art';
+import { InfoCircleIcon, useIsPhoneLayout } from '@finos/legend-art';
 import { ActionAlertType } from '@finos/legend-application';
 import { flowResult } from 'mobx';
 import { useAuth } from 'react-oidc-context';
@@ -92,6 +92,7 @@ import {
   useSelectedViewerState,
   useGetDataProductUrl,
 } from '../../../utils/EntitlementsUtils.js';
+import { EntitlementTaskCardList } from './EntitlementTaskCardList.js';
 
 const MAX_DISPLAYED_ERRORS = 100;
 
@@ -251,6 +252,7 @@ export const EntitlementsPendingTasksDashboard = observer(
     }, [otherTasks]);
 
     const marketplaceBaseStore = useLegendMarketplaceBaseStore();
+    const isPhoneLayout = useIsPhoneLayout();
     const [isBulkActionLoading, setIsBulkActionLoading] = useState(false);
     const [bulkActionResults, setBulkActionResults] = useState<
       | {
@@ -856,29 +858,41 @@ export const EntitlementsPendingTasksDashboard = observer(
                   <InfoCircleIcon />
                 </Tooltip>
               </Box>
-              <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid ag-theme-balham">
-                <DataGrid
-                  rowData={privilegeManagerTasks}
-                  quickFilterText={searchText}
-                  onRowDataUpdated={(params) => {
-                    params.api.refreshCells({ force: true });
-                  }}
-                  onModelUpdated={(params) => {
-                    visiblePrivilegeManagerTaskIdsRef.current =
-                      computeVisibleTaskIds(params.api);
-                  }}
-                  suppressFieldDotNotation={true}
-                  suppressContextMenu={false}
-                  rowHeight={45}
-                  rowSelection={rowSelection}
-                  onFirstDataRendered={handleFirstDataRendered}
-                  onCellClicked={handleCellClicked}
-                  columnDefs={privilegeManagerColDefs}
-                  overlayNoRowsTemplate="You have no contracts or data requests to approve as a Privilege Manager"
+              {isPhoneLayout ? (
+                <EntitlementTaskCardList
+                  label="Privilege Manager Approvals"
+                  tasks={privilegeManagerTasks}
+                  dashboardState={dashboardState}
+                  searchText={searchText}
                   loading={loading}
-                  overlayLoadingTemplate="Loading contracts"
+                  emptyMessage="You have no contracts or data requests to approve as a Privilege Manager"
+                  onOpen={openTask}
                 />
-              </Box>
+              ) : (
+                <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid ag-theme-balham">
+                  <DataGrid
+                    rowData={privilegeManagerTasks}
+                    quickFilterText={searchText}
+                    onRowDataUpdated={(params) => {
+                      params.api.refreshCells({ force: true });
+                    }}
+                    onModelUpdated={(params) => {
+                      visiblePrivilegeManagerTaskIdsRef.current =
+                        computeVisibleTaskIds(params.api);
+                    }}
+                    suppressFieldDotNotation={true}
+                    suppressContextMenu={false}
+                    rowHeight={45}
+                    rowSelection={rowSelection}
+                    onFirstDataRendered={handleFirstDataRendered}
+                    onCellClicked={handleCellClicked}
+                    columnDefs={privilegeManagerColDefs}
+                    overlayNoRowsTemplate="You have no contracts or data requests to approve as a Privilege Manager"
+                    loading={loading}
+                    overlayLoadingTemplate="Loading contracts"
+                  />
+                </Box>
+              )}
             </Box>
             <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid-container">
               <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid__header">
@@ -896,47 +910,27 @@ export const EntitlementsPendingTasksDashboard = observer(
                   <InfoCircleIcon />
                 </Tooltip>
               </Box>
-              <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid ag-theme-balham">
-                <DataGrid
-                  rowData={dataOwnerTasks}
-                  quickFilterText={searchText}
-                  onRowDataUpdated={(params) => {
-                    params.api.refreshCells({ force: true });
-                  }}
-                  onModelUpdated={(params) => {
-                    visibleDataOwnerTaskIdsRef.current = computeVisibleTaskIds(
-                      params.api,
-                    );
-                  }}
-                  suppressFieldDotNotation={true}
-                  suppressContextMenu={false}
-                  rowHeight={45}
-                  rowSelection={rowSelection}
-                  onFirstDataRendered={handleFirstDataRendered}
-                  onCellClicked={handleCellClicked}
-                  columnDefs={dataOwnerColDefs}
-                  overlayNoRowsTemplate="You have no contracts or data requests to approve as a Data Owner"
+              {isPhoneLayout ? (
+                <EntitlementTaskCardList
+                  label="Data Owner Approvals"
+                  tasks={dataOwnerTasks}
+                  dashboardState={dashboardState}
+                  searchText={searchText}
                   loading={loading}
-                  overlayLoadingTemplate="Loading contracts"
+                  emptyMessage="You have no contracts or data requests to approve as a Data Owner"
+                  onOpen={openTask}
                 />
-              </Box>
-            </Box>
-            {otherTasks.length > 0 && (
-              <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid-container">
-                <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid__header">
-                  Other Approvals
-                </Box>
+              ) : (
                 <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid ag-theme-balham">
                   <DataGrid
-                    rowData={otherTasks}
+                    rowData={dataOwnerTasks}
                     quickFilterText={searchText}
                     onRowDataUpdated={(params) => {
                       params.api.refreshCells({ force: true });
                     }}
                     onModelUpdated={(params) => {
-                      visibleOtherTaskIdsRef.current = computeVisibleTaskIds(
-                        params.api,
-                      );
+                      visibleDataOwnerTaskIdsRef.current =
+                        computeVisibleTaskIds(params.api);
                     }}
                     suppressFieldDotNotation={true}
                     suppressContextMenu={false}
@@ -944,11 +938,54 @@ export const EntitlementsPendingTasksDashboard = observer(
                     rowSelection={rowSelection}
                     onFirstDataRendered={handleFirstDataRendered}
                     onCellClicked={handleCellClicked}
-                    columnDefs={otherTasksColDefs}
+                    columnDefs={dataOwnerColDefs}
+                    overlayNoRowsTemplate="You have no contracts or data requests to approve as a Data Owner"
                     loading={loading}
                     overlayLoadingTemplate="Loading contracts"
                   />
                 </Box>
+              )}
+            </Box>
+            {otherTasks.length > 0 && (
+              <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid-container">
+                <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid__header">
+                  Other Approvals
+                </Box>
+                {isPhoneLayout ? (
+                  <EntitlementTaskCardList
+                    label="Other Approvals"
+                    tasks={otherTasks}
+                    dashboardState={dashboardState}
+                    searchText={searchText}
+                    loading={loading}
+                    emptyMessage="You have no other contracts or data requests to approve"
+                    onOpen={openTask}
+                  />
+                ) : (
+                  <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid ag-theme-balham">
+                    <DataGrid
+                      rowData={otherTasks}
+                      quickFilterText={searchText}
+                      onRowDataUpdated={(params) => {
+                        params.api.refreshCells({ force: true });
+                      }}
+                      onModelUpdated={(params) => {
+                        visibleOtherTaskIdsRef.current = computeVisibleTaskIds(
+                          params.api,
+                        );
+                      }}
+                      suppressFieldDotNotation={true}
+                      suppressContextMenu={false}
+                      rowHeight={45}
+                      rowSelection={rowSelection}
+                      onFirstDataRendered={handleFirstDataRendered}
+                      onCellClicked={handleCellClicked}
+                      columnDefs={otherTasksColDefs}
+                      loading={loading}
+                      overlayLoadingTemplate="Loading contracts"
+                    />
+                  </Box>
+                )}
               </Box>
             )}
           </Box>

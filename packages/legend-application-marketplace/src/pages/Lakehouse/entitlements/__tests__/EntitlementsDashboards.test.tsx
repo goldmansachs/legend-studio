@@ -22,6 +22,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import { guaranteeNonNullable } from '@finos/legend-shared';
 import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   TEST__provideMockLegendMarketplaceBaseStore,
@@ -384,6 +385,17 @@ describe('LakehouseEntitlements - phone layout', () => {
     );
   };
 
+  const findCard = async (
+    listName: string,
+    text: string,
+  ): Promise<HTMLElement> => {
+    const list = await screen.findByRole('list', { name: listName });
+    return guaranteeNonNullable(
+      (await within(list).findByText(text)).closest('li'),
+      `Card '${text}' not found in '${listName}'`,
+    );
+  };
+
   afterEach(() => {
     act(() => setViewportWidth(DEFAULT_WIDTH));
   });
@@ -401,6 +413,126 @@ describe('LakehouseEntitlements - phone layout', () => {
 
     expect(
       (await screen.findByRole('tablist')).closest('.MuiTabs-scrollableX'),
+    ).toBeNull();
+  });
+  test('renders approvals as cards instead of grids', async () => {
+    await setupPhoneRenderTest();
+
+    const privilegeManagerList = await screen.findByRole('list', {
+      name: 'Privilege Manager Approvals',
+    });
+    await waitFor(() => {
+      expect(
+        within(privilegeManagerList).getAllByRole('listitem'),
+      ).toHaveLength(2);
+    });
+    within(privilegeManagerList).getByText('Prod PM task 1');
+    within(privilegeManagerList).getByText('Prod PM task 2');
+    within(
+      screen.getByRole('list', { name: 'Data Owner Approvals' }),
+    ).getByText('Prod DO task 1');
+    expect(screen.queryByText('ProdPar PM task 1')).toBeNull();
+    expect(document.querySelector('.ag-root')).toBeNull();
+  });
+
+  test('approves exactly the ticked card through the bulk action', async () => {
+    const mockedStore = await setupPhoneRenderTest();
+    const approveTasksSpy = createSpy(
+      mockedStore.lakehouseContractServerClient,
+      'approveTasks',
+    ).mockResolvedValue({ 'pm-task-prod-1': { status: 'APPROVED' } });
+
+    const card = await findCard(
+      'Privilege Manager Approvals',
+      'Prod PM task 1',
+    );
+    const checkbox = within(card).getByRole('checkbox');
+    fireEvent.click(checkbox);
+    expect(checkbox).toHaveProperty('checked', true);
+    fireEvent.click(screen.getByRole('button', { name: 'Approve 1 tasks' }));
+    const alert = await screen.findByRole('dialog');
+    fireEvent.click(within(alert).getByRole('button', { name: 'Approve' }));
+
+    await waitFor(() => {
+      expect(approveTasksSpy).toHaveBeenCalledTimes(1);
+    });
+    expect(approveTasksSpy.mock.calls[0]?.[0]).toEqual(['pm-task-prod-1']);
+  });
+
+  test('requires a justification to deny the ticked card', async () => {
+    const mockedStore = await setupPhoneRenderTest();
+    const denyTasksSpy = createSpy(
+      mockedStore.lakehouseContractServerClient,
+      'denyTasks',
+    ).mockResolvedValue({});
+    const notifyErrorSpy = createSpy(
+      mockedStore.applicationStore.notificationService,
+      'notifyError',
+    ).mockReturnValue(undefined);
+
+    const card = await findCard('Data Owner Approvals', 'Prod DO task 1');
+    fireEvent.click(within(card).getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Deny 1 tasks' }));
+    const alert = await screen.findByRole('dialog');
+    fireEvent.click(within(alert).getByRole('button', { name: 'Deny' }));
+
+    expect(notifyErrorSpy).toHaveBeenCalledWith(
+      'Business justification is required',
+    );
+    expect(denyTasksSpy).not.toHaveBeenCalled();
+  });
+
+  test('ticks only the cards the search shows when selecting all', async () => {
+    await setupPhoneRenderTest();
+    await findCard('Privilege Manager Approvals', 'Prod PM task 2');
+
+    fireEvent.change(screen.getByPlaceholderText('Search all approvals...'), {
+      target: { value: 'Prod PM task 1' },
+    });
+
+    const privilegeManagerList = screen.getByRole('list', {
+      name: 'Privilege Manager Approvals',
+    });
+    await waitFor(() => {
+      expect(
+        within(privilegeManagerList).queryByText('Prod PM task 2'),
+      ).toBeNull();
+    });
+    screen.getByText('No approvals match your search');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+
+    await screen.findByRole('button', { name: 'Approve 1 tasks' });
+  });
+
+  test('opens the request viewer from a card', async () => {
+    const mockedStore = await setupPhoneRenderTest();
+    createSpy(
+      mockedStore.lakehouseContractServerClient,
+      'getContractTasks',
+    ).mockResolvedValue({ tasks: [] });
+
+    const card = await findCard(
+      'Privilege Manager Approvals',
+      'Prod PM task 1',
+    );
+    fireEvent.click(
+      within(card).getByRole('button', {
+        name: 'Details for TestDataProduct, TestAPG',
+      }),
+    );
+
+    const viewer = await screen.findByRole('dialog');
+    await within(viewer).findByText(/Data Access Request/);
+  });
+
+  test('keeps the grids while the responsive layout is off', async () => {
+    await setupPhoneRenderTest(false);
+
+    await screen.findByText('Prod PM task 1');
+
+    expect(document.querySelector('.ag-root')).not.toBeNull();
+    expect(
+      screen.queryByRole('list', { name: 'Privilege Manager Approvals' }),
     ).toBeNull();
   });
 });

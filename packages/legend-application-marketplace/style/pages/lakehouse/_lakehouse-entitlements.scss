@@ -31,6 +31,7 @@ $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-task
     bottom: 0;
     z-index: 1;
     order: 1;
+    gap: 1rem;
     margin: 0;
     padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
     background: var(--marketplace-bg-primary);
@@ -107,11 +108,19 @@ $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-task
     display: flex;
     flex-direction: column;
 
+    @include responsiveDown(sm) {
+      height: auto;
+    }
+
     &__action-btns {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin: 1rem;
+
+      @include responsiveDown(sm) {
+        display: contents;
+      }
 
       &__buttons {
         display: flex;
@@ -119,11 +128,18 @@ $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-task
         button {
           margin-left: 1rem;
         }
+
+        @include -phoneStickyActionBar;
       }
     }
 
     &__search {
       width: 20rem;
+
+      @include responsiveDown(sm) {
+        width: auto;
+        margin: 1rem 0;
+      }
     }
 
     &__grids {

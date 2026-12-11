@@ -1,0 +1,5 @@
+---
+'@finos/legend-application-marketplace': patch
+---
+
+While the responsive layout is enabled on a phone (below 600 px), "My Approvals" shows each approval as a card instead of a grid row (`EntitlementTaskCardList`, on `EntitlementsCardList`): a checkbox bound to the same selection as the grid, the data product, access point group, target user, requester, consumer type (its details behind a 44 px toggle on coarse pointers), date created and business justification, and a Details button that opens the access request viewer. A "Select all" checkbox selects the cards the search shows, the search filters the cards by the same words the grid quick filter matches, and a section the search empties says so. The bulk Approve and Deny buttons move below the cards into a bar that sticks to the bottom of the screen above the home indicator, with 48 px buttons on coarse pointers, and still confirm through the business justification prompt, which a denial requires. With the responsive layout off, or on a desktop, the dashboard renders as before.
