@@ -410,3 +410,25 @@ test('resets form state when popup is closed and reopened', async () => {
   expect(submitButton?.disabled).toBe(true);
   expect(screen.getByText('0/1000')).toBeDefined();
 });
+
+test('opens feedback popup when the base store opens it', async () => {
+  const { MOCK__baseStore } = await setupTestComponent();
+
+  expect(screen.queryByText('Marketplace Feedback')).toBeNull();
+
+  act(() => {
+    MOCK__baseStore.setFeedbackWidgetOpen(true);
+  });
+
+  expect(screen.getByText('Marketplace Feedback')).toBeDefined();
+});
+
+test('keeps the base store in sync when the popup is toggled and closed', async () => {
+  const { MOCK__baseStore } = await setupTestComponent();
+
+  fireEvent.click(screen.getByLabelText('Send feedback'));
+  expect(MOCK__baseStore.isFeedbackWidgetOpen).toBe(true);
+
+  fireEvent.click(screen.getByTitle('Close feedback'));
+  expect(MOCK__baseStore.isFeedbackWidgetOpen).toBe(false);
+});

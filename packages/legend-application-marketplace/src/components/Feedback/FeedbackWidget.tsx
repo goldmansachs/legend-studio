@@ -53,7 +53,7 @@ export const FeedbackWidget = observer(() => {
   const baseStore = useLegendMarketplaceBaseStore();
   const applicationStore = baseStore.applicationStore;
 
-  const [isOpen, setIsOpen] = useState(false);
+  const isOpen = baseStore.isFeedbackWidgetOpen;
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [suggestion, setSuggestion] = useState('');
@@ -150,14 +150,14 @@ export const FeedbackWidget = observer(() => {
     if (isOpen) {
       resetForm();
     }
-    setIsOpen(!isOpen);
-  }, [isOpen, resetForm]);
+    baseStore.setFeedbackWidgetOpen(!isOpen);
+  }, [baseStore, isOpen, resetForm]);
 
   const handleClose = useCallback((): void => {
     clearAutoCloseTimer();
     resetForm();
-    setIsOpen(false);
-  }, [resetForm, clearAutoCloseTimer]);
+    baseStore.setFeedbackWidgetOpen(false);
+  }, [baseStore, resetForm, clearAutoCloseTimer]);
 
   useEffect(() => {
     if (submissionState === FeedbackWidgetState.SUCCESS) {

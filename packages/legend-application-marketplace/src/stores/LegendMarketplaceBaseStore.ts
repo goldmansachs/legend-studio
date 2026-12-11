@@ -114,11 +114,14 @@ export class LegendMarketplaceBaseStore {
   readonly initState = ActionState.create();
 
   showDemoModal = false;
+  isFeedbackWidgetOpen = false;
 
   constructor(applicationStore: LegendMarketplaceApplicationStore) {
     makeObservable<LegendMarketplaceBaseStore>(this, {
       showDemoModal: observable,
       setDemoModal: action,
+      isFeedbackWidgetOpen: observable,
+      setFeedbackWidgetOpen: action,
       initialize: flow,
     });
 
@@ -551,6 +554,10 @@ export class LegendMarketplaceBaseStore {
 
   setDemoModal(val: boolean): void {
     this.showDemoModal = val;
+  }
+
+  setFeedbackWidgetOpen(val: boolean): void {
+    this.isFeedbackWidgetOpen = val;
   }
 
   *initialize(): GeneratorFn<void> {
