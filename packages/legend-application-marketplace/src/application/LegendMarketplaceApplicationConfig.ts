@@ -63,6 +63,12 @@ class LegendMarketplaceApplicationCoreOptions {
    */
   showDevFeatures = false;
 
+  /**
+   * Enables the responsive layout for small screens and touch devices.
+   * Remove this flag once the responsive layout is the default.
+   */
+  TEMPORARY__enableResponsiveLayout = false;
+
   highlightedDataProducts: Record<string, string> | undefined;
 
   /**
@@ -82,6 +88,7 @@ class LegendMarketplaceApplicationCoreOptions {
       ),
       newsletterUrl: optional(primitive()),
       showDevFeatures: optional(primitive()),
+      TEMPORARY__enableResponsiveLayout: optional(primitive()),
       highlightedDataProducts: optional(
         custom(
           (value) => value,

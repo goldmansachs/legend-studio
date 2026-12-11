@@ -117,6 +117,7 @@ export const TEST__getTestLegendMarketplaceApplicationConfig = (overrides?: {
   engineUseCookieAuthOnly?: boolean | undefined;
   permitWorkflowClientName?: string | undefined;
   sdlc?: LegendMarketplaceApplicationConfigurationData['sdlc'];
+  enableResponsiveLayout?: boolean | undefined;
   oidcConfig?: LegendMarketplaceOidcConfig | undefined;
 }): LegendMarketplaceApplicationConfig => {
   const lakehouseConfig = guaranteeNonNullable(TEST_DATA__appConfig.lakehouse);
@@ -124,6 +125,17 @@ export const TEST__getTestLegendMarketplaceApplicationConfig = (overrides?: {
     configData: {
       ...TEST_DATA__appConfig,
       ...(overrides?.sdlc ? { sdlc: overrides.sdlc } : {}),
+      ...(overrides?.enableResponsiveLayout !== undefined
+        ? {
+            extensions: {
+              core: {
+                ...TEST_DATA__appConfig.extensions?.core,
+                TEMPORARY__enableResponsiveLayout:
+                  overrides.enableResponsiveLayout,
+              },
+            },
+          }
+        : {}),
       lakehouse: {
         ...lakehouseConfig,
         ...(overrides?.permitWorkflowClientName !== undefined

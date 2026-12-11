@@ -96,3 +96,23 @@ describe(
     });
   },
 );
+
+describe(
+  unitTest('LegendMarketplaceApplicationConfig - responsive layout'),
+  () => {
+    test('the responsive layout is off unless configured', () => {
+      expect(
+        TEST__getTestLegendMarketplaceApplicationConfig().options
+          .TEMPORARY__enableResponsiveLayout,
+      ).toBe(false);
+    });
+
+    test('a configured responsive layout flag is read as-is', () => {
+      expect(
+        TEST__getTestLegendMarketplaceApplicationConfig({
+          enableResponsiveLayout: true,
+        }).options.TEMPORARY__enableResponsiveLayout,
+      ).toBe(true);
+    });
+  },
+);

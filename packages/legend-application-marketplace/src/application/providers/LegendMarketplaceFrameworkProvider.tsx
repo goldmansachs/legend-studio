@@ -61,21 +61,28 @@ export const useLegendMarketplaceBaseStore = (): LegendMarketplaceBaseStore =>
 
 export const LegendMarketplaceFrameworkProvider: React.FC<{
   children: React.ReactNode;
-}> = ({ children }) => (
-  <ApplicationFrameworkProvider
-    enableTransitions={true}
-    disableVirtualAssistant={true}
-    customFonts={[
-      '"GS Sans"',
-      'Roboto',
-      '"Helvetica Neue"',
-      'Helvetica',
-      'Arial',
-      'sans-serif',
-    ].join(',')}
-  >
-    <LegendMarketplaceBaseStoreProvider>
-      {children}
-    </LegendMarketplaceBaseStoreProvider>
-  </ApplicationFrameworkProvider>
-);
+}> = ({ children }) => {
+  const applicationStore = useLegendMarketplaceApplicationStore();
+
+  return (
+    <ApplicationFrameworkProvider
+      enableTransitions={true}
+      enableResponsiveLayout={
+        applicationStore.config.options.TEMPORARY__enableResponsiveLayout
+      }
+      disableVirtualAssistant={true}
+      customFonts={[
+        '"GS Sans"',
+        'Roboto',
+        '"Helvetica Neue"',
+        'Helvetica',
+        'Arial',
+        'sans-serif',
+      ].join(',')}
+    >
+      <LegendMarketplaceBaseStoreProvider>
+        {children}
+      </LegendMarketplaceBaseStoreProvider>
+    </ApplicationFrameworkProvider>
+  );
+};

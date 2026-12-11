@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 
 :root {
   --legend-marketplace-header-height: 64px;
@@ -42,6 +43,10 @@ html * {
   overflow: auto;
   background: var(--marketplace-bg-primary);
   color: var(--marketplace-text-primary);
+
+  @include responsiveDown(md) {
+    scroll-padding-top: var(--legend-marketplace-header-height);
+  }
 
   &__page {
     @include flexVCenter;
@@ -96,6 +101,27 @@ html * {
         }
       }
     }
+  }
+}
+
+// MUI locks the scroll of `body`, but the page scrolls inside `.app`
+.legend-responsive:has(
+    .MuiDrawer-root:not(.MuiModal-hidden),
+    .MuiDialog-root:not(.MuiModal-hidden)
+  )
+  .app {
+  @include responsiveDown(md) {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+// iOS zooms into any focused field whose font is smaller than 16px
+input,
+textarea,
+select {
+  @include touch {
+    font-size: max(16px, 1em);
   }
 }
 

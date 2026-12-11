@@ -15,11 +15,18 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 
 .notification {
   &__position {
     bottom: 3rem;
     right: 1rem;
+
+    @include responsiveDown(sm) {
+      bottom: calc(1.6rem + env(safe-area-inset-bottom));
+      left: 1.6rem;
+      right: 1.6rem;
+    }
   }
 
   &__content {
@@ -64,6 +71,12 @@
     max-height: 20rem;
     max-width: 60rem;
 
+    @include responsiveDown(sm) {
+      max-width: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
     &--expanded {
       overflow: auto;
       // since the full message might contain newline characters
@@ -71,6 +84,11 @@
       // See https://developer.mozilla.org/en-US/docs/Web/CSS/white-space
       white-space: pre-line;
       width: 60rem;
+
+      @include responsiveDown(sm) {
+        width: auto;
+        white-space: pre-line;
+      }
     }
   }
 
