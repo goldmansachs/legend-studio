@@ -98,6 +98,19 @@ const AssigneesCellRenderer = observer(
   },
 );
 
+const getPendingRowState = (row: EntitlementsRow | undefined): string => {
+  if (!row) {
+    return UNKNOWN;
+  }
+  if (row.kind === ROW_KIND_CONTRACT) {
+    const state = getContractData(row)?.state;
+    return state
+      ? (CONTRACT_STATE_DISPLAY_LABELS[state] ?? startCase(state))
+      : UNKNOWN;
+  }
+  return startCase(row.data.dataRequest.state);
+};
+
 export const EntitlementsPendingContractsDashboard = observer(
   (props: { dashboardState: EntitlementsDashboardState }): React.ReactNode => {
     const { dashboardState } = props;
@@ -189,18 +202,7 @@ export const EntitlementsPendingContractsDashboard = observer(
         ...getCommonEntitlementsColDefs(dashboardState),
         {
           headerName: EntitlementsColumnHeader.STATE,
-          valueGetter: (params) => {
-            if (!params.data) {
-              return UNKNOWN;
-            }
-            if (params.data.kind === ROW_KIND_CONTRACT) {
-              const state = getContractData(params.data)?.state;
-              return state
-                ? (CONTRACT_STATE_DISPLAY_LABELS[state] ?? startCase(state))
-                : UNKNOWN;
-            }
-            return startCase(params.data.data.dataRequest.state);
-          },
+          valueGetter: (params) => getPendingRowState(params.data),
         },
         {
           headerName: EntitlementsColumnHeader.ASSIGNEES,

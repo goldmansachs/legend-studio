@@ -60,6 +60,20 @@ import {
 } from '../../../utils/EntitlementsUtils.js';
 import { LegendMarketplaceTelemetryHelper } from '../../../__lib__/LegendMarketplaceTelemetryHelper.js';
 
+const getClosedRowState = (row: EntitlementsRow | undefined): string => {
+  if (!row) {
+    return UNKNOWN;
+  }
+  if (row.kind === ROW_KIND_CONTRACT) {
+    if (row.data instanceof V1_LiteDataContractWithUserStatus) {
+      return row.data.status;
+    }
+    const lite = row.data.contractResultLite;
+    return lite instanceof V1_LiteDataContract ? lite.state : UNKNOWN;
+  }
+  return startCase(row.data.dataRequest.state);
+};
+
 export const EntitlementsClosedContractsDashboard = observer(
   (props: { dashboardState: EntitlementsDashboardState }): React.ReactNode => {
     const { dashboardState } = props;
@@ -174,21 +188,7 @@ export const EntitlementsClosedContractsDashboard = observer(
         ...getCommonEntitlementsColDefs(dashboardState),
         {
           headerName: EntitlementsColumnHeader.STATE,
-          valueGetter: (params) => {
-            if (!params.data) {
-              return UNKNOWN;
-            }
-            if (params.data.kind === ROW_KIND_CONTRACT) {
-              if (
-                params.data.data instanceof V1_LiteDataContractWithUserStatus
-              ) {
-                return params.data.data.status;
-              }
-              const lite = params.data.data.contractResultLite;
-              return lite instanceof V1_LiteDataContract ? lite.state : UNKNOWN;
-            }
-            return startCase(params.data.data.dataRequest.state);
-          },
+          valueGetter: (params) => getClosedRowState(params.data),
         },
       ],
       [dashboardState],

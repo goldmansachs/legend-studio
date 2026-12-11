@@ -50,12 +50,7 @@ import type {
   EntitlementsDashboardState,
 } from '../stores/lakehouse/entitlements/EntitlementsDashboardState.js';
 import { formatOrderDate } from '../stores/orders/OrderHelpers.js';
-import {
-  InfoCircleIcon,
-  InfoHint,
-  type InfoHintTouchDisplay,
-} from '@finos/legend-art';
-import { Tooltip } from '@mui/material';
+import { InfoHint, InfoHintTouchDisplay } from '@finos/legend-art';
 import { observer } from 'mobx-react-lite';
 import type { LakehouseEntitlementsStore } from '../stores/lakehouse/entitlements/LakehouseEntitlementsStore.js';
 import { useMemo } from 'react';
@@ -153,10 +148,14 @@ export const getContractData = (
 export const getRequestData = (row: EntitlementsRow) =>
   row.kind === ROW_KIND_REQUEST ? row.data.dataRequest : undefined;
 
+export const getEntitlementsRowId = (row: EntitlementsRow): string =>
+  row.kind === ROW_KIND_CONTRACT
+    ? row.data.contractResultLite.guid
+    : row.data.dataRequest.guid;
+
 export const getSelectedRowId = (
   row: EntitlementsRow | undefined,
-): string | undefined =>
-  row ? (getContractData(row)?.guid ?? getRequestData(row)?.guid) : undefined;
+): string | undefined => (row ? getEntitlementsRowId(row) : undefined);
 
 export const getSelectedContractGuid = (
   row: EntitlementsRow | undefined,
@@ -345,131 +344,198 @@ export const ConsumerTypeRenderer = (props: {
   );
 };
 
+const getEntitlementsRowType = (row: EntitlementsRow | undefined): string =>
+  row?.kind === ROW_KIND_CONTRACT ? 'Data Contract' : 'Data Request';
+
+const getEntitlementsRowDateCreated = (
+  row: EntitlementsRow | undefined,
+): string => {
+  if (!row) {
+    return UNKNOWN;
+  }
+  const contract = getContractData(row);
+  if (contract) {
+    return getAccessRequestDateCreated(contract);
+  }
+  if (row.kind !== ROW_KIND_REQUEST) {
+    return UNKNOWN;
+  }
+  const createdOn = row.data.workflows[0]?.tasks[0]?.createdOn;
+  if (!createdOn) {
+    return UNKNOWN;
+  }
+  return (
+    formatOrderDate(
+      createdOn instanceof Date ? createdOn.toISOString() : String(createdOn),
+    ) ?? UNKNOWN
+  );
+};
+
+const getEntitlementsRowDataProduct = (
+  row: EntitlementsRow | undefined,
+): string => {
+  if (!row) {
+    return UNKNOWN;
+  }
+  const contract = getContractData(row);
+  if (contract) {
+    return getAccessRequestDataProduct(contract);
+  }
+  const resource = getRequestData(row)?.resource;
+  return resource instanceof V1_AccessPointGroupReference
+    ? resource.dataProduct.name
+    : UNKNOWN;
+};
+
+const getEntitlementsRowAccessPointGroup = (
+  row: EntitlementsRow | undefined,
+): string => {
+  if (!row) {
+    return UNKNOWN;
+  }
+  const contract = getContractData(row);
+  if (contract) {
+    return getAccessRequestAccessPointGroup(contract);
+  }
+  const resource = getRequestData(row)?.resource;
+  return resource instanceof V1_AccessPointGroupReference
+    ? resource.accessPointGroup
+    : UNKNOWN;
+};
+
+const getEntitlementsRowBusinessJustification = (
+  row: EntitlementsRow | undefined,
+): string => {
+  if (!row) {
+    return UNKNOWN;
+  }
+  return (
+    getContractData(row)?.description ??
+    getRequestData(row)?.businessJustification ??
+    UNKNOWN
+  );
+};
+
+const getEntitlementsRowCreatedTime = (
+  row: EntitlementsRow | undefined,
+): number => {
+  if (!row) {
+    return 0;
+  }
+  const contract = getContractData(row);
+  if (contract) {
+    return getAccessRequestCreatedTime(contract);
+  }
+  if (row.kind !== ROW_KIND_REQUEST) {
+    return 0;
+  }
+  const c = row.data.workflows[0]?.tasks[0]?.createdOn;
+  if (!c) {
+    return 0;
+  }
+  const dateStr = c instanceof Date ? c.toISOString() : String(c);
+  return new Date(dateStr).getTime();
+};
+
+const getEntitlementsRowConsumerType = (
+  row: EntitlementsRow | undefined,
+  plugins: DataProductDataAccess_LegendApplicationPlugin_Extension[],
+): string => {
+  const consumer = row ? getConsumer(row) : undefined;
+  return consumer ? getOrganizationalScopeTypeName(consumer, plugins) : UNKNOWN;
+};
+
+const getEntitlementsRowTargetUsers = (
+  row: EntitlementsRow | undefined,
+  plugins: DataProductDataAccess_LegendApplicationPlugin_Extension[],
+): string => {
+  if (!row) {
+    return UNKNOWN;
+  }
+  if (row.kind === ROW_KIND_CONTRACT) {
+    const userIds =
+      row.data instanceof V1_LiteDataContractWithUserStatus
+        ? [row.data.user]
+        : row.data.sortedMemberIds;
+    return userIds.length > 0 ? userIds.join(', ') : UNKNOWN;
+  }
+  return stringifyOrganizationalScope(row.data.dataRequest.consumer, plugins);
+};
+
+const getEntitlementsRowRequester = (
+  row: EntitlementsRow | undefined,
+): string | undefined =>
+  row
+    ? (getContractData(row)?.createdBy ?? getRequestData(row)?.createdBy)
+    : undefined;
+
+const RequesterRenderer = (props: {
+  row: EntitlementsRow | undefined;
+  dashboardState: EntitlementsDashboardState;
+}): React.ReactNode => {
+  const { row, dashboardState } = props;
+  const requester = getEntitlementsRowRequester(row);
+  return requester ? (
+    <UserRenderer
+      userId={requester}
+      applicationStore={
+        dashboardState.lakehouseEntitlementsStore.applicationStore
+      }
+      userSearchService={
+        dashboardState.lakehouseEntitlementsStore.marketplaceBaseStore
+          .userSearchService
+      }
+      options={{
+        disableOnClick: true,
+        className: 'marketplace-lakehouse-entitlements__grid__user-display',
+      }}
+    />
+  ) : (
+    <>{UNKNOWN}</>
+  );
+};
+
 export const getCommonEntitlementsColDefs = (
   dashboardState: EntitlementsDashboardState,
 ): DataGridColumnDefinition<EntitlementsRow>[] => [
   {
     headerName: EntitlementsColumnHeader.TYPE,
     colId: 'type',
-    valueGetter: (params) =>
-      params.data?.kind === ROW_KIND_CONTRACT
-        ? 'Data Contract'
-        : 'Data Request',
+    valueGetter: (params) => getEntitlementsRowType(params.data),
   },
   {
     headerName: EntitlementsColumnHeader.DATE_CREATED,
     colId: 'dateCreated',
     sort: 'desc',
-    comparator: (_, __, val1, val2) => {
-      const getTime = (row: EntitlementsRow | undefined): number => {
-        if (!row) {
-          return 0;
-        }
-        const contract = getContractData(row);
-        if (contract) {
-          return contract.createdAt
-            ? new Date(contract.createdAt).getTime()
-            : 0;
-        }
-        if (row.kind !== ROW_KIND_REQUEST) {
-          return 0;
-        }
-        const c = row.data.workflows[0]?.tasks[0]?.createdOn;
-        if (!c) {
-          return 0;
-        }
-        const dateStr = c instanceof Date ? c.toISOString() : String(c);
-        return new Date(dateStr).getTime();
-      };
-      return getTime(val1.data) - getTime(val2.data);
-    },
-    valueGetter: (params) => {
-      if (!params.data) {
-        return UNKNOWN;
-      }
-      const contract = getContractData(params.data);
-      if (contract) {
-        return formatOrderDate(contract.createdAt) ?? UNKNOWN;
-      }
-      if (params.data.kind !== ROW_KIND_REQUEST) {
-        return UNKNOWN;
-      }
-      const createdOn = params.data.data.workflows[0]?.tasks[0]?.createdOn;
-      if (!createdOn) {
-        return UNKNOWN;
-      }
-      return (
-        formatOrderDate(
-          createdOn instanceof Date
-            ? createdOn.toISOString()
-            : String(createdOn),
-        ) ?? UNKNOWN
-      );
-    },
+    comparator: (_, __, val1, val2) =>
+      getEntitlementsRowCreatedTime(val1.data) -
+      getEntitlementsRowCreatedTime(val2.data),
+    valueGetter: (params) => getEntitlementsRowDateCreated(params.data),
   },
   {
     colId: 'consumerType',
     headerName: EntitlementsColumnHeader.CONSUMER_TYPE,
-    valueGetter: (params) => {
-      if (!params.data) {
-        return UNKNOWN;
-      }
-      const consumer = getConsumer(params.data);
-      return consumer
-        ? getOrganizationalScopeTypeName(
-            consumer,
-            dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins(),
-          )
-        : UNKNOWN;
-    },
-    cellRenderer: (params: DataGridCellRendererParams<EntitlementsRow>) => {
-      if (!params.data) {
-        return UNKNOWN;
-      }
-      const consumer = getConsumer(params.data);
-      const plugins =
-        dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins();
-      const typeName = consumer
-        ? getOrganizationalScopeTypeName(consumer, plugins)
-        : undefined;
-      const typeDetails = consumer
-        ? getOrganizationalScopeTypeDetails(consumer, plugins)
-        : undefined;
-      return (
-        <>
-          {typeName ?? UNKNOWN}
-          {typeDetails !== undefined && (
-            <Tooltip
-              className="marketplace-lakehouse-entitlements__grid__consumer-type__tooltip__icon"
-              title={typeDetails}
-            >
-              <InfoCircleIcon />
-            </Tooltip>
-          )}
-        </>
-      );
-    },
+    valueGetter: (params) =>
+      getEntitlementsRowConsumerType(
+        params.data,
+        dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins(),
+      ),
+    cellRenderer: (params: DataGridCellRendererParams<EntitlementsRow>) => (
+      <ConsumerTypeRenderer
+        consumer={params.data ? getConsumer(params.data) : undefined}
+        plugins={dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins()}
+        touchDisplay={InfoHintTouchDisplay.NONE}
+      />
+    ),
   },
   {
     headerName: EntitlementsColumnHeader.TARGET_USERS,
     colId: 'targetUser',
-    valueGetter: (params) => {
-      if (!params.data) {
-        return UNKNOWN;
-      }
-      if (params.data.kind === ROW_KIND_CONTRACT) {
-        const userIds =
-          params.data.data instanceof V1_LiteDataContractWithUserStatus
-            ? [params.data.data.user]
-            : params.data.data.sortedMemberIds;
-        return userIds.length > 0 ? userIds.join(', ') : UNKNOWN;
-      }
-      const consumer = params.data.data.dataRequest.consumer;
-      return stringifyOrganizationalScope(
-        consumer,
+    valueGetter: (params) =>
+      getEntitlementsRowTargetUsers(
+        params.data,
         dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins(),
-      );
-    },
+      ),
     cellRenderer: (params: DataGridCellRendererParams<EntitlementsRow>) => (
       <TargetUserCellRenderer
         row={params.data}
@@ -480,91 +546,24 @@ export const getCommonEntitlementsColDefs = (
   {
     headerName: EntitlementsColumnHeader.REQUESTER,
     colId: 'requester',
-    valueGetter: (params) => {
-      if (!params.data) {
-        return UNKNOWN;
-      }
-      return (
-        getContractData(params.data)?.createdBy ??
-        getRequestData(params.data)?.createdBy ??
-        UNKNOWN
-      );
-    },
-    cellRenderer: (params: DataGridCellRendererParams<EntitlementsRow>) => {
-      if (!params.data) {
-        return <>{UNKNOWN}</>;
-      }
-      const requester =
-        getContractData(params.data)?.createdBy ??
-        getRequestData(params.data)?.createdBy;
-      return requester ? (
-        <UserRenderer
-          userId={requester}
-          applicationStore={
-            dashboardState.lakehouseEntitlementsStore.applicationStore
-          }
-          userSearchService={
-            dashboardState.lakehouseEntitlementsStore.marketplaceBaseStore
-              .userSearchService
-          }
-          options={{
-            disableOnClick: true,
-            className: 'marketplace-lakehouse-entitlements__grid__user-display',
-          }}
-        />
-      ) : (
-        <>{UNKNOWN}</>
-      );
-    },
+    valueGetter: (params) =>
+      getEntitlementsRowRequester(params.data) ?? UNKNOWN,
+    cellRenderer: (params: DataGridCellRendererParams<EntitlementsRow>) => (
+      <RequesterRenderer row={params.data} dashboardState={dashboardState} />
+    ),
   },
   {
     headerName: EntitlementsColumnHeader.TARGET_DATA_PRODUCT,
-    valueGetter: (params) => {
-      if (!params.data) {
-        return UNKNOWN;
-      }
-      const contract = getContractData(params.data);
-      if (contract) {
-        return contract.resourceId;
-      }
-      const resource = getRequestData(params.data)?.resource;
-      return resource instanceof V1_AccessPointGroupReference
-        ? resource.dataProduct.name
-        : UNKNOWN;
-    },
+    valueGetter: (params) => getEntitlementsRowDataProduct(params.data),
   },
   {
     headerName: EntitlementsColumnHeader.TARGET_ACCESS_POINT_GROUP,
-    valueGetter: (params) => {
-      if (!params.data) {
-        return UNKNOWN;
-      }
-      const contract = getContractData(params.data);
-      if (contract) {
-        const accessPointGroup =
-          contract.resourceType === V1_ResourceType.ACCESS_POINT_GROUP
-            ? contract.accessPointGroup
-            : `${contract.accessPointGroup ?? UNKNOWN} (${contract.resourceType})`;
-        return accessPointGroup ?? UNKNOWN;
-      }
-      const resource = getRequestData(params.data)?.resource;
-      return resource instanceof V1_AccessPointGroupReference
-        ? resource.accessPointGroup
-        : UNKNOWN;
-    },
+    valueGetter: (params) => getEntitlementsRowAccessPointGroup(params.data),
   },
   {
     headerName: EntitlementsColumnHeader.BUSINESS_JUSTIFICATION,
-    valueGetter: (params) => {
-      if (!params.data) {
-        return UNKNOWN;
-      }
-      return (
-        getContractData(params.data)?.description ??
-        getRequestData(params.data)?.businessJustification ??
-        UNKNOWN
-      );
-    },
+    valueGetter: (params) =>
+      getEntitlementsRowBusinessJustification(params.data),
   },
 ];
 
