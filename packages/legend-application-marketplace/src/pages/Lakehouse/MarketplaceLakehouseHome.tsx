@@ -27,6 +27,7 @@ import {
   CloseIcon,
   CubesLoadingIndicator,
   CubesLoadingIndicatorIcon,
+  useIsCoarsePointer,
 } from '@finos/legend-art';
 import { generateSearchResultsRouteForMode } from '../../__lib__/LegendMarketplaceNavigation.js';
 import {
@@ -58,6 +59,7 @@ export const MarketplaceLakehouseHome = observer(() => {
   const applicationStore = legendMarketplaceBaseStore.applicationStore;
   const openMarketplaceRoute = useOpenMarketplaceRoute();
   const auth = useAuth();
+  const isCoarsePointer = useIsCoarsePointer();
 
   const isDarkMode =
     !applicationStore.layoutService.TEMPORARY__isLightColorThemeEnabled;
@@ -300,7 +302,7 @@ export const MarketplaceLakehouseHome = observer(() => {
               pagination={{ clickable: true }}
               autoplay={{
                 delay: 5000,
-                disableOnInteraction: false,
+                disableOnInteraction: isCoarsePointer,
                 pauseOnMouseEnter: true,
               }}
               onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}

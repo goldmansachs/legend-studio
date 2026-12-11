@@ -1,0 +1,11 @@
+---
+'@finos/legend-application-marketplace': patch
+---
+
+Mobile layout for the home page and the cards, behind `TEMPORARY__enableResponsiveLayout`. Nothing changes while the option is off. When it is on:
+
+- on touch screens, cards with a more info panel (data product, data API and intelligence catalog cards) show a 44px "More info" toggle in the bottom-right corner with `aria-expanded` and `aria-controls`; it opens and closes the panel, hovering no longer opens it, a tap outside the card still closes it, and the card no longer lifts or changes its shadow when tapped
+- on touch screens, the data product card's info button is 44px, fully opaque and moves to the bottom-left corner of the panel, clear of the toggle
+- on touch screens, the home carousel stops autoplaying once the user swipes it or taps a page bullet, and each bullet gets a 44px tap area
+- on touch screens, the home banner close button is 44px
+- below 900px, the home search block drops its 60vh minimum height, the search bar and the logo fit the screen width, and the carousel shows two cards per row; below 600px it shows one card per row

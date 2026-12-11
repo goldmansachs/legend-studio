@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 
 .marketplace-lakehouse-data-product-card {
   .legend-marketplace-card__content {
@@ -160,6 +161,8 @@
   }
 
   &__more-info-btn {
+    @include touchTarget;
+
     position: absolute;
     right: 10px;
     bottom: 10px;
@@ -167,6 +170,13 @@
 
     &:hover,
     &--selected {
+      opacity: 1;
+    }
+
+    // the card's More info toggle takes the bottom-right corner on touch
+    @include touch {
+      right: auto;
+      left: 10px;
       opacity: 1;
     }
 

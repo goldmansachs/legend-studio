@@ -15,6 +15,10 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
+
+$-more-info-toggle-size: 44px;
+$-more-info-toggle-offset: 0.8rem;
 
 :root {
   --legend-marketplace-card-shadow:
@@ -146,6 +150,12 @@
       flex-direction: column;
       gap: 1.5rem;
       font-size: 1.5rem;
+
+      @include touch {
+        padding-bottom: calc(
+          #{$-more-info-toggle-size} + 2 * #{$-more-info-toggle-offset}
+        );
+      }
     }
 
     &--preview--small {
@@ -161,9 +171,30 @@
     }
   }
 
+  &__more-info-toggle {
+    @include touchTarget($-more-info-toggle-size);
+
+    position: absolute;
+    right: $-more-info-toggle-offset;
+    bottom: $-more-info-toggle-offset;
+    z-index: 2;
+    color: var(--color-white);
+    background-color: rgb(0 0 0 / 40%);
+
+    svg {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
   &:hover {
     transform: scale(1.02);
     box-shadow: 5px 5px 5px rgb(0 0 0 / 30%);
+
+    @include touch {
+      transform: none;
+      box-shadow: var(--legend-marketplace-card-shadow);
+    }
   }
 }
 

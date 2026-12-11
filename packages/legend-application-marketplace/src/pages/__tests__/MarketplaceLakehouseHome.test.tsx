@@ -22,7 +22,7 @@ import {
   jest,
   test,
 } from '@jest/globals';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import {
   TEST__provideMockLegendMarketplaceBaseStore,
   TEST__setUpMarketplaceLakehouse,
@@ -31,14 +31,18 @@ import {
   TEST__getTestLegendMarketplaceApplicationConfig,
   TestLegendMarketplaceApplicationPlugin,
 } from '../../application/__test-utils__/LegendMarketplaceApplicationTestUtils.js';
-import { LegendMarketplacePluginManager } from '../../application/LegendMarketplacePluginManager.js';
-import { ApplicationStore } from '@finos/legend-application';
-import { noop } from '@finos/legend-shared';
-import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import type { HomePageBannerConfig } from '../../application/LegendMarketplaceApplicationPlugin.js';
+import { LegendMarketplacePluginManager } from '../../application/LegendMarketplacePluginManager.js';
 import { LegendMarketplaceUserDataHelper } from '../../__lib__/LegendMarketplaceUserDataHelper.js';
 import { createSpy, integrationTest } from '@finos/legend-shared/test';
+import { guaranteeNonNullable, noop } from '@finos/legend-shared';
+import { ApplicationStore } from '@finos/legend-application';
+import {
+  setPointer,
+  setViewportWidth,
+} from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import type { TrendingDataProductEntry } from '@finos/legend-server-marketplace';
+import type { Swiper } from 'swiper';
 
 jest.mock('react-oidc-context', () => {
   const { MOCK__reactOIDCContext } = jest.requireActual<{
@@ -50,6 +54,10 @@ jest.mock('react-oidc-context', () => {
 // Closed banners are kept in local storage, which outlives a single test.
 beforeEach(() => {
   window.localStorage.clear();
+});
+
+afterEach(() => {
+  setPointer('fine');
 });
 
 const setupTestComponent = async () => {
@@ -484,5 +492,116 @@ describe(integrationTest('Home page data product card links'), () => {
       );
       expect(goToLocation).not.toHaveBeenCalled();
     },
+  );
+});
+
+const TRENDING_ENTRIES: TrendingDataProductEntry[] = [
+  'Alpha',
+  'Beta',
+  'Gamma',
+  'Delta',
+].map((name, index) =>
+  makeTrendingEntry({
+    productName: `Trending Product ${name}`,
+    dataProductId: `dp-${name.toLowerCase()}`,
+    deploymentId: `${index + 1}`,
+  }),
+);
+
+const setUpHomePageForPointer = async (options: {
+  pointer: 'coarse' | 'fine';
+  enableResponsiveLayout: boolean;
+}) => {
+  setPointer(options.pointer);
+  const pluginManager = LegendMarketplacePluginManager.create();
+  const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore({
+    pluginManager,
+    extraPlugins: [new TestLegendMarketplaceApplicationPlugin()],
+    applicationStore: new ApplicationStore(
+      TEST__getTestLegendMarketplaceApplicationConfig({
+        enableResponsiveLayout: options.enableResponsiveLayout,
+      }),
+      pluginManager,
+    ),
+  });
+  createSpy(
+    MOCK__baseStore.marketplaceServerClient,
+    'getTrendingDataProducts',
+  ).mockResolvedValue(TRENDING_ENTRIES);
+  await TEST__setUpMarketplaceLakehouse(MOCK__baseStore);
+  await screen.findByText('Trending Product Alpha');
+};
+
+const hasSwiper = (element: Element): element is Element & { swiper: Swiper } =>
+  'swiper' in element;
+
+const getCarouselDisableOnInteraction = (): boolean | undefined => {
+  const carousel = guaranteeNonNullable(
+    document.querySelector('.marketplace-lakehouse-home__carousel'),
+    'expected the home page to render its carousel',
+  );
+  if (!hasSwiper(carousel)) {
+    throw new Error('expected the carousel to hold its Swiper instance');
+  }
+  const autoplay = carousel.swiper.params.autoplay;
+  return typeof autoplay === 'object'
+    ? autoplay.disableOnInteraction
+    : undefined;
+};
+
+test('stops the carousel autoplay after a touch interaction on a coarse pointer', async () => {
+  await setUpHomePageForPointer({
+    pointer: 'coarse',
+    enableResponsiveLayout: true,
+  });
+
+  expect(getCarouselDisableOnInteraction()).toBe(true);
+});
+
+test('keeps the carousel autoplay running after an interaction on a fine pointer', async () => {
+  await setUpHomePageForPointer({
+    pointer: 'fine',
+    enableResponsiveLayout: true,
+  });
+
+  expect(getCarouselDisableOnInteraction()).toBe(false);
+});
+
+test('keeps the carousel autoplay running on a coarse pointer while the responsive layout is off', async () => {
+  await setUpHomePageForPointer({
+    pointer: 'coarse',
+    enableResponsiveLayout: false,
+  });
+
+  expect(getCarouselDisableOnInteraction()).toBe(false);
+  expect(screen.queryAllByRole('button', { name: 'More info' })).toHaveLength(
+    0,
+  );
+});
+
+test('opens a home card panel from its More info toggle on a coarse pointer', async () => {
+  await setUpHomePageForPointer({
+    pointer: 'coarse',
+    enableResponsiveLayout: true,
+  });
+
+  const card = guaranteeNonNullable(
+    screen
+      .getByText('Trending Product Alpha')
+      .closest<HTMLElement>('.legend-marketplace-card'),
+    'expected the trending product to render as a card',
+  );
+  const toggle = within(card).getByRole('button', { name: 'More info' });
+  fireEvent.click(toggle);
+
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  const panel = guaranteeNonNullable(
+    document.getElementById(
+      guaranteeNonNullable(toggle.getAttribute('aria-controls')),
+    ),
+    'expected the toggle to control the card panel',
+  );
+  expect(panel.classList).toContain(
+    'legend-marketplace-card__more-info--visible',
   );
 });

@@ -15,6 +15,10 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
+
+$-carousel-bullet-size: 1rem;
+$-carousel-bullet-touch-inset: calc((44px - #{$-carousel-bullet-size}) / 2);
 
 .marketplace-lakehouse-home {
   &__search-container {
@@ -25,9 +29,18 @@
     max-width: 100%;
     width: 100%;
 
+    @include responsiveDown(md) {
+      min-height: auto;
+      padding-block: 2.4rem;
+    }
+
     &__logo {
       img {
         max-height: 22rem;
+
+        @include responsiveDown(md) {
+          max-width: 100%;
+        }
       }
     }
   }
@@ -38,6 +51,10 @@
     width: clamp(32rem, 50vw, 64rem);
     height: 4.9rem;
     margin-top: -0.8rem;
+
+    @include responsiveDown(md) {
+      width: 100%;
+    }
 
     .legend-marketplace__search-bar {
       flex: 1;
@@ -99,9 +116,14 @@
   &__carousel {
     width: 100%;
 
+    @include touch {
+      --swiper-pagination-bottom: #{$-carousel-bullet-touch-inset};
+      --swiper-pagination-bullet-horizontal-gap: #{$-carousel-bullet-touch-inset};
+    }
+
     .swiper-pagination-bullet {
-      width: 1rem;
-      height: 1rem;
+      width: $-carousel-bullet-size;
+      height: $-carousel-bullet-size;
       background: var(--color-dark-grey-400);
       opacity: 0.5;
       transition: all 0.3s ease;
@@ -109,6 +131,16 @@
       &:hover {
         opacity: 0.8;
         transform: scale(1.1);
+      }
+
+      @include touch {
+        position: relative;
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset: calc(-1 * #{$-carousel-bullet-touch-inset});
+        }
       }
     }
 
@@ -124,6 +156,20 @@
     flex-wrap: nowrap;
     gap: 3rem;
     margin-bottom: 3.5rem;
+
+    @include responsiveDown(md) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    @include responsiveDown(sm) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    @include touch {
+      margin-bottom: 4.8rem;
+    }
   }
 
   &__data-product-cards {
@@ -169,6 +215,8 @@
     }
 
     &__close {
+      @include touchTarget;
+
       position: absolute;
       right: 1rem;
       top: 50%;
@@ -181,6 +229,11 @@
       cursor: pointer;
       padding: 0.3rem;
       border-radius: 50%;
+
+      // keeps the larger button inside the banner's side padding
+      @include touch {
+        right: 0.6rem;
+      }
 
       svg {
         width: 2rem;

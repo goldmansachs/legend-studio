@@ -14,19 +14,23 @@
  * limitations under the License.
  */
 
-import { useRef, useState, type JSX } from 'react';
+import { useId, useRef, useState, type JSX } from 'react';
 import {
   Card,
   CardActionArea,
   CardActions,
   CardContent,
   ClickAwayListener,
+  IconButton,
 } from '@mui/material';
 import {
+  ChevronDownIcon,
+  ChevronUpIcon,
   clsx,
   CubesLoadingIndicator,
   CubesLoadingIndicatorIcon,
   deserializeIcon,
+  useIsCoarsePointer,
 } from '@finos/legend-art';
 import {
   type V1_DataProductIcon,
@@ -66,8 +70,30 @@ export const LegendMarketplaceCard = (props: {
   const cardIcon =
     cardMedia instanceof V1_DataProductLibraryIcon ? cardMedia : undefined;
 
-  const [isMouseOver, setIsMouseOver] = useState(false);
+  const [isMoreInfoVisible, setIsMoreInfoVisible] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const moreInfoToggleRef = useRef<HTMLButtonElement>(null);
+  const moreInfoId = useId();
+  const isCoarsePointer = useIsCoarsePointer();
+
+  const showMoreInfo = isCoarsePointer
+    ? undefined
+    : () => setIsMoreInfoVisible(true);
+  const hideMoreInfo = isCoarsePointer
+    ? undefined
+    : () => setIsMoreInfoVisible(false);
+
+  /** Leaves closing to the toggle when the toggle itself is clicked. */
+  const hideMoreInfoOnClickAway = (event: MouseEvent | TouchEvent): void => {
+    if (
+      !(
+        event.target instanceof Node &&
+        moreInfoToggleRef.current?.contains(event.target)
+      )
+    ) {
+      setIsMoreInfoVisible(false);
+    }
+  };
 
   const CardContentComponent = (
     <>
@@ -85,24 +111,21 @@ export const LegendMarketplaceCard = (props: {
         </CardActions>
       )}
       {moreInfo && (
-        <ClickAwayListener onClickAway={() => setIsMouseOver(false)}>
+        <ClickAwayListener onClickAway={hideMoreInfoOnClickAway}>
           <CardContent
+            id={moreInfoId}
             className={clsx('legend-marketplace-card__more-info', {
               'legend-marketplace-card__more-info--preview--small':
                 moreInfoPreview === 'small',
               'legend-marketplace-card__more-info--preview--large':
                 moreInfoPreview === 'large',
-              'legend-marketplace-card__more-info--visible': isMouseOver,
+              'legend-marketplace-card__more-info--visible': isMoreInfoVisible,
             })}
             onMouseEnter={
-              moreInfoPreview !== undefined
-                ? () => setIsMouseOver(true)
-                : undefined
+              moreInfoPreview !== undefined ? showMoreInfo : undefined
             }
             onMouseLeave={
-              moreInfoPreview !== undefined
-                ? () => setIsMouseOver(false)
-                : undefined
+              moreInfoPreview !== undefined ? hideMoreInfo : undefined
             }
           >
             <div className="legend-marketplace-card__more-info__content">
@@ -152,14 +175,10 @@ export const LegendMarketplaceCard = (props: {
         <CardActionArea
           onClick={onClick}
           onMouseEnter={
-            moreInfoPreview === undefined
-              ? () => setIsMouseOver(true)
-              : undefined
+            moreInfoPreview === undefined ? showMoreInfo : undefined
           }
           onMouseLeave={
-            moreInfoPreview === undefined
-              ? () => setIsMouseOver(false)
-              : undefined
+            moreInfoPreview === undefined ? hideMoreInfo : undefined
           }
           className="legend-marketplace-card__content-container"
           component="div"
@@ -169,19 +188,27 @@ export const LegendMarketplaceCard = (props: {
       ) : (
         <div
           onMouseEnter={
-            moreInfoPreview === undefined
-              ? () => setIsMouseOver(true)
-              : undefined
+            moreInfoPreview === undefined ? showMoreInfo : undefined
           }
           onMouseLeave={
-            moreInfoPreview === undefined
-              ? () => setIsMouseOver(false)
-              : undefined
+            moreInfoPreview === undefined ? hideMoreInfo : undefined
           }
           className="legend-marketplace-card__content-container"
         >
           {CardContentComponent}
         </div>
+      )}
+      {moreInfo && isCoarsePointer && (
+        <IconButton
+          ref={moreInfoToggleRef}
+          className="legend-marketplace-card__more-info-toggle"
+          aria-label="More info"
+          aria-expanded={isMoreInfoVisible}
+          aria-controls={moreInfoId}
+          onClick={() => setIsMoreInfoVisible(!isMoreInfoVisible)}
+        >
+          {isMoreInfoVisible ? <ChevronDownIcon /> : <ChevronUpIcon />}
+        </IconButton>
       )}
     </Card>
   );
