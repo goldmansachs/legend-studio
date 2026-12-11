@@ -18,11 +18,11 @@ import { describe, expect, jest, test } from '@jest/globals';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { guaranteeNonNullable } from '@finos/legend-shared';
 import { unitTest } from '@finos/legend-shared/test';
-import {
-  type EntitlementsCard,
-  type EntitlementsCardSelection,
-  EntitlementsCardList,
-} from '../EntitlementsCardList.js';
+import type {
+  EntitlementsCard,
+  EntitlementsCardSelection,
+} from '../../../../utils/EntitlementsUtils.js';
+import { EntitlementsCardList } from '../EntitlementsCardList.js';
 
 const CARDS: EntitlementsCard[] = [
   {
@@ -45,7 +45,7 @@ const renderCardList = (options?: {
   selection?: EntitlementsCardSelection;
 }) => {
   const onOpen = jest.fn<(id: string) => void>();
-  render(
+  const { unmount } = render(
     <EntitlementsCardList
       label="Approvals"
       cards={options?.cards ?? CARDS}
@@ -56,7 +56,7 @@ const renderCardList = (options?: {
       selection={options?.selection}
     />,
   );
-  return { onOpen };
+  return { onOpen, unmount };
 };
 
 const createSelection = (selectedIds: string[]) => {
@@ -93,13 +93,43 @@ describe(unitTest('EntitlementsCardList'), () => {
     expect(onOpen).toHaveBeenCalledWith('task-2');
   });
 
-  test('shows the loading and empty messages instead of cards', () => {
-    renderCardList({ loading: true });
-    screen.getByText('Loading approvals');
+  test('announces the loading and empty messages instead of cards', () => {
+    const { unmount } = renderCardList({ loading: true });
+    expect(screen.getByRole('status').textContent).toBe('Loading approvals');
     expect(screen.queryByRole('list')).toBeNull();
+    unmount();
 
     renderCardList({ cards: [] });
-    screen.getByText('No approvals');
+    expect(screen.getByRole('status').textContent).toBe('No approvals');
+  });
+
+  test('tells cards with the same title and subtitle apart by their detail', () => {
+    const { selection } = createSelection([]);
+    renderCardList({
+      cards: [
+        {
+          id: 'task-1',
+          title: 'Product A',
+          subtitle: 'Group A',
+          accessibleDetail: 'user-a',
+          fields: [],
+        },
+        {
+          id: 'task-3',
+          title: 'Product A',
+          subtitle: 'Group A',
+          accessibleDetail: 'user-b',
+          fields: [],
+        },
+      ],
+      selection,
+    });
+
+    screen.getByRole('checkbox', { name: 'Select Product A, Group A, user-a' });
+    screen.getByRole('checkbox', { name: 'Select Product A, Group A, user-b' });
+    screen.getByRole('button', {
+      name: 'Details for Product A, Group A, user-b',
+    });
   });
 
   test('adds a ticked card to the selection and keeps the other ids', () => {
@@ -129,7 +159,9 @@ describe(unitTest('EntitlementsCardList'), () => {
   test('selects every card from a partial selection', () => {
     const partial = createSelection(['task-1', 'other-task']);
     renderCardList({ selection: partial.selection });
-    const selectAll = screen.getByRole('checkbox', { name: 'Select all' });
+    const selectAll = screen.getByRole('checkbox', {
+      name: 'Select all Approvals',
+    });
     expect(selectAll.getAttribute('data-indeterminate')).toBe('true');
 
     fireEvent.click(selectAll);
@@ -143,7 +175,11 @@ describe(unitTest('EntitlementsCardList'), () => {
     const full = createSelection(['task-1', 'task-2', 'other-task']);
     renderCardList({ selection: full.selection });
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'Select all Approvals',
+      }),
+    );
 
     expect(full.setSelectedIds).toHaveBeenCalledWith(new Set(['other-task']));
   });

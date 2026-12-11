@@ -15,27 +15,17 @@
  */
 
 import { Button, Checkbox, FormControlLabel } from '@mui/material';
+import { isNonNullable } from '@finos/legend-shared';
 import { observer } from 'mobx-react-lite';
+import type {
+  EntitlementsCard,
+  EntitlementsCardSelection,
+} from '../../../utils/EntitlementsUtils.js';
 
-export interface EntitlementsCardField {
-  label: string;
-  value: React.ReactNode;
-}
-
-export interface EntitlementsCard {
-  id: string;
-  title: string;
-  subtitle: string;
-  fields: EntitlementsCardField[];
-}
-
-/**
- * The set of selected card ids a list edits; a list without one is read-only.
- */
-export interface EntitlementsCardSelection {
-  selectedIds: Set<string>;
-  setSelectedIds: (ids: Set<string>) => void;
-}
+const getCardName = (card: EntitlementsCard): string =>
+  [card.title, card.subtitle, card.accessibleDetail]
+    .filter(isNonNullable)
+    .join(', ');
 
 /**
  * Renders the rows of an entitlements grid as cards on phones, each with a
@@ -63,7 +53,10 @@ export const EntitlementsCardList = observer(
 
     if (loading || cards.length === 0) {
       return (
-        <div className="marketplace-lakehouse-entitlements-cards__status">
+        <div
+          className="marketplace-lakehouse-entitlements-cards__status"
+          role="status"
+        >
           {loading ? loadingMessage : emptyMessage}
         </div>
       );
@@ -109,6 +102,7 @@ export const EntitlementsCardList = observer(
                     checked,
                   )
                 }
+                slotProps={{ input: { 'aria-label': `Select all ${label}` } }}
               />
             }
           />
@@ -132,7 +126,7 @@ export const EntitlementsCardList = observer(
                     }
                     slotProps={{
                       input: {
-                        'aria-label': `Select ${card.title}, ${card.subtitle}`,
+                        'aria-label': `Select ${getCardName(card)}`,
                       },
                     }}
                   />
@@ -164,7 +158,7 @@ export const EntitlementsCardList = observer(
               <Button
                 className="marketplace-lakehouse-entitlements-cards__card__details-btn"
                 variant="outlined"
-                aria-label={`Details for ${card.title}, ${card.subtitle}`}
+                aria-label={`Details for ${getCardName(card)}`}
                 onClick={() => onOpen(card.id)}
               >
                 Details

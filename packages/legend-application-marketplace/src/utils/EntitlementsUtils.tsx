@@ -103,6 +103,31 @@ export const ENTITLEMENTS_DEFAULT_COL_DEF: DataGridColumnDefinition<Entitlements
     flex: 1,
   };
 
+export interface EntitlementsCardField {
+  label: string;
+  value: React.ReactNode;
+}
+
+/**
+ * A grid row shown as a phone card; `accessibleDetail` tells cards with the
+ * same title and subtitle apart in the names of their controls.
+ */
+export interface EntitlementsCard {
+  id: string;
+  title: string;
+  subtitle: string;
+  accessibleDetail?: string | undefined;
+  fields: EntitlementsCardField[];
+}
+
+/**
+ * The set of selected card ids a list edits; a list without one is read-only.
+ */
+export interface EntitlementsCardSelection {
+  selectedIds: Set<string>;
+  setSelectedIds: (ids: Set<string>) => void;
+}
+
 export type EntitlementsRow =
   | {
       kind: 'contract';

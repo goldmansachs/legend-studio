@@ -25,7 +25,7 @@
   &__status {
     padding: 2rem 1rem;
     text-align: center;
-    color: var(--color-hclight-grey-70);
+    color: var(--marketplace-text-muted);
   }
 
   &__select-all {
@@ -51,9 +51,9 @@
     flex-direction: column;
     gap: 1rem;
     padding: 1.2rem;
-    border: 0.1rem solid var(--color-hclight-grey-30);
+    border: 0.1rem solid var(--marketplace-bg-elevated);
     border-radius: 0.4rem;
-    background: var(--color-hclight-white);
+    background: var(--marketplace-bg-primary);
 
     &__header {
       display: flex;
@@ -74,7 +74,7 @@
 
     &__subtitle {
       font-size: 1.4rem;
-      color: var(--color-hclight-grey-70);
+      color: var(--marketplace-text-muted);
     }
 
     &__fields {
@@ -87,7 +87,7 @@
     &__field {
       &__label {
         font-size: 1.2rem;
-        color: var(--color-hclight-grey-70);
+        color: var(--marketplace-text-muted);
       }
 
       &__value {
