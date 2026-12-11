@@ -18,7 +18,6 @@ import {
   type V1_PendingTaskRecord,
   type V1_LiteAccessRequest,
   V1_ApprovalType,
-  V1_ResourceType,
 } from '@finos/legend-graph';
 import {
   DataGrid,
@@ -65,7 +64,6 @@ import {
   getOrganizationalScopeTypeName,
   getOrganizationalScopeTypeDetails,
   stringifyOrganizationalScope,
-  renderPluginOrganizationalScope,
   DataAccessRequestViewer,
 } from '@finos/legend-extension-dsl-data-product';
 import {
@@ -84,6 +82,8 @@ import {
   ROW_KIND_REQUEST,
   getSelectedRowId,
   getSelectedContractGuid,
+  getPendingTaskAccessPointGroup,
+  PendingTaskTargetUserRenderer,
   useSelectedViewerState,
   useGetDataProductUrl,
 } from '../../../utils/EntitlementsUtils.js';
@@ -356,53 +356,57 @@ export const EntitlementsPendingTasksDashboard = observer(
       event.api.setNodesSelected({ nodes: nodesToSelect, newValue: true });
     };
 
+    const openTask = (task: V1_PendingTaskRecord | undefined): void => {
+      const contractErrorsRequestId = ++contractErrorsRequestIdRef.current;
+      setSelectedContractTargetUser(task?.consumer);
+
+      const dataRequestId = task?.accessRequestId;
+      const isDataRequest =
+        dataRequestId !== undefined &&
+        dashboardState.pendingDataRequestIds.has(dataRequestId);
+
+      if (isDataRequest && dataRequestId) {
+        const detail =
+          dashboardState.pendingDataRequestDetailsMap.get(dataRequestId);
+        if (detail) {
+          setContractErrors(undefined);
+          setSelectedRow({ kind: ROW_KIND_REQUEST, data: detail });
+        }
+      } else {
+        const contract = pendingTaskContracts.find(
+          (c) => c.guid === task?.accessRequestId,
+        );
+        if (contract) {
+          setContractErrors(undefined);
+          setSelectedRow({
+            kind: ROW_KIND_CONTRACT,
+            data: new ContractCreatedByUserDetails(contract),
+          });
+          dashboardState
+            .getContractErrors(contract, tokenRef.current)
+            .then((result) => {
+              if (
+                contractErrorsRequestId === contractErrorsRequestIdRef.current
+              ) {
+                setContractErrors(result);
+              }
+            })
+            .catch(() => {
+              if (
+                contractErrorsRequestId === contractErrorsRequestIdRef.current
+              ) {
+                setContractErrors(undefined);
+              }
+            });
+        }
+      }
+    };
+
     const handleCellClicked = (
       event: DataGridCellClickedEvent<V1_PendingTaskRecord, unknown>,
     ) => {
       if (event.colDef.colId !== 'selection') {
-        const contractErrorsRequestId = ++contractErrorsRequestIdRef.current;
-        setSelectedContractTargetUser(event.data?.consumer);
-
-        const dataRequestId = event.data?.accessRequestId;
-        const isDataRequest =
-          dataRequestId !== undefined &&
-          dashboardState.pendingDataRequestIds.has(dataRequestId);
-
-        if (isDataRequest && dataRequestId) {
-          const detail =
-            dashboardState.pendingDataRequestDetailsMap.get(dataRequestId);
-          if (detail) {
-            setContractErrors(undefined);
-            setSelectedRow({ kind: ROW_KIND_REQUEST, data: detail });
-          }
-        } else {
-          const contract = pendingTaskContracts.find(
-            (c) => c.guid === event.data?.accessRequestId,
-          );
-          if (contract) {
-            setContractErrors(undefined);
-            setSelectedRow({
-              kind: ROW_KIND_CONTRACT,
-              data: new ContractCreatedByUserDetails(contract),
-            });
-            dashboardState
-              .getContractErrors(contract, tokenRef.current)
-              .then((result) => {
-                if (
-                  contractErrorsRequestId === contractErrorsRequestIdRef.current
-                ) {
-                  setContractErrors(result);
-                }
-              })
-              .catch(() => {
-                if (
-                  contractErrorsRequestId === contractErrorsRequestIdRef.current
-                ) {
-                  setContractErrors(undefined);
-                }
-              });
-          }
-        }
+        openTask(event.data);
       }
     };
 
@@ -607,47 +611,12 @@ export const EntitlementsPendingTasksDashboard = observer(
           },
           cellRenderer: (
             params: DataGridCellRendererParams<V1_PendingTaskRecord>,
-          ) => {
-            // If the row's consumer is an organizational scope a plugin renders
-            // specially (e.g. an RMS node link), show that — such scopes are not
-            // user ids (the `consumer` string holds their flattened node code).
-            const plugins =
-              dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins();
-            const contractId = params.data?.accessRequestId;
-            const consumerScope = pendingTaskContracts.find(
-              (c) => c.guid === contractId,
-            )?.consumer;
-            const orgRendered = consumerScope
-              ? renderPluginOrganizationalScope(consumerScope, plugins)
-              : undefined;
-            if (orgRendered !== undefined) {
-              return <>{orgRendered}</>;
-            }
-            // Otherwise prefer the task's own target user: for a bulk contract
-            // covering many candidates, each task pertains to a single candidate,
-            // and the parent contract's consumer scope is not representative of
-            // this specific task. Fall back to the stringified consumer scope.
-            let userId = params.data?.consumer;
-            if (!userId) {
-              userId = consumerScope
-                ? stringifyOrganizationalScope(consumerScope, plugins)
-                : undefined;
-            }
-            return userId ? (
-              <UserRenderer
-                userId={userId}
-                applicationStore={marketplaceBaseStore.applicationStore}
-                userSearchService={marketplaceBaseStore.userSearchService}
-                options={{
-                  disableOnClick: true,
-                  className:
-                    'marketplace-lakehouse-entitlements__grid__user-display',
-                }}
-              />
-            ) : (
-              <>Unknown</>
-            );
-          },
+          ) => (
+            <PendingTaskTargetUserRenderer
+              task={params.data}
+              dashboardState={dashboardState}
+            />
+          ),
         },
         {
           minWidth: 50,
@@ -719,11 +688,7 @@ export const EntitlementsPendingTasksDashboard = observer(
             const contract = pendingTaskContracts.find(
               (c) => c.guid === contractId,
             );
-            const accessPointGroup =
-              contract?.resourceType === V1_ResourceType.ACCESS_POINT_GROUP
-                ? contract.accessPointGroup
-                : `${contract?.accessPointGroup ?? 'Unknown'} (${contract?.resourceType ?? 'Unknown Type'})`;
-            return accessPointGroup ?? 'Unknown';
+            return getPendingTaskAccessPointGroup(contract);
           },
         },
         {
@@ -754,8 +719,7 @@ export const EntitlementsPendingTasksDashboard = observer(
         },
       ],
       [
-        dashboardState.lakehouseEntitlementsStore.applicationStore
-          .pluginManager,
+        dashboardState,
         marketplaceBaseStore.applicationStore,
         marketplaceBaseStore.userSearchService,
         pendingTaskContracts,

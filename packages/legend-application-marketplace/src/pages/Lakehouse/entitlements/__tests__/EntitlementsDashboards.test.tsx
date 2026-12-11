@@ -212,6 +212,24 @@ describe('LakehouseEntitlements - Environment Filtering', () => {
     });
   });
 
+  describe('EntitlementsPendingTasksDashboard - request viewer', () => {
+    test('opens the request viewer when a task row is clicked', async () => {
+      const mockedStore = await setupEntitlementsRenderTest(
+        'prod',
+        'pendingTasks',
+      );
+      createSpy(
+        mockedStore.lakehouseContractServerClient,
+        'getContractTasks',
+      ).mockResolvedValue({ tasks: [] });
+
+      fireEvent.click(await screen.findByText('Prod PM task 1'));
+
+      const viewer = await screen.findByRole('dialog');
+      await within(viewer).findByText(/Data Access Request/);
+    });
+  });
+
   describe('EntitlementsPendingContractsDashboard', () => {
     test('prod user sees only prod pending contracts', async () => {
       await setupEntitlementsRenderTest('prod', 'pendingContracts');

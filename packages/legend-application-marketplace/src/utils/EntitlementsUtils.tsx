@@ -21,6 +21,7 @@ import {
   MultiUserRenderer,
   stringifyOrganizationalScope,
   renderOrganizationalScopeConsumer,
+  renderPluginOrganizationalScope,
   DataContractViewerState,
   PermitDataAccessRequestState,
 } from '@finos/legend-extension-dsl-data-product';
@@ -34,6 +35,8 @@ import {
   V1_RequestState,
   V1_WorkflowTaskStatus,
   type V1_DataRequestWithWorkflow,
+  type V1_LiteAccessRequest,
+  type V1_PendingTaskRecord,
   V1_deserializeDataRequestsWithWorkflowResponse,
 } from '@finos/legend-graph';
 import type {
@@ -175,6 +178,72 @@ const TargetUserCellRenderer = observer(
           entitlementsStore.applicationStore.pluginManager.getApplicationPlugins(),
         )}
       </>
+    );
+  },
+);
+
+/**
+ * The access point group a pending task's contract targets, followed by the
+ * resource type when the contract targets another kind of resource.
+ */
+export const getPendingTaskAccessPointGroup = (
+  contract: V1_LiteAccessRequest | undefined,
+): string => {
+  const accessPointGroup =
+    contract?.resourceType === V1_ResourceType.ACCESS_POINT_GROUP
+      ? contract.accessPointGroup
+      : `${contract?.accessPointGroup ?? 'Unknown'} (${contract?.resourceType ?? 'Unknown Type'})`;
+  return accessPointGroup ?? 'Unknown';
+};
+
+/**
+ * A pending task's target user, shared by the approvals grid and its cards.
+ */
+export const PendingTaskTargetUserRenderer = observer(
+  (props: {
+    task: V1_PendingTaskRecord | undefined;
+    dashboardState: EntitlementsDashboardState;
+  }): React.ReactNode => {
+    const { task, dashboardState } = props;
+    const marketplaceBaseStore = useLegendMarketplaceBaseStore();
+    const pendingTaskContracts = dashboardState.pendingTaskContracts;
+    // If the row's consumer is an organizational scope a plugin renders
+    // specially (e.g. an RMS node link), show that — such scopes are not
+    // user ids (the `consumer` string holds their flattened node code).
+    const plugins =
+      dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins();
+    const contractId = task?.accessRequestId;
+    const consumerScope = pendingTaskContracts.find(
+      (c) => c.guid === contractId,
+    )?.consumer;
+    const orgRendered = consumerScope
+      ? renderPluginOrganizationalScope(consumerScope, plugins)
+      : undefined;
+    if (orgRendered !== undefined) {
+      return <>{orgRendered}</>;
+    }
+    // Otherwise prefer the task's own target user: for a bulk contract
+    // covering many candidates, each task pertains to a single candidate,
+    // and the parent contract's consumer scope is not representative of
+    // this specific task. Fall back to the stringified consumer scope.
+    let userId = task?.consumer;
+    if (!userId) {
+      userId = consumerScope
+        ? stringifyOrganizationalScope(consumerScope, plugins)
+        : undefined;
+    }
+    return userId ? (
+      <UserRenderer
+        userId={userId}
+        applicationStore={marketplaceBaseStore.applicationStore}
+        userSearchService={marketplaceBaseStore.userSearchService}
+        options={{
+          disableOnClick: true,
+          className: 'marketplace-lakehouse-entitlements__grid__user-display',
+        }}
+      />
+    ) : (
+      <>Unknown</>
     );
   },
 );
