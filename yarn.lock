@@ -2592,6 +2592,19 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@finos/legend-application-marketplace-e2e@workspace:packages/legend-application-marketplace-e2e":
+  version: 0.0.0-use.local
+  resolution: "@finos/legend-application-marketplace-e2e@workspace:packages/legend-application-marketplace-e2e"
+  dependencies:
+    "@finos/legend-dev-utils": "workspace:*"
+    "@playwright/test": "npm:1.61.0"
+    cross-env: "npm:7.0.3"
+    eslint: "npm:9.22.0"
+    rimraf: "npm:6.0.1"
+    typescript: "npm:5.8.2"
+  languageName: unknown
+  linkType: soft
+
 "@finos/legend-application-marketplace@workspace:*, @finos/legend-application-marketplace@workspace:packages/legend-application-marketplace":
   version: 0.0.0-use.local
   resolution: "@finos/legend-application-marketplace@workspace:packages/legend-application-marketplace"
