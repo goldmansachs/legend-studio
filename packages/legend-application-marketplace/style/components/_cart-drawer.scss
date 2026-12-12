@@ -740,7 +740,7 @@
     flex-shrink: 0;
 
     @include responsiveDown(md) {
-      padding-bottom: calc(1.8rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(2.4rem + env(safe-area-inset-bottom));
     }
   }
 
@@ -964,6 +964,10 @@
     &__footer {
       padding: 1.8rem;
       gap: 1rem;
+
+      @include responsiveDown(md) {
+        padding-bottom: calc(1.8rem + env(safe-area-inset-bottom));
+      }
 
       &__clear-button,
       &__order-button {

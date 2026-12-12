@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@use 'breakpoints' as *;
+
 .legend-marketplace-order-profile-card {
   position: relative;
 
@@ -78,6 +80,8 @@
 
   &__close-button {
     color: var(--marketplace-text-secondary);
+
+    @include touchTarget;
   }
 
   &__header-summary {
@@ -94,6 +98,10 @@
     overflow-x: auto;
     overflow-y: auto;
     max-height: 66rem;
+
+    @include responsiveDown(sm) {
+      max-height: none;
+    }
   }
 
   &__table-head {
@@ -205,6 +213,10 @@
 .order-profile-multiselect-modal {
   .MuiDialogContent-root {
     max-height: 65vh;
+
+    @include responsiveDown(sm) {
+      max-height: none;
+    }
   }
 
   .MuiListItem-root {
