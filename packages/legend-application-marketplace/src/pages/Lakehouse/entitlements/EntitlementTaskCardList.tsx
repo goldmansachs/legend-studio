@@ -27,6 +27,7 @@ import { observer } from 'mobx-react-lite';
 import type { EntitlementsDashboardState } from '../../../stores/lakehouse/entitlements/EntitlementsDashboardState.js';
 import {
   type EntitlementsCard,
+  EntitlementsColumnHeader,
   PendingTaskTargetUserRenderer,
   UNKNOWN,
   getAccessRequestAccessPointGroup,
@@ -136,7 +137,7 @@ export const EntitlementTaskCardList = observer(
                 ),
               },
               {
-                label: 'Requester',
+                label: EntitlementsColumnHeader.REQUESTER,
                 value: requester ? (
                   <UserRenderer
                     userId={requester}
@@ -149,7 +150,7 @@ export const EntitlementTaskCardList = observer(
                 ),
               },
               {
-                label: 'Consumer Type',
+                label: EntitlementsColumnHeader.CONSUMER_TYPE,
                 value: (
                   <>
                     {consumerType}
@@ -162,9 +163,12 @@ export const EntitlementTaskCardList = observer(
                   </>
                 ),
               },
-              { label: 'Date Created', value: dateCreated },
               {
-                label: 'Business Justification',
+                label: EntitlementsColumnHeader.DATE_CREATED,
+                value: dateCreated,
+              },
+              {
+                label: EntitlementsColumnHeader.BUSINESS_JUSTIFICATION,
                 value: businessJustification,
               },
             ],
