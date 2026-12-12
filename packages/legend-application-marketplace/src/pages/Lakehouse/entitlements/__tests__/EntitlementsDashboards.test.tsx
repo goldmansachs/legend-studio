@@ -22,7 +22,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { guaranteeNonNullable } from '@finos/legend-shared';
+import { type PlainObject, guaranteeNonNullable } from '@finos/legend-shared';
 import {
   setPointer,
   setViewportWidth,
@@ -34,6 +34,7 @@ import {
 import { createSpy } from '@finos/legend-shared/test';
 import {
   PROD_DEPLOYMENT_ID,
+  createMockRawContractForUserResponse,
   createMockRawDataContractResponse,
   createMockDataProductDetailsResponse,
   taskContractDescriptions,
@@ -90,12 +91,15 @@ const setupEntitlementsRenderTest = async (
   dataProductEnv: string,
   selectedTab: string,
   enableResponsiveLayout?: boolean,
-  extraPlugins: LegendMarketplaceApplicationPlugin[] = [],
+  options?: {
+    extraPlugins?: LegendMarketplaceApplicationPlugin[];
+    contractsCreatedByUser?: PlainObject[];
+  },
 ) => {
   const mockedStore = await TEST__provideMockLegendMarketplaceBaseStore({
     dataProductEnv,
     enableResponsiveLayout,
-    extraPlugins,
+    extraPlugins: options?.extraPlugins ?? [],
   });
 
   createSpy(
@@ -123,7 +127,7 @@ const setupEntitlementsRenderTest = async (
   createSpy(
     mockedStore.lakehouseContractServerClient,
     'getContractsCreatedByUser',
-  ).mockResolvedValue([]);
+  ).mockResolvedValue(options?.contractsCreatedByUser ?? []);
 
   createSpy(
     mockedStore.lakehouseContractServerClient,
@@ -677,9 +681,9 @@ describe('LakehouseEntitlements - phone layout', () => {
   test('explains a consumer type behind a toggle on approval cards on coarse pointers', async () => {
     setPointer('coarse');
     setViewportWidth(PHONE_WIDTH);
-    await setupEntitlementsRenderTest('prod', 'pendingTasks', true, [
-      new TestScopeDetailsPlugin(),
-    ]);
+    await setupEntitlementsRenderTest('prod', 'pendingTasks', true, {
+      extraPlugins: [new TestScopeDetailsPlugin()],
+    });
 
     const card = await findCard('Data Owner Approvals', 'Prod DO task 2');
     const toggle = within(card).getByRole('button', {
@@ -693,9 +697,9 @@ describe('LakehouseEntitlements - phone layout', () => {
 
   test('drops the consumer type details icon from the approval grid on coarse pointers', async () => {
     setPointer('coarse');
-    await setupEntitlementsRenderTest('prod', 'pendingTasks', true, [
-      new TestScopeDetailsPlugin(),
-    ]);
+    await setupEntitlementsRenderTest('prod', 'pendingTasks', true, {
+      extraPlugins: [new TestScopeDetailsPlugin()],
+    });
 
     await screen.findByText('Prod DO task 2');
 
@@ -763,6 +767,38 @@ describe('LakehouseEntitlements - phone layout', () => {
     await findCard('My Closed Requests', 'Prod closed contract 2');
     expect(screen.queryByText('ProdPar closed contract 1')).toBeNull();
     expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  test('names a pending request card for several users by their count', async () => {
+    const bulkContractFor = (user: string) => ({
+      ...createMockRawContractForUserResponse(
+        'bulk-prod-1',
+        'Prod bulk contract 1',
+        'OPEN_FOR_PRIVILEGE_MANAGER_APPROVAL',
+        'PENDING_CONSUMER_PRIVILEGE_MANAGER_APPROVAL',
+        PROD_DEPLOYMENT_ID,
+      ),
+      user,
+    });
+    setViewportWidth(PHONE_WIDTH);
+    await setupEntitlementsRenderTest('prod', 'pendingContracts', true, {
+      contractsCreatedByUser: [
+        bulkContractFor('user-a'),
+        bulkContractFor('user-b'),
+        bulkContractFor('user-c'),
+      ],
+    });
+
+    fireEvent.click(
+      await screen.findByRole('switch', {
+        name: 'Show my requests for others',
+      }),
+    );
+
+    const card = await findCard('My Pending Requests', 'Prod bulk contract 1');
+    within(card).getByRole('button', {
+      name: 'Details for TestDataProduct, TestAPG, 3 Users',
+    });
   });
 
   test('keeps the request grids while the responsive layout is off', async () => {

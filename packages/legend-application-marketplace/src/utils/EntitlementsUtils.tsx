@@ -437,6 +437,13 @@ const getEntitlementsRowConsumerType = (
   return consumer ? getOrganizationalScopeTypeName(consumer, plugins) : UNKNOWN;
 };
 
+const getContractRowUserIds = (
+  data: V1_LiteDataContractWithUserStatus | ContractCreatedByUserDetails,
+): string[] =>
+  data instanceof V1_LiteDataContractWithUserStatus
+    ? [data.user]
+    : data.sortedMemberIds;
+
 const getEntitlementsRowTargetUsers = (
   row: EntitlementsRow | undefined,
   plugins: DataProductDataAccess_LegendApplicationPlugin_Extension[],
@@ -445,13 +452,25 @@ const getEntitlementsRowTargetUsers = (
     return UNKNOWN;
   }
   if (row.kind === ROW_KIND_CONTRACT) {
-    const userIds =
-      row.data instanceof V1_LiteDataContractWithUserStatus
-        ? [row.data.user]
-        : row.data.sortedMemberIds;
+    const userIds = getContractRowUserIds(row.data);
     return userIds.length > 0 ? userIds.join(', ') : UNKNOWN;
   }
   return stringifyOrganizationalScope(row.data.dataRequest.consumer, plugins);
+};
+
+/**
+ * A row's target users as its card names them: a contract for several users
+ * reads as the user count its multi-user link shows, not every user id.
+ */
+const getEntitlementsRowTargetUsersSummary = (
+  row: EntitlementsRow,
+  plugins: DataProductDataAccess_LegendApplicationPlugin_Extension[],
+): string => {
+  const userCount =
+    row.kind === ROW_KIND_CONTRACT ? getContractRowUserIds(row.data).length : 0;
+  return userCount > 1
+    ? `${userCount} Users`
+    : getEntitlementsRowTargetUsers(row, plugins);
 };
 
 const getEntitlementsRowRequester = (
@@ -508,7 +527,7 @@ export const getEntitlementsRowCards = (
       id: getEntitlementsRowId(row),
       title: getEntitlementsRowDataProduct(row),
       subtitle: getEntitlementsRowAccessPointGroup(row),
-      accessibleDetail: getEntitlementsRowTargetUsers(row, plugins),
+      accessibleDetail: getEntitlementsRowTargetUsersSummary(row, plugins),
       fields: [
         {
           label: EntitlementsColumnHeader.TYPE,
