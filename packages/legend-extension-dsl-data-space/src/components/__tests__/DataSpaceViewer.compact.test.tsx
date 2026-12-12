@@ -24,12 +24,15 @@ import { DataSpaceViewer } from '../DataSpaceViewer.js';
 import { TEST__getDataSpaceViewerState } from '../__test-utils__/DataSpaceViewerTestUtils.js';
 import TEST_DATA__diagram from './TEST_DATA__DataSpaceViewer__Diagram.json' with { type: 'json' };
 
-(global as unknown as { IntersectionObserver: unknown }).IntersectionObserver =
-  jest.fn().mockImplementation(() => ({
+Object.defineProperty(window, 'IntersectionObserver', {
+  writable: true,
+  configurable: true,
+  value: jest.fn().mockImplementation(() => ({
     observe: jest.fn(),
     unobserve: jest.fn(),
     disconnect: jest.fn(),
-  }));
+  })),
+});
 
 const PHONE_WIDTH = 390;
 const TABLET_PORTRAIT_WIDTH = 810;
