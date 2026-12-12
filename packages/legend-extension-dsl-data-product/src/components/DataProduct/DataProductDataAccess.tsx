@@ -2163,6 +2163,7 @@ export const DataProductAccessPointGroupViewer = observer(
             <button
               className="data-product__viewer__access-group__item__header__anchor"
               tabIndex={-1}
+              aria-label="Copy link to section"
               onClick={() => {
                 apgState.dataProductViewerState.changeZone(anchor, true);
                 apgState.dataProductViewerState.copyLinkToClipboard(anchor);

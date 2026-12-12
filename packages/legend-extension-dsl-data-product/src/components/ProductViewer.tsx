@@ -162,6 +162,7 @@ export const CollapsibleWikiSection = observer(
             <button
               className="viewer__wiki__section__header__anchor"
               tabIndex={-1}
+              aria-label="Copy link to section"
               onClick={() => {
                 viewerState.changeZone(anchor, true);
                 viewerState.copyLinkToClipboard(anchor);

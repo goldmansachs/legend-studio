@@ -200,6 +200,8 @@
         @include responsiveDown(md) {
           max-width: 100%;
         }
+
+        @include touchTarget;
       }
 
       .copyable-id__content {
@@ -840,8 +842,10 @@
     margin-left: 0.5rem;
     cursor: pointer;
 
+    @include touchTarget;
     @include touch {
       display: inline-flex;
+      justify-content: center;
     }
 
     svg {
@@ -2372,6 +2376,12 @@
     font-size: 1.6rem;
     cursor: pointer;
 
+    @include touchTarget;
+    @include touch {
+      align-items: center;
+      justify-content: center;
+    }
+
     &:hover {
       color: var(--color-dark-theme-text-primary);
     }
@@ -2464,8 +2474,10 @@
     cursor: pointer;
     display: none;
 
+    @include touchTarget;
     @include touch {
       display: inline-flex;
+      justify-content: center;
     }
 
     svg {
@@ -3004,6 +3016,8 @@
   align-items: center;
   gap: 0.3rem;
 
+  @include touchTarget;
+
   span {
     font-size: 1.2rem;
     font-weight: 600;
@@ -3534,6 +3548,10 @@
       height: 3.8rem;
       border-bottom: 0.1rem solid var(--color-border-default);
       border-top: 0.1rem solid var(--color-border-default);
+
+      @include touch {
+        height: auto;
+      }
     }
 
     &__tabs {
@@ -3559,6 +3577,8 @@
       padding: 0 1rem;
       color: var(--color-text-muted);
       user-select: none;
+
+      @include touchTarget;
     }
 
     &__tab + &__tab {
