@@ -760,6 +760,7 @@ const DataSpaceExecutableAnalysisResultView = observer(
           <button
             className="data-space__viewer__quickstart__item__header__anchor"
             tabIndex={-1}
+            aria-label="Copy link to section"
             onClick={() => {
               dataSpaceViewerState.changeZone(anchor, true);
               dataSpaceViewerState.copyLinkToClipboard(anchor);

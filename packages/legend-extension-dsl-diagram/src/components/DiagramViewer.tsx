@@ -584,6 +584,7 @@ export const DiagramViewer = observer(
             <button
               className="viewer__wiki__section__header__anchor"
               tabIndex={-1}
+              aria-label="Link to section"
               onClick={() => onChangeZone(anchor, true)}
             >
               <AnchorLinkIcon />

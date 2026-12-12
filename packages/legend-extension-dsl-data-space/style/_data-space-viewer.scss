@@ -93,9 +93,6 @@
 
       @include responsiveDown(md) {
         max-width: 100%;
-      }
-
-      @include responsiveDown(sm) {
         height: auto;
         min-height: 5rem;
         padding: 1rem 2rem;
@@ -108,7 +105,7 @@
         font-weight: 500;
         color: var(--color-text-on-accent);
 
-        @include responsiveDown(sm) {
+        @include responsiveDown(md) {
           white-space: normal;
           overflow-wrap: anywhere;
         }
@@ -404,11 +401,18 @@
   background: var(--color-blue-200);
   border-radius: 0.2rem;
 
+  @include touch {
+    width: auto;
+    height: auto;
+  }
+
   &__btn {
     @include flexCenter;
 
     height: 3.4rem;
     width: 3.4rem;
+
+    @include touchTarget;
 
     &:focus {
       outline: none;
@@ -1450,8 +1454,10 @@
     cursor: pointer;
     display: none;
 
+    @include touchTarget;
     @include touch {
       display: inline-flex;
+      justify-content: center;
     }
 
     svg {
@@ -1482,6 +1488,10 @@
       height: 3.8rem;
       border-bottom: 0.1rem solid var(--color-border-default);
       border-top: 0.1rem solid var(--color-border-default);
+
+      @include touch {
+        height: auto;
+      }
     }
 
     &__tabs {
@@ -1498,6 +1508,8 @@
       padding: 0 1rem;
       color: var(--color-text-muted);
       user-select: none;
+
+      @include touchTarget;
     }
 
     &__tab + &__tab {
@@ -2156,6 +2168,15 @@
   position: relative;
   flex-shrink: 0;
   z-index: 11;
+
+  @include responsiveDown(md) {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    min-width: 0;
+    max-width: none;
+    border-left: none;
+  }
 
   .legend-ai {
     height: 100%;
