@@ -31,6 +31,7 @@ import {
   Box,
 } from '@mui/material';
 import type { TraderProfile } from '@finos/legend-server-marketplace';
+import { useResponsiveDialogProps } from '@finos/legend-art';
 import {
   formatItemPrice,
   formatProfileSummaryLine,
@@ -60,6 +61,7 @@ export const OrderProfileDetailModal = observer(
     const [categoryFilter, setCategoryFilter] = useState<Set<string>>(
       () => new Set(),
     );
+    const responsiveDialogProps = useResponsiveDialogProps();
     const categoryOptions = useMemo(
       () =>
         Array.from(new Set(items.map((item) => item.category))).sort((a, b) =>
@@ -103,6 +105,7 @@ export const OrderProfileDetailModal = observer(
         onClose={onClose}
         maxWidth="md"
         fullWidth={true}
+        {...responsiveDialogProps}
         className="order-profile-modal"
         aria-labelledby="order-profile-modal-title"
       >

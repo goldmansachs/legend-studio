@@ -88,6 +88,15 @@ $vendor-data-card-group-max-width: $vendor-data-card-group-content-max-width +
     &__search-bar {
       margin-top: 1rem;
       width: clamp(32rem, 50vw, 64rem);
+
+      @include responsiveDown(sm) {
+        width: 100%;
+      }
+    }
+
+    @include responsiveDown(sm) {
+      height: auto;
+      padding: 2rem 1.6rem;
     }
   }
 
@@ -112,12 +121,27 @@ $vendor-data-card-group-max-width: $vendor-data-card-group-content-max-width +
       border-radius: 0.8rem;
       border: 1px solid var(--color-light-grey-200);
       position: relative;
+
+      @include responsiveDown(md) {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.2rem;
+        padding: 1.2rem;
+      }
     }
 
     &__tab {
       font-size: 2rem;
       display: flex;
       align-items: center;
+
+      @include responsiveDown(md) {
+        justify-content: center;
+
+        .legend-marketplace-radio-group {
+          flex-wrap: wrap;
+        }
+      }
     }
 
     &__action-buttons {
@@ -127,6 +151,11 @@ $vendor-data-card-group-max-width: $vendor-data-card-group-content-max-width +
       position: absolute;
       right: 2rem;
       flex-wrap: wrap;
+
+      @include responsiveDown(md) {
+        position: static;
+        justify-content: center;
+      }
     }
 
     &__action-button {
@@ -147,6 +176,8 @@ $vendor-data-card-group-max-width: $vendor-data-card-group-content-max-width +
         background: var(--marketplace-bg-secondary);
         border-color: var(--color-blue-100);
       }
+
+      @include touchTarget;
     }
   }
 
@@ -156,6 +187,12 @@ $vendor-data-card-group-max-width: $vendor-data-card-group-content-max-width +
     gap: 1.5rem;
     position: absolute;
     left: 2rem;
+
+    @include responsiveDown(md) {
+      position: static;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
 
     &__label {
       font-size: 1.6rem;
@@ -168,6 +205,12 @@ $vendor-data-card-group-max-width: $vendor-data-card-group-content-max-width +
     .legend-marketplace__user-input {
       min-width: 30rem;
       max-width: 35rem;
+
+      @include responsiveDown(md) {
+        flex: 1;
+        min-width: 0;
+        max-width: none;
+      }
 
       .MuiOutlinedInput-root {
         background: var(--marketplace-bg-primary);
@@ -309,6 +352,12 @@ $vendor-data-card-group-max-width: $vendor-data-card-group-content-max-width +
     // column at this size.
     @media (width <= 640px) {
       --card-w: 100%;
+    }
+
+    @include responsiveDown(sm) {
+      --card-h: auto;
+
+      padding-inline: 0;
     }
 
     &__category {

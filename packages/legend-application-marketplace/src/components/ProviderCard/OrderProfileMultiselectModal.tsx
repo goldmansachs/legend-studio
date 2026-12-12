@@ -33,6 +33,7 @@ import type {
   TraderProfileItem,
 } from '@finos/legend-server-marketplace';
 import { observer } from 'mobx-react-lite';
+import { useResponsiveDialogProps } from '@finos/legend-art';
 import { formatItemPrice, OrderProfileLabel } from './orderProfileUtils.js';
 
 type TraderProfileItemWithOptionalMultiselect = TraderProfileItem & {
@@ -58,6 +59,7 @@ export const OrderProfileMultiselectModal = observer(
     const isSelectableCandidate = (item: TraderProfileItem): boolean =>
       item.isTerminal && getItemMultiselect(item) === true;
 
+    const responsiveDialogProps = useResponsiveDialogProps();
     const [selectedByModel, setSelectedByModel] = useState<
       Record<string, number>
     >({});
@@ -135,6 +137,7 @@ export const OrderProfileMultiselectModal = observer(
         onClose={onClose}
         maxWidth="md"
         fullWidth={true}
+        {...responsiveDialogProps}
         className="order-profile-multiselect-modal"
         aria-labelledby="order-profile-multiselect-title"
       >

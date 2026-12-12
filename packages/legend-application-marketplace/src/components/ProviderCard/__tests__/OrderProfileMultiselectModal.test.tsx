@@ -14,8 +14,10 @@
  * limitations under the License.
  */
 
-import { describe, expect, jest, test } from '@jest/globals';
+import { afterEach, describe, expect, jest, test } from '@jest/globals';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { LegendStyleProvider } from '@finos/legend-art';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   TraderProfile,
   TraderProfileItem,
@@ -369,5 +371,51 @@ describe('OrderProfileMultiselectModal', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
     const payload = onConfirm.mock.calls[0]?.[0] as TraderProfileItem[];
     expect(payload.map((item) => item.id)).toEqual([]);
+  });
+
+  describe('phone layout', () => {
+    afterEach(() => {
+      setViewportWidth(1024);
+    });
+
+    test('opens full screen on a phone while the responsive layout is enabled', () => {
+      setViewportWidth(375);
+      const profile = makeProfile([
+        makeTerminalItem(1, 'Terminal A', 100, 'Model A', true),
+      ]);
+      render(
+        <LegendStyleProvider enableResponsiveLayout={true}>
+          <OrderProfileMultiselectModal
+            profile={profile}
+            open={true}
+            onClose={jest.fn()}
+            onConfirm={jest.fn()}
+          />
+        </LegendStyleProvider>,
+      );
+
+      expect(
+        document.querySelector('.MuiDialog-paperFullScreen'),
+      ).not.toBeNull();
+    });
+
+    test('stays a centred dialog on a phone while the responsive layout is off', () => {
+      setViewportWidth(375);
+      const profile = makeProfile([
+        makeTerminalItem(1, 'Terminal A', 100, 'Model A', true),
+      ]);
+      render(
+        <LegendStyleProvider enableResponsiveLayout={false}>
+          <OrderProfileMultiselectModal
+            profile={profile}
+            open={true}
+            onClose={jest.fn()}
+            onConfirm={jest.fn()}
+          />
+        </LegendStyleProvider>,
+      );
+
+      expect(document.querySelector('.MuiDialog-paperFullScreen')).toBeNull();
+    });
   });
 });

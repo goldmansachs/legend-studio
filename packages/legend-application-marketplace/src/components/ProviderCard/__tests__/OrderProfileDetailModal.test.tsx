@@ -14,8 +14,17 @@
  * limitations under the License.
  */
 
-import { beforeEach, describe, expect, jest, test } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { LegendStyleProvider } from '@finos/legend-art';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   TraderProfile,
   TraderProfileItem,
@@ -460,6 +469,46 @@ describe('OrderProfileDetailModal', () => {
 
       expect(screen.getByText('Terminal A')).toBeDefined();
       expect(screen.getByText('Add-On X')).toBeDefined();
+    });
+  });
+
+  describe('phone layout', () => {
+    afterEach(() => {
+      setViewportWidth(1024);
+    });
+
+    test('opens full screen on a phone while the responsive layout is enabled', () => {
+      setViewportWidth(375);
+      const profile = makeProfile([makeTerminal(1, 'Terminal A')]);
+      render(
+        <LegendStyleProvider enableResponsiveLayout={true}>
+          <OrderProfileDetailModal
+            profile={profile}
+            open={true}
+            onClose={jest.fn()}
+          />
+        </LegendStyleProvider>,
+      );
+
+      expect(
+        document.querySelector('.MuiDialog-paperFullScreen'),
+      ).not.toBeNull();
+    });
+
+    test('stays a centred dialog on a phone while the responsive layout is off', () => {
+      setViewportWidth(375);
+      const profile = makeProfile([makeTerminal(1, 'Terminal A')]);
+      render(
+        <LegendStyleProvider enableResponsiveLayout={false}>
+          <OrderProfileDetailModal
+            profile={profile}
+            open={true}
+            onClose={jest.fn()}
+          />
+        </LegendStyleProvider>,
+      );
+
+      expect(document.querySelector('.MuiDialog-paperFullScreen')).toBeNull();
     });
   });
 });

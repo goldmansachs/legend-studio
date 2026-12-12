@@ -14,8 +14,10 @@
  * limitations under the License.
  */
 
-import { describe, expect, jest, test } from '@jest/globals';
+import { afterEach, describe, expect, jest, test } from '@jest/globals';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { LegendStyleProvider } from '@finos/legend-art';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { TerminalResult } from '@finos/legend-server-marketplace';
 import { OwnedTerminalDetailModal } from '../OwnedTerminalDetailModal.js';
 
@@ -181,5 +183,45 @@ describe('OwnedTerminalDetailModal', () => {
     );
     fireEvent.click(screen.getByLabelText('close'));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  describe('phone layout', () => {
+    afterEach(() => {
+      setViewportWidth(1024);
+    });
+
+    test('opens full screen on a phone while the responsive layout is enabled', () => {
+      setViewportWidth(375);
+      const terminal = makeTerminal();
+      render(
+        <LegendStyleProvider enableResponsiveLayout={true}>
+          <OwnedTerminalDetailModal
+            terminal={terminal}
+            open={true}
+            onClose={jest.fn()}
+          />
+        </LegendStyleProvider>,
+      );
+
+      expect(
+        document.querySelector('.MuiDialog-paperFullScreen'),
+      ).not.toBeNull();
+    });
+
+    test('stays a centred dialog on a phone while the responsive layout is off', () => {
+      setViewportWidth(375);
+      const terminal = makeTerminal();
+      render(
+        <LegendStyleProvider enableResponsiveLayout={false}>
+          <OwnedTerminalDetailModal
+            terminal={terminal}
+            open={true}
+            onClose={jest.fn()}
+          />
+        </LegendStyleProvider>,
+      );
+
+      expect(document.querySelector('.MuiDialog-paperFullScreen')).toBeNull();
+    });
   });
 });

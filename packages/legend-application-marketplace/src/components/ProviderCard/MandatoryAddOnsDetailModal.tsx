@@ -18,6 +18,7 @@ import { useMemo, useState, type JSX } from 'react';
 import { observer } from 'mobx-react-lite';
 import { Button, Dialog, DialogActions, DialogContent } from '@mui/material';
 import { type TerminalResult } from '@finos/legend-server-marketplace';
+import { useResponsiveDialogProps } from '@finos/legend-art';
 import {
   calculateMandatoryAddonsTotalPrice,
   formatProfileSummaryLine,
@@ -47,6 +48,7 @@ export const MandatoryAddOnsDetailModal = observer(
     const [categoryFilter, setCategoryFilter] = useState<Set<string>>(
       () => new Set(),
     );
+    const responsiveDialogProps = useResponsiveDialogProps();
     const categoryOptions = useMemo(
       () =>
         Array.from(
@@ -67,6 +69,7 @@ export const MandatoryAddOnsDetailModal = observer(
         onClose={onClose}
         maxWidth="md"
         fullWidth={true}
+        {...responsiveDialogProps}
         className="order-profile-modal"
         aria-labelledby="mandatory-addons-modal-title"
       >

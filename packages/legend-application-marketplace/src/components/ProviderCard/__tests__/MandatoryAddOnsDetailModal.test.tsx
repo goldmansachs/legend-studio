@@ -14,8 +14,10 @@
  * limitations under the License.
  */
 
-import { describe, expect, jest, test } from '@jest/globals';
+import { afterEach, describe, expect, jest, test } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { LegendStyleProvider } from '@finos/legend-art';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { TerminalResult } from '@finos/legend-server-marketplace';
 import { MandatoryAddOnsDetailModal } from '../MandatoryAddOnsDetailModal.js';
 
@@ -131,5 +133,49 @@ describe('MandatoryAddOnsDetailModal', () => {
 
     fireEvent.click(screen.getByLabelText('close'));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  describe('phone layout', () => {
+    afterEach(() => {
+      setViewportWidth(1024);
+    });
+
+    test('opens full screen on a phone while the responsive layout is enabled', () => {
+      setViewportWidth(375);
+      const terminal = makeTerminal({
+        mandatoryAddons: [makeMandatoryAddon(2, 'Exchange Feed', 50)],
+      });
+      render(
+        <LegendStyleProvider enableResponsiveLayout={true}>
+          <MandatoryAddOnsDetailModal
+            terminal={terminal}
+            open={true}
+            onClose={jest.fn()}
+          />
+        </LegendStyleProvider>,
+      );
+
+      expect(
+        document.querySelector('.MuiDialog-paperFullScreen'),
+      ).not.toBeNull();
+    });
+
+    test('stays a centred dialog on a phone while the responsive layout is off', () => {
+      setViewportWidth(375);
+      const terminal = makeTerminal({
+        mandatoryAddons: [makeMandatoryAddon(2, 'Exchange Feed', 50)],
+      });
+      render(
+        <LegendStyleProvider enableResponsiveLayout={false}>
+          <MandatoryAddOnsDetailModal
+            terminal={terminal}
+            open={true}
+            onClose={jest.fn()}
+          />
+        </LegendStyleProvider>,
+      );
+
+      expect(document.querySelector('.MuiDialog-paperFullScreen')).toBeNull();
+    });
   });
 });

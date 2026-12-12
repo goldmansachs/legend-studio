@@ -30,6 +30,7 @@ import {
   TableRow,
 } from '@mui/material';
 import { type TerminalResult } from '@finos/legend-server-marketplace';
+import { useResponsiveDialogProps } from '@finos/legend-art';
 import {
   formatItemPrice,
   formatProfileSummaryLine,
@@ -59,6 +60,7 @@ export const OwnedTerminalDetailModal = observer(
     const [categoryFilter, setCategoryFilter] = useState<Set<string>>(
       () => new Set(),
     );
+    const responsiveDialogProps = useResponsiveDialogProps();
     const categoryOptions = useMemo(
       () =>
         Array.from(
@@ -82,6 +84,7 @@ export const OwnedTerminalDetailModal = observer(
         onClose={onClose}
         maxWidth="md"
         fullWidth={true}
+        {...responsiveDialogProps}
         className="order-profile-modal"
         aria-labelledby="owned-terminal-modal-title"
       >
