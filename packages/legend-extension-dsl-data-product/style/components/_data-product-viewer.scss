@@ -162,13 +162,13 @@
 
       @include responsiveDown(md) {
         max-width: 100%;
+        height: auto;
+        white-space: normal;
+        overflow-wrap: anywhere;
       }
 
       @include responsiveDown(sm) {
-        height: auto;
         font-size: 2.4rem;
-        white-space: normal;
-        overflow-wrap: anywhere;
       }
     }
 
@@ -647,11 +647,18 @@
   background: var(--color-blue-200);
   border-radius: 0.2rem;
 
+  @include touch {
+    width: auto;
+    height: auto;
+  }
+
   &__btn {
     @include flexCenter;
 
     height: 3.4rem;
     width: 3.4rem;
+
+    @include touchTarget;
 
     &:focus {
       outline: none;
