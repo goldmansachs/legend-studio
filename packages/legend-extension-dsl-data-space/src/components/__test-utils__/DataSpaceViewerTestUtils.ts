@@ -36,6 +36,7 @@ import {
 } from '@finos/legend-graph';
 import { TEST__getTestGraphManagerState } from '@finos/legend-graph/test';
 import { type DepotServerClient } from '@finos/legend-server-depot';
+import { DSL_Diagram_GraphManagerPreset } from '@finos/legend-extension-dsl-diagram/graph';
 import {
   type V1_DataSpaceAnalysisResult,
   DSL_DataSpace_GraphManagerPreset,
@@ -127,7 +128,12 @@ export const TEST__getDataSpaceGraphManagerState = async (): Promise<{
   graphManagerState: GraphManagerState;
 }> => {
   const pluginManager = TEST__LegendApplicationPluginManager.create();
-  pluginManager.usePresets([new DSL_DataSpace_GraphManagerPreset()]).install();
+  pluginManager
+    .usePresets([
+      new DSL_DataSpace_GraphManagerPreset(),
+      new DSL_Diagram_GraphManagerPreset(),
+    ])
+    .install();
 
   const applicationStore = new ApplicationStore(
     TEST__getGenericApplicationConfig(),

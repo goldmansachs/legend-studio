@@ -1,0 +1,54 @@
+{
+  "name": "DiagramDataProduct",
+  "package": "test::domain",
+  "path": "test::domain::DiagramDataProduct",
+  "title": "Diagram Data Product",
+  "description": "Fixture for a DataSpace with one diagram and one executable.",
+  "taggedValues": [],
+  "stereotypes": [],
+  "model": {
+    "_type": "data",
+    "elements": [
+      {
+        "_type": "diagram",
+        "name": "TestDiagram",
+        "package": "test::domain",
+        "classViews": [],
+        "generalizationViews": [],
+        "propertyViews": []
+      }
+    ]
+  },
+  "elements": [],
+  "elementDocs": [],
+  "executionContexts": [],
+  "defaultExecutionContext": "",
+  "diagrams": [
+    {
+      "title": "Test Diagram",
+      "description": "A diagram of the test domain",
+      "diagram": "test::domain::TestDiagram"
+    }
+  ],
+  "executables": [
+    {
+      "title": "Sample TDS Executable",
+      "description": "A simple TDS-returning executable",
+      "info": {
+        "_type": "templateExecutableInfo",
+        "executionContextKey": "default",
+        "id": "sampleTds",
+        "query": "|test::domain::MyClass.all()->project([x|$x.name], ['name'])"
+      },
+      "result": {
+        "_type": "tds",
+        "columns": [
+          {
+            "name": "name",
+            "type": "String"
+          }
+        ]
+      }
+    }
+  ]
+}

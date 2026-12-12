@@ -41,6 +41,7 @@ import {
   useResizeDetector,
   createFilter,
   MarkdownTextViewer,
+  useIsCompactLayout,
 } from '@finos/legend-art';
 import { observer } from 'mobx-react-lite';
 import { forwardRef, useEffect, useRef } from 'react';
@@ -526,6 +527,7 @@ export const DiagramViewer = observer(
       onChangeZone,
     } = actions;
     const diagrams = diagramViewerState.diagrams;
+    const isCompactLayout = useIsCompactLayout();
     const sectionRef = useRef<HTMLDivElement>(null);
     const anchor = onGenerateAnchorForActivity(
       DIAGRAM_VIEWER_MODES.DIAGRAM_VIEWER,
@@ -590,7 +592,10 @@ export const DiagramViewer = observer(
         </div>
         {!isCollapsed && (
           <div className="viewer__wiki__section__content">
-            {diagrams.length > 0 && (
+            {diagrams.length > 0 && isCompactLayout && (
+              <DiagramPlaceholder message="Diagrams are available on larger screens" />
+            )}
+            {diagrams.length > 0 && !isCompactLayout && (
               <div className="data-space__viewer__diagram-viewer">
                 <DiagramViewerHeader
                   applicationStore={applicationStore}

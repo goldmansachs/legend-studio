@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 
 .data-space__viewer {
   height: 100%;
@@ -23,6 +24,10 @@
   font-family: Roboto, sans-serif;
   display: flex;
   flex-direction: row;
+
+  @include responsiveDown(md) {
+    flex-direction: column;
+  }
 
   &__header {
     display: flex;
@@ -36,6 +41,15 @@
     z-index: 1;
     background: transparent;
     transition: all 0.5s ease;
+
+    @include responsiveDown(md) {
+      position: static;
+      align-self: stretch;
+      flex-shrink: 0;
+      height: auto;
+      padding-left: 0;
+      box-shadow: none;
+    }
 
     &--floating {
       background: var(--color-bg-panel);
@@ -51,6 +65,13 @@
       min-width: 80rem;
       max-width: 140rem;
       padding: 2rem 8rem;
+
+      @include responsiveDown(md) {
+        flex-wrap: wrap;
+        width: 100%;
+        min-width: 0;
+        padding: 2rem 2rem 0;
+      }
     }
 
     &__content--expanded {
@@ -70,12 +91,27 @@
       min-width: 0;
       flex-shrink: 1;
 
+      @include responsiveDown(md) {
+        max-width: 100%;
+      }
+
+      @include responsiveDown(sm) {
+        height: auto;
+        min-height: 5rem;
+        padding: 1rem 2rem;
+      }
+
       &__label {
         @include ellipsisTextOverflow;
 
         font-size: 2.4rem;
         font-weight: 500;
         color: var(--color-text-on-accent);
+
+        @include responsiveDown(sm) {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
       }
     }
 
@@ -193,6 +229,11 @@
     flex: 1;
     min-width: 0;
     overflow: auto;
+
+    @include responsiveDown(md) {
+      height: auto;
+      min-height: 0;
+    }
   }
 
   &__frame {
@@ -203,6 +244,16 @@
     height: 100%;
     padding: 4rem;
     position: relative;
+
+    @include responsiveDown(md) {
+      width: 100%;
+      min-width: 0;
+      padding: 2rem;
+    }
+
+    @include responsiveDown(sm) {
+      padding: 1rem 0;
+    }
   }
 
   &__frame--expanded {
@@ -218,6 +269,15 @@
     width: 100%;
     padding: 4rem;
     box-shadow: var(--color-dark-shade-280) 0 0.1rem 0.5rem 0;
+
+    @include responsiveDown(md) {
+      min-width: 0;
+      padding: 2rem;
+    }
+
+    @include responsiveDown(sm) {
+      padding: 1.6rem 1.2rem;
+    }
   }
 }
 
@@ -387,6 +447,14 @@
     position: static;
   }
 
+  @include responsiveDown(md) {
+    flex: none;
+    flex-direction: row;
+    width: 100%;
+    max-height: none;
+    margin: 0;
+  }
+
   ::-webkit-scrollbar {
     width: 0.3rem;
   }
@@ -394,6 +462,13 @@
   &__menu {
     height: 3.4rem;
     border-bottom: 0.1rem solid var(--color-border-default);
+
+    @include responsiveDown(md) {
+      flex: none;
+      height: 4.4rem;
+      border-bottom: none;
+      border-right: 0.1rem solid var(--color-border-default);
+    }
   }
 
   &__menu-item {
@@ -402,6 +477,11 @@
     height: 3.4rem;
     width: 100%;
     color: var(--color-text-muted);
+
+    @include responsiveDown(md) {
+      width: 4.4rem;
+      height: 100%;
+    }
 
     svg {
       font-size: 2.4rem;
@@ -413,6 +493,12 @@
     overflow-x: hidden;
     display: flex;
     flex-direction: column;
+
+    @include responsiveDown(md) {
+      flex-direction: row;
+      min-width: 0;
+      overflow: auto hidden;
+    }
   }
 
   &__item {
@@ -424,6 +510,11 @@
     color: var(--color-text-muted);
     cursor: pointer;
     position: relative;
+
+    @include responsiveDown(md) {
+      height: 4.4rem;
+      width: 4.8rem;
+    }
   }
 
   &__item svg {
@@ -446,6 +537,11 @@
     height: 0.1rem;
     background: var(--color-bg-tag);
     margin: 0.5rem;
+
+    @include responsiveDown(md) {
+      width: 0.1rem;
+      height: auto;
+    }
   }
 
   &__item &__icon {
@@ -1353,6 +1449,10 @@
     margin-left: 0.5rem;
     cursor: pointer;
     display: none;
+
+    @include touch {
+      display: inline-flex;
+    }
 
     svg {
       color: var(--color-text-muted);
