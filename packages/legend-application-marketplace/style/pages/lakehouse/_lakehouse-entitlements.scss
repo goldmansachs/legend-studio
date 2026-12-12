@@ -471,6 +471,8 @@
     width: 4rem;
     height: 4rem;
     padding: 0.5rem;
+
+    @include touchTarget;
   }
 
   &__icon-label {
@@ -597,6 +599,8 @@
 
     &__copy-btn {
       padding: 4px;
+
+      @include touchTarget;
     }
 
     &__external-row {
@@ -621,10 +625,6 @@
       align-items: flex-start;
     }
 
-    &__copy-btn {
-      @include touchTarget;
-    }
-
     &__external-row,
     &__link--secondary {
       font-size: 1.2rem;
@@ -633,8 +633,6 @@
 
   &__timeline--one-sided &__icon-group {
     height: auto;
-
-    @include touchTarget;
   }
 
   &__timeline--one-sided &__icon-label {
