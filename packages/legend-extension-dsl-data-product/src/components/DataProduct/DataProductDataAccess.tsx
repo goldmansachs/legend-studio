@@ -152,6 +152,10 @@ import {
 } from '../ProductViewer.js';
 import { isDescriptionSameAsTitle } from '../../utils/DataProductViewerUtils.js';
 import {
+  ProductViewerDataGrid,
+  ProductViewerDesktopHint,
+} from '../ProductViewerCompactLayout.js';
+import {
   DataProductAccessPointColumnsStrip,
   DataProductPureQueryScreen,
 } from './DataProductAccessPointCode.js';
@@ -418,6 +422,7 @@ export const SqlPlaygroundScreen = observer(
       accessPointState.apgState.access === AccessPointGroupAccess.DENIED;
     return (
       <div className="data-product__viewer__tab-screen">
+        <ProductViewerDesktopHint message="The SQL playground works best on a larger screen." />
         <button
           onClick={loadSqlQuery}
           tabIndex={-1}
@@ -581,6 +586,7 @@ const DataCubeScreen = observer(
 
     return (
       <div className="data-product__viewer__tab-screen">
+        <ProductViewerDesktopHint message="Datacube works best on a larger screen." />
         {!resolvedUserEnv && (
           <CustomSelectorInput
             className="data-product__viewer__tab-screen__dropdown"
@@ -1594,7 +1600,7 @@ const ColumnsScreen = observer(
               },
             )}
           >
-            <DataGrid
+            <ProductViewerDataGrid
               rowData={accessPointState.relationType?.columns ?? []}
               columnDefs={relationColumnDefs}
               domLayout={

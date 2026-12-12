@@ -26,6 +26,7 @@ import {
   MarkdownTextViewer,
 } from '@finos/legend-art';
 import { CollapsibleWikiSection } from '../ProductViewer.js';
+import { ProductViewerDataGrid } from '../ProductViewerCompactLayout.js';
 import type { DataProductViewerState } from '../../stores/DataProduct/DataProductViewerState.js';
 import {
   generateAnchorForSection,
@@ -39,10 +40,7 @@ import {
   V1_getGenericTypeFullPath,
 } from '@finos/legend-graph';
 import { useApplicationStore } from '@finos/legend-application';
-import {
-  DataGrid,
-  type DataGridCellRendererParams,
-} from '@finos/legend-lego/data-grid';
+import type { DataGridCellRendererParams } from '@finos/legend-lego/data-grid';
 import { isNonNullable, uuid } from '@finos/legend-shared';
 import { CodeEditor } from '@finos/legend-lego/code-editor';
 import { CODE_EDITOR_LANGUAGE } from '@finos/legend-code-editor';
@@ -172,7 +170,7 @@ const getTDSSampleQueryTabs =
               },
             )}
           >
-            <DataGrid
+            <ProductViewerDataGrid
               rowData={columnData}
               gridOptions={{
                 suppressScrollOnNewData: true,
@@ -331,7 +329,7 @@ const getRelationSampleQueryTabs =
               },
             )}
           >
-            <DataGrid
+            <ProductViewerDataGrid
               rowData={columnData}
               gridOptions={{
                 suppressScrollOnNewData: true,

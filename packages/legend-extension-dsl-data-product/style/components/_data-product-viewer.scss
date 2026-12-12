@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 
 .data-product__viewer {
   height: 100%;
@@ -37,6 +38,14 @@
     background: transparent;
     transition: all 0.5s ease;
 
+    @include responsiveDown(md) {
+      position: static;
+      align-self: stretch;
+      flex-shrink: 0;
+      height: auto;
+      box-shadow: none;
+    }
+
     &--floating {
       background: var(--color-bg-panel);
       box-shadow: var(--color-dark-shade-280) 0 0 0.5rem 0;
@@ -53,6 +62,13 @@
       gap: 1rem;
       align-items: center;
       justify-content: space-between;
+
+      @include responsiveDown(md) {
+        flex-wrap: wrap;
+        width: 100%;
+        min-width: 0;
+        padding: 2rem 2rem 0;
+      }
     }
 
     &__content--expanded {
@@ -121,6 +137,12 @@
       position: relative;
       display: flex;
       min-width: 0;
+
+      @include responsiveDown(md) {
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 0.8rem;
+      }
     }
 
     &__title {
@@ -137,6 +159,17 @@
       color: var(--color-text-primary);
       background: none !important;
       letter-spacing: -0.02rem;
+
+      @include responsiveDown(md) {
+        max-width: 100%;
+      }
+
+      @include responsiveDown(sm) {
+        height: auto;
+        font-size: 2.4rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
     }
 
     &__ids {
@@ -151,17 +184,32 @@
       font-size: 1.5rem;
       white-space: nowrap;
 
+      @include responsiveDown(md) {
+        position: static;
+        flex-wrap: wrap;
+        min-width: 0;
+      }
+
       .copyable-id {
         flex: none;
         max-width: none;
         margin: 0;
         padding: 0.2rem 0.8rem;
         border: 0.1rem solid var(--color-border-default);
+
+        @include responsiveDown(md) {
+          max-width: 100%;
+        }
       }
 
       .copyable-id__content {
         overflow: visible;
         text-overflow: clip;
+
+        @include responsiveDown(md) {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
       }
     }
 
@@ -262,6 +310,16 @@
     height: 100%;
     padding: 4rem;
     position: relative;
+
+    @include responsiveDown(md) {
+      width: 100%;
+      min-width: 0;
+      padding: 2rem;
+    }
+
+    @include responsiveDown(sm) {
+      padding: 1rem 0;
+    }
   }
 
   &__frame--expanded {
@@ -277,6 +335,15 @@
     width: 100%;
     padding: 10rem 4rem 1rem;
     box-shadow: var(--color-dark-shade-280) 0 0.1rem 0.5rem 0;
+
+    @include responsiveDown(md) {
+      min-width: 0;
+      padding: 2rem;
+    }
+
+    @include responsiveDown(sm) {
+      padding: 1.6rem 1.2rem;
+    }
 
     &__terminal {
       &__access-section {
@@ -397,6 +464,14 @@
   z-index: 10;
   padding-top: 10px;
 
+  @include responsiveDown(md) {
+    position: static;
+    transform: none;
+    max-width: 100%;
+    padding-top: 0;
+    overflow-x: auto;
+  }
+
   &__container {
     width: auto;
     display: flex;
@@ -417,6 +492,8 @@
     border-bottom: 2px solid transparent;
     flex: 1;
     text-align: center;
+
+    @include touchTarget;
 
     &:hover {
       color: var(--color-hclight-blue-60);
@@ -762,6 +839,10 @@
     display: none;
     margin-left: 0.5rem;
     cursor: pointer;
+
+    @include touch {
+      display: inline-flex;
+    }
 
     svg {
       color: var(--color-text-muted);
@@ -2258,6 +2339,12 @@
   width: min(72vw, 112rem);
   background: var(--color-dark-theme-bg-primary) !important;
 
+  @include responsiveDown(md) {
+    width: 100%;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
   &__body {
     display: flex;
     flex-direction: column;
@@ -2337,8 +2424,18 @@
     height: 3rem;
     margin-bottom: 1rem;
 
+    @include responsiveDown(sm) {
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      height: auto;
+    }
+
     &-main {
       @include flexVCenter;
+
+      @include responsiveDown(sm) {
+        max-width: 100%;
+      }
     }
 
     &__collapsible-content {
@@ -2366,6 +2463,10 @@
     margin-left: 0.5rem;
     cursor: pointer;
     display: none;
+
+    @include touch {
+      display: inline-flex;
+    }
 
     svg {
       color: var(--color-text-muted);
@@ -2773,12 +2874,22 @@
   justify-content: center;
   height: 30rem;
 
+  @include responsiveDown(sm) {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 1rem 0;
+  }
+
   .message-text {
     color: var(--color-text-muted);
   }
 
   &__dropdown {
     width: 20%;
+
+    @include responsiveDown(sm) {
+      width: 100%;
+    }
   }
 
   &__btn {
@@ -2831,6 +2942,20 @@
   .MuiTabs-indicator {
     display: none;
   }
+
+  .MuiTabs-scroller {
+    @include responsiveDown(md) {
+      overflow-x: auto;
+    }
+  }
+}
+
+.data-product__viewer__desktop-hint {
+  flex-basis: 100%;
+  color: var(--color-text-muted);
+  font-size: 1.3rem;
+  font-style: italic;
+  text-align: center;
 }
 
 .data-product__viewer__tab-code {
@@ -3416,6 +3541,12 @@
 
       width: calc(100% - 19rem);
       overflow-x: auto;
+
+      @include responsiveDown(sm) {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+      }
     }
 
     &__tabs--full-width {
@@ -3481,6 +3612,11 @@
       display: flex;
       width: 19rem;
       border-left: 0.1rem solid var(--color-border-default);
+
+      @include responsiveDown(sm) {
+        flex: none;
+        width: auto;
+      }
     }
   }
 
