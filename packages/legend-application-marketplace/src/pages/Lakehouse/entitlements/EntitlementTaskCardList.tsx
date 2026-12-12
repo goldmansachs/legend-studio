@@ -156,6 +156,7 @@ export const EntitlementTaskCardList = observer(
                     {consumerType}
                     {consumerTypeDetails !== undefined && (
                       <InfoHint
+                        className="marketplace-lakehouse-entitlements__grid__consumer-type__tooltip__icon"
                         details={consumerTypeDetails}
                         label="Consumer type details"
                       />

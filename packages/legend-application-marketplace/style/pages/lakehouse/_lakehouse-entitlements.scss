@@ -169,6 +169,10 @@ $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-task
       display: inline-block;
       margin-left: 0.5rem;
       margin-bottom: 0.5rem;
+
+      &.info-hint__toggle {
+        color: var(--marketplace-text-muted);
+      }
     }
   }
 
@@ -205,6 +209,10 @@ $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-task
       display: inline-block;
       margin-left: 0.5rem;
       margin-bottom: 0.5rem;
+
+      &.info-hint__toggle {
+        color: var(--marketplace-text-muted);
+      }
     }
   }
 }
