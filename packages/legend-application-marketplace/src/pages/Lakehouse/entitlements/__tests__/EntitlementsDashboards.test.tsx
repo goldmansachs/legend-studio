@@ -41,6 +41,11 @@ import {
   mockContractsForUserRawResponse,
 } from './TEST_DATA_EntitlementsDashboards.js';
 import { LEGEND_MARKETPLACE_APP_EVENT } from '../../../../__lib__/LegendMarketplaceAppEvent.js';
+import { LegendMarketplaceApplicationPlugin } from '../../../../application/LegendMarketplaceApplicationPlugin.js';
+import {
+  type ContractConsumerTypeRendererConfig,
+  DataAccessRequestType,
+} from '@finos/legend-extension-dsl-data-product';
 
 jest.mock('react-oidc-context', () => {
   const { MOCK__reactOIDCContext } = jest.requireActual<{
@@ -60,14 +65,37 @@ jest.mock('swiper/modules', () => ({
   Autoplay: () => <div></div>,
 }));
 
+const TEST_SCOPE_DETAILS = 'Test scope details';
+
+class TestScopeDetailsPlugin extends LegendMarketplaceApplicationPlugin {
+  constructor() {
+    super('TestScopeDetailsPlugin', '0.0.0');
+  }
+
+  override getContractConsumerTypeRendererConfigs(): ContractConsumerTypeRendererConfig[] {
+    return [
+      {
+        type: 'test-scope',
+        createContractRenderer: () => ({
+          component: null,
+          requestType: DataAccessRequestType.CONTRACT,
+        }),
+        organizationalScopeTypeDetailsRenderer: () => TEST_SCOPE_DETAILS,
+      },
+    ];
+  }
+}
+
 const setupEntitlementsRenderTest = async (
   dataProductEnv: string,
   selectedTab: string,
   enableResponsiveLayout?: boolean,
+  extraPlugins: LegendMarketplaceApplicationPlugin[] = [],
 ) => {
   const mockedStore = await TEST__provideMockLegendMarketplaceBaseStore({
     dataProductEnv,
     enableResponsiveLayout,
+    extraPlugins,
   });
 
   createSpy(
@@ -588,5 +616,49 @@ describe('LakehouseEntitlements - phone layout', () => {
     expect(
       screen.queryByRole('list', { name: 'Privilege Manager Approvals' }),
     ).toBeNull();
+  });
+
+  test('keeps the approval grids on a desktop while the responsive layout is on', async () => {
+    await setupEntitlementsRenderTest('prod', 'pendingTasks', true);
+
+    await screen.findByText('Prod PM task 1');
+
+    expect(document.querySelector('.ag-root')).not.toBeNull();
+    expect(
+      screen.queryByRole('list', { name: 'Privilege Manager Approvals' }),
+    ).toBeNull();
+  });
+
+  test('explains a consumer type behind a toggle on approval cards on coarse pointers', async () => {
+    setPointer('coarse');
+    setViewportWidth(PHONE_WIDTH);
+    await setupEntitlementsRenderTest('prod', 'pendingTasks', true, [
+      new TestScopeDetailsPlugin(),
+    ]);
+
+    const card = await findCard('Data Owner Approvals', 'Prod DO task 2');
+    const toggle = within(card).getByRole('button', {
+      name: 'Consumer type details',
+    });
+    fireEvent.click(toggle);
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    within(card).getByText(TEST_SCOPE_DETAILS);
+  });
+
+  test('drops the consumer type details icon from the approval grid on coarse pointers', async () => {
+    setPointer('coarse');
+    await setupEntitlementsRenderTest('prod', 'pendingTasks', true, [
+      new TestScopeDetailsPlugin(),
+    ]);
+
+    await screen.findByText('Prod DO task 2');
+
+    expect(document.querySelector('.ag-root')).not.toBeNull();
+    screen.getByRole('button', { name: 'Privilege Manager approvals details' });
+    expect(
+      screen.queryByRole('button', { name: 'Consumer type details' }),
+    ).toBeNull();
+    expect(screen.queryByText(TEST_SCOPE_DETAILS)).toBeNull();
   });
 });

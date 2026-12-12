@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import type { PlainObject } from '@finos/legend-shared';
+
 export const PROD_DEPLOYMENT_ID = 100;
 export const PROD_PAR_DEPLOYMENT_ID = 200;
 
@@ -80,7 +82,12 @@ export const createMockDataProductDetailsResponse = (deploymentId: number) => ({
 
 export const taskContractDescriptions: Record<
   string,
-  { description: string; deploymentId: number; createdAt?: string }
+  {
+    description: string;
+    deploymentId: number;
+    createdAt?: string;
+    consumer?: PlainObject;
+  }
 > = {
   'contract-pm-prod-1': {
     description: 'Prod PM task 1',
@@ -106,6 +113,7 @@ export const taskContractDescriptions: Record<
   'contract-do-prod-2': {
     description: 'Prod DO task 2',
     deploymentId: PROD_DEPLOYMENT_ID,
+    consumer: { _type: 'Producer', did: 'test-producer-did' },
   },
   'contract-do-pp-1': {
     description: 'ProdPar DO task 1',
@@ -180,12 +188,12 @@ export const mockPendingTasksRawResponse = {
   ],
   contracts: Object.fromEntries(
     Object.entries(taskContractDescriptions).map(
-      ([guid, { description, deploymentId, createdAt }]) => [
+      ([guid, { description, deploymentId, createdAt, consumer }]) => [
         guid,
         {
           description,
           guid,
-          consumer: { _type: 'AdHocTeam', users: [] },
+          consumer: consumer ?? { _type: 'AdHocTeam', users: [] },
           resourceId: 'TestDataProduct',
           resourceType: 'ACCESS_POINT_GROUP',
           deploymentId,
