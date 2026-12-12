@@ -30,7 +30,9 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { ApplicationStoreProvider } from '@finos/legend-application';
+import { LegendStyleProvider } from '@finos/legend-art';
 import { createSpy } from '@finos/legend-shared/test';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import type { LegendMarketplaceBaseStore } from '../../../stores/LegendMarketplaceBaseStore.js';
 import { TEST__provideMockLegendMarketplaceBaseStore } from '../../../components/__test-utils__/LegendMarketplaceStoreTestUtils.js';
 import { LegendMarketplaceSubscriptions } from '../LegendMarketplaceSubscriptions.js';
@@ -187,6 +189,30 @@ const makeSubscriptionFeed = (overrides: Record<string, unknown> = {}) => ({
   id: 'sub-1',
   isMandatory: false,
   ...overrides,
+});
+
+describe('LegendMarketplaceSubscriptions - phone layout', () => {
+  afterEach(() => {
+    setViewportWidth(1024);
+  });
+
+  test('shows the desktop-only notice above the subscriptions on a phone', async () => {
+    setViewportWidth(375);
+    await act(async () => {
+      render(
+        <ApplicationStoreProvider store={MOCK__baseStore.applicationStore}>
+          <LegendStyleProvider enableResponsiveLayout={true}>
+            <LegendMarketplaceSubscriptions />
+          </LegendStyleProvider>
+        </ApplicationStoreProvider>,
+      );
+    });
+
+    expect(screen.getByRole('note').textContent).toMatch(
+      /designed for larger screens/,
+    );
+    expect(screen.getByText('Subscriptions')).toBeDefined();
+  });
 });
 
 describe('LegendMarketplaceSubscriptions - loading state', () => {

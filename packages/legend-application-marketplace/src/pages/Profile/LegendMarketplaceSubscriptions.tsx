@@ -69,6 +69,7 @@ import {
   withLegendMarketplaceSubscriptionsStore,
 } from '../../application/providers/LegendMarketplaceSubscriptionsStoreProvider.js';
 import { LegendMarketplaceTelemetryHelper } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
+import { DesktopOnlyNotice } from '../../components/DesktopOnlyNotice/DesktopOnlyNotice.js';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const ALL_FILTER_OPTION = '__ALL_FILTER_OPTION__';
@@ -1048,6 +1049,7 @@ export const LegendMarketplaceSubscriptions =
 
       return (
         <LegendMarketplacePage className="legend-marketplace-subscriptions">
+          <DesktopOnlyNotice />
           <div className="legend-marketplace-subscriptions-content">
             {/* Header: title + subtitle on the left, action buttons on the right */}
             <div className="legend-marketplace-subscriptions-content__search-section">

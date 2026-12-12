@@ -14,8 +14,9 @@
  * limitations under the License.
  */
 
-import { expect, jest, test } from '@jest/globals';
+import { afterEach, expect, jest, test } from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   TEST__provideMockLegendMarketplaceBaseStore,
   TEST__setUpMarketplaceLakehouse,
@@ -33,8 +34,13 @@ jest.mock('react-oidc-context', () => {
   return MOCK__reactOIDCContext;
 });
 
-const setupLakehouseAdminTest = async () => {
-  const mockedStore = await TEST__provideMockLegendMarketplaceBaseStore();
+const PHONE_WIDTH = 375;
+const DEFAULT_WIDTH = 1024;
+
+const setupLakehouseAdminTest = async (enableResponsiveLayout = false) => {
+  const mockedStore = await TEST__provideMockLegendMarketplaceBaseStore({
+    enableResponsiveLayout,
+  });
 
   createSpy(
     mockedStore.lakehouseContractServerClient,
@@ -52,6 +58,10 @@ const setupLakehouseAdminTest = async () => {
 
   return { mockedStore, renderResult };
 };
+
+afterEach(() => {
+  setViewportWidth(DEFAULT_WIDTH);
+});
 
 test('renders LakehouseAdmin component with All Contracts and All Subscriptions tabs', async () => {
   await setupLakehouseAdminTest();
@@ -98,4 +108,30 @@ test('switches to All Subscriptions tab and displays subscriptions table with co
     expect(screen.getByText('account-123')).toBeDefined();
     expect(screen.getByText('subscriber.user')).toBeDefined();
   });
+});
+
+test('shows the desktop-only notice and scrollable tabs on a phone', async () => {
+  setViewportWidth(PHONE_WIDTH);
+  const { renderResult } = await setupLakehouseAdminTest(true);
+
+  expect(screen.getByRole('note').textContent).toMatch(
+    /designed for larger screens/,
+  );
+  expect(
+    renderResult.container.querySelector(
+      '.marketplace-lakehouse-admin-container .MuiTabs-scrollableX',
+    ),
+  ).not.toBeNull();
+});
+
+test('keeps the desktop tabs and no notice on a phone while the responsive layout is off', async () => {
+  setViewportWidth(PHONE_WIDTH);
+  const { renderResult } = await setupLakehouseAdminTest();
+
+  expect(screen.queryByRole('note')).toBeNull();
+  expect(
+    renderResult.container.querySelector(
+      '.marketplace-lakehouse-admin-container .MuiTabs-scrollableX',
+    ),
+  ).toBeNull();
 });

@@ -774,4 +774,35 @@ describe('LegendMarketplaceDataAPIs', () => {
       expect((persisted as string[]).length).toBe(0);
     });
   });
+
+  describe('Phone layout', () => {
+    afterEach(() => {
+      setViewportWidth(1024);
+    });
+
+    test('shows the desktop-only notice above the search bar on a phone', async () => {
+      setViewportWidth(375);
+      const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore(
+        { enableResponsiveLayout: true },
+      );
+      mockUseSearchParams.mockReturnValue([
+        new URLSearchParams(),
+        mockSetSearchParams,
+      ]);
+      createSpy(
+        MOCK__baseStore.engineServerClient,
+        'getServicesInfo',
+      ).mockResolvedValue(mockServices.map((s) => ServiceDetail.fromJson(s)));
+
+      await TEST__setUpMarketplaceLakehouse(MOCK__baseStore, DATA_APIS_ROUTE);
+      await waitFor(() => screen.getByText(/\d+ Services/));
+
+      expect(screen.getByRole('note').textContent).toMatch(
+        /designed for larger screens/,
+      );
+      expect(
+        screen.getByPlaceholderText('Search Legend Services...'),
+      ).toBeDefined();
+    });
+  });
 });

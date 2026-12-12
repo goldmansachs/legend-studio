@@ -61,6 +61,7 @@ import { useSearchParams } from '@finos/legend-application/browser';
 import { LEGEND_MARKETPLACE_DATA_APIS_QUERY_PARAM_TOKEN } from '../../__lib__/LegendMarketplaceNavigation.js';
 import { LegendMarketplaceSearchBar } from '../../components/SearchBar/LegendMarketplaceSearchBar.js';
 import { LegendMarketplaceTelemetryHelper } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
+import { DesktopOnlyNotice } from '../../components/DesktopOnlyNotice/DesktopOnlyNotice.js';
 
 const VIEW_MODE_OPTIONS = [
   { mode: ServicesViewMode.GRID, title: 'Grid View', icon: <TableIcon /> },
@@ -292,6 +293,7 @@ export const LegendMarketplaceDataAPIs = withLegendMarketplaceDataAPIsStore(
     return (
       <LegendMarketplacePage className="marketplace-data-apis">
         <div ref={pageRef} />
+        <DesktopOnlyNotice />
         <Container className="marketplace-data-apis__search-container">
           <LegendMarketplaceSearchBar
             stateSearchQuery={dataAPIsStore.searchQuery}

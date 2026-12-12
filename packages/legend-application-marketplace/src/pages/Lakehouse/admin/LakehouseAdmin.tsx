@@ -22,8 +22,10 @@ import {
 import { LegendMarketplacePage } from '../../LegendMarketplacePage.js';
 import { useState } from 'react';
 import { Container, Tab, Tabs, Typography } from '@mui/material';
+import { useIsCompactLayout } from '@finos/legend-art';
 import { LakehouseAdminSubscriptionsDashboard } from './LakehouseAdminSubscriptionsDashboard.js';
 import { LakehouseAdminContractsDashboard } from './LakehouseAdminContractsDashboard.js';
+import { DesktopOnlyNotice } from '../../../components/DesktopOnlyNotice/DesktopOnlyNotice.js';
 
 const enum AdminTabs {
   ALL_CONTRACTS = 'allContracts',
@@ -33,6 +35,7 @@ const enum AdminTabs {
 export const LakehouseAdmin = withLakehouseAdminStore(
   observer(() => {
     const adminStore = useLakehouseAdminStore();
+    const isCompactLayout = useIsCompactLayout();
 
     const [selectedTab, setSelectedTab] = useState(AdminTabs.ALL_CONTRACTS);
 
@@ -42,9 +45,12 @@ export const LakehouseAdmin = withLakehouseAdminStore(
           className="marketplace-lakehouse-admin-container"
           maxWidth="xxl"
         >
+          <DesktopOnlyNotice />
           <Tabs
             value={selectedTab}
             onChange={(_, newValue) => setSelectedTab(newValue)}
+            variant={isCompactLayout ? 'scrollable' : 'standard'}
+            allowScrollButtonsMobile={isCompactLayout}
           >
             <Tab
               label={
