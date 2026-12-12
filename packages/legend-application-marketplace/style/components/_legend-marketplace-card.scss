@@ -181,6 +181,11 @@ $-more-info-toggle-offset: 0.8rem;
     color: var(--color-white);
     background-color: rgb(0 0 0 / 40%);
 
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: -2px;
+    }
+
     svg {
       width: 2rem;
       height: 2rem;
