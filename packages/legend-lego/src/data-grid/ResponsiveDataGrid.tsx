@@ -36,11 +36,11 @@ type ResponsiveDataGridProps<TData> = Omit<
  * Pins the first column and widens every column on phones; elsewhere, sets the
  * first column's pin explicitly, since the grid keeps a pin left `undefined`.
  */
-const adaptColumnDefsToLayout = <TData,>(
+function adaptColumnDefsToLayout<TData>(
   columnDefs: ColDef<TData>[],
   isPhoneLayout: boolean,
-): ColDef<TData>[] =>
-  columnDefs.map((columnDef, index): ColDef<TData> => {
+): ColDef<TData>[] {
+  return columnDefs.map((columnDef, index): ColDef<TData> => {
     if (!isPhoneLayout) {
       return index === 0
         ? { ...columnDef, pinned: columnDef.pinned ?? null }
@@ -51,6 +51,7 @@ const adaptColumnDefsToLayout = <TData,>(
       ? { ...columnDef, minWidth, pinned: 'left' }
       : { ...columnDef, minWidth };
   });
+}
 
 /**
  * A data grid that, while the responsive layout is enabled, pins its first
