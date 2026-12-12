@@ -21,8 +21,10 @@ import { useState } from 'react';
 import type { TerminalProductViewerState } from '../stores/TerminalProduct/TerminalProductViewerState.js';
 import { ProductWikiPlaceholder } from './ProductWiki.js';
 import { UserRenderer } from './UserRenderer/UserRenderer.js';
-import { ProductViewerDataGrid } from './ProductViewerCompactLayout.js';
-import type { DataGridColumnDefinition } from '@finos/legend-lego/data-grid';
+import {
+  ResponsiveDataGrid,
+  type DataGridColumnDefinition,
+} from '@finos/legend-lego/data-grid';
 import type { TerminalProductDataAccessState } from '../stores/TerminalProduct/TerminalProductDataAccessState.js';
 import { TerminalAccessViewer } from '../components/TerminalProduct/TerminalProductDataAccess.js';
 
@@ -213,7 +215,7 @@ export const TerminalAccessAndTable = observer(
               'data-product__viewer__grid--auto-height--non-empty',
             )}
           >
-            <ProductViewerDataGrid
+            <ResponsiveDataGrid
               rowData={rowData}
               columnDefs={columnDefs}
               gridOptions={{

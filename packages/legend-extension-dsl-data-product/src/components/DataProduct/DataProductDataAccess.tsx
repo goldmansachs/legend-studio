@@ -49,6 +49,7 @@ import {
   type DataGridColumnDefinition,
   DataGrid,
   type DataGridApi,
+  ResponsiveDataGrid,
 } from '@finos/legend-lego/data-grid';
 import {
   type V1_RelationTypeColumn,
@@ -151,10 +152,7 @@ import {
   CollapsibleWikiSection,
 } from '../ProductViewer.js';
 import { isDescriptionSameAsTitle } from '../../utils/DataProductViewerUtils.js';
-import {
-  ProductViewerDataGrid,
-  ProductViewerDesktopHint,
-} from '../ProductViewerCompactLayout.js';
+import { ProductViewerDesktopHint } from '../ProductViewerDesktopHint.js';
 import {
   DataProductAccessPointColumnsStrip,
   DataProductPureQueryScreen,
@@ -1600,7 +1598,7 @@ const ColumnsScreen = observer(
               },
             )}
           >
-            <ProductViewerDataGrid
+            <ResponsiveDataGrid
               rowData={accessPointState.relationType?.columns ?? []}
               columnDefs={relationColumnDefs}
               domLayout={

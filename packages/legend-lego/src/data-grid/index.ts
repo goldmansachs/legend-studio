@@ -15,3 +15,4 @@
  */
 
 export * from './DataGrid.js';
+export * from './ResponsiveDataGrid.js';

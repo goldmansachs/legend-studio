@@ -22,7 +22,7 @@ import {
   jest,
   test,
 } from '@jest/globals';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import type * as LegendApplication from '@finos/legend-application';
 import {
   mockEntitlementsSDLCDataProduct,
@@ -146,6 +146,16 @@ describe('DataProductViewer on a compact screen', () => {
 
     await screen.findByText('2 columns');
     expect(getPinnedHeaderLabels()).toEqual(['Column Name']);
+  });
+
+  test('unpins the column names when the screen grows past the phone breakpoint, with the responsive layout', async () => {
+    await setUpViewer({ width: PHONE_WIDTH, enableResponsiveLayout: true });
+    await screen.findByText('2 columns');
+    expect(getPinnedHeaderLabels()).toEqual(['Column Name']);
+
+    act(() => setViewportWidth(DESKTOP_WIDTH));
+
+    await waitFor(() => expect(getPinnedHeaderLabels()).toEqual([]));
   });
 
   test('shows no hint and pins no column on a phone without the responsive layout', async () => {
