@@ -149,6 +149,13 @@ select {
   right: 8px;
 
   @include touchTarget;
+
+  .MuiDialog-paperFullScreen & {
+    @include responsiveLayout {
+      top: calc(8px + env(safe-area-inset-top));
+      right: calc(8px + env(safe-area-inset-right));
+    }
+  }
 }
 
 .blocking-alert {
