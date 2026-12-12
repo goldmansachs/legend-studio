@@ -17,6 +17,8 @@
 @use 'mixins' as *;
 @use 'breakpoints' as *;
 
+$-phone-action-bar-button-size: 48px;
+
 /// On phones, moves an action bar below its flex column's content and sticks it
 /// to the screen edge, over the home indicator inset that `.app` pads.
 @mixin -phoneStickyActionBar {
@@ -34,8 +36,21 @@
       flex: 1;
       margin: 0;
 
-      @include touchTarget(48px);
+      @include touchTarget($-phone-action-bar-button-size);
     }
+  }
+}
+
+// NOTE: the scroll padding keeps a control that takes focus from scrolling to
+// under the sticky action bar, which covers the bottom of the page.
+.app:has(
+    .marketplace-lakehouse-entitlements__pending-tasks__action-btns__buttons,
+    .marketplace-lakehouse-single-contract-viewer__action-btns
+  ) {
+  @include responsiveDown(sm) {
+    scroll-padding-bottom: calc(
+      #{$-phone-action-bar-button-size} + 2rem + env(safe-area-inset-bottom)
+    );
   }
 }
 
