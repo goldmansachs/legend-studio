@@ -90,22 +90,25 @@ export class DataSpaceLayoutState extends BaseLayoutState {
       const matchingWikiPageSection = this.wikiPageAnchorIndex.get(anchor);
       const anchorChunks = anchor.split(NAVIGATION_ZONE_SEPARATOR);
       if (matchingWikiPageSection) {
-        this.frame.scrollTop =
-          matchingWikiPageSection.offsetTop -
-          (this.header?.getBoundingClientRect().height ?? 0);
+        this.frame.scrollTop = this.getWikiPageSectionScrollTop(
+          this.frame,
+          matchingWikiPageSection,
+        );
       } else if (
         generateAnchorForActivity(
           DATA_SPACE_VIEWER_ACTIVITY_MODE.DIAGRAM_VIEWER,
         ) === anchorChunks[0]
       ) {
-        this.frame.scrollTop =
+        this.frame.scrollTop = this.getWikiPageSectionScrollTop(
+          this.frame,
           guaranteeNonNullable(
             this.wikiPageAnchorIndex.get(
               generateAnchorForActivity(
                 DATA_SPACE_VIEWER_ACTIVITY_MODE.DIAGRAM_VIEWER,
               ),
             ),
-          ).offsetTop - (this.header?.getBoundingClientRect().height ?? 0);
+          ),
+        );
         const matchingDiagram =
           this.dataSpaceViewerState.dataSpaceAnalysisResult.diagrams.find(
             (diagram) => generateAnchorForDiagram(diagram) === anchor,
