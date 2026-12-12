@@ -28,6 +28,8 @@ import {
   CubesLoadingIndicator,
   CubesLoadingIndicatorIcon,
   useIsCoarsePointer,
+  useIsCompactLayout,
+  useIsPhoneLayout,
 } from '@finos/legend-art';
 import { generateSearchResultsRouteForMode } from '../../__lib__/LegendMarketplaceNavigation.js';
 import {
@@ -60,6 +62,8 @@ export const MarketplaceLakehouseHome = observer(() => {
   const openMarketplaceRoute = useOpenMarketplaceRoute();
   const auth = useAuth();
   const isCoarsePointer = useIsCoarsePointer();
+  const isCompactLayout = useIsCompactLayout();
+  const isPhoneLayout = useIsPhoneLayout();
 
   const isDarkMode =
     !applicationStore.layoutService.TEMPORARY__isLightColorThemeEnabled;
@@ -111,6 +115,21 @@ export const MarketplaceLakehouseHome = observer(() => {
   const sectionNames = useMemo(
     () => Object.keys(highlightedDataProducts),
     [highlightedDataProducts],
+  );
+
+  const carouselSlides = useMemo(
+    () =>
+      sectionNames.flatMap((sectionName) => {
+        const productCardStates = highlightedDataProducts[sectionName] ?? [];
+        return isPhoneLayout
+          ? productCardStates.map((productCardState) => ({
+              key: `${sectionName}-${productCardState.guid}`,
+              sectionName,
+              productCardStates: [productCardState],
+            }))
+          : [{ key: sectionName, sectionName, productCardStates }];
+      }),
+    [sectionNames, highlightedDataProducts, isPhoneLayout],
   );
 
   useEffect(() => {
@@ -293,13 +312,15 @@ export const MarketplaceLakehouseHome = observer(() => {
         ) : (
           <div className="marketplace-lakehouse-home__carousel-header">
             <div className="marketplace-lakehouse-home__carousel-title">
-              {sectionNames[activeIndex] ?? ''}
+              {carouselSlides[activeIndex]?.sectionName ?? ''}
             </div>
             <Swiper
+              key={`${isCompactLayout}-${isPhoneLayout}`}
               modules={[Navigation, Pagination, Autoplay]}
               slidesPerView={1}
+              autoHeight={isCompactLayout}
               navigation={false}
-              pagination={{ clickable: true }}
+              pagination={{ clickable: true, dynamicBullets: isPhoneLayout }}
               autoplay={
                 isCoarsePointer
                   ? false
@@ -309,24 +330,23 @@ export const MarketplaceLakehouseHome = observer(() => {
                       pauseOnMouseEnter: true,
                     }
               }
+              onSwiper={(swiper) => setActiveIndex(swiper.activeIndex)}
               onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
               className="marketplace-lakehouse-home__carousel"
             >
-              {sectionNames.map((sectionName) => (
-                <SwiperSlide key={sectionName}>
+              {carouselSlides.map((slide) => (
+                <SwiperSlide key={slide.key}>
                   <div className="marketplace-lakehouse-home__carousel-slide">
-                    {highlightedDataProducts[sectionName]?.map(
-                      (productCardState) => (
-                        <LakehouseProductCard
-                          key={`${sectionName}-${productCardState.guid}`}
-                          productCardState={productCardState}
-                          moreInfoPreview="large"
-                          hideInfoPopover={true}
-                          hideTags={true}
-                          onClick={() => handleCardClick(productCardState)}
-                        />
-                      ),
-                    )}
+                    {slide.productCardStates.map((productCardState) => (
+                      <LakehouseProductCard
+                        key={`${slide.sectionName}-${productCardState.guid}`}
+                        productCardState={productCardState}
+                        moreInfoPreview="large"
+                        hideInfoPopover={true}
+                        hideTags={true}
+                        onClick={() => handleCardClick(productCardState)}
+                      />
+                    ))}
                   </div>
                 </SwiperSlide>
               ))}

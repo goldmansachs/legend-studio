@@ -22,7 +22,13 @@ import {
   jest,
   test,
 } from '@jest/globals';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import {
   TEST__provideMockLegendMarketplaceBaseStore,
   TEST__setUpMarketplaceLakehouse,
@@ -56,8 +62,13 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
+const PHONE_WIDTH = 390;
+const TABLET_WIDTH = 768;
+const DESKTOP_WIDTH = 1024;
+
 afterEach(() => {
   setPointer('fine');
+  setViewportWidth(DESKTOP_WIDTH);
 });
 
 const setupTestComponent = async () => {
@@ -409,10 +420,6 @@ test('trending section is skipped when API returns fewer than 4 data products', 
 });
 
 describe(integrationTest('Home page data product card links'), () => {
-  const PHONE_WIDTH = 375;
-  const DESKTOP_WIDTH = 1280;
-  const DEFAULT_WIDTH = 1024;
-
   const clickTrendingCard = async (options: {
     enableResponsiveLayout: boolean;
     viewportWidth: number;
@@ -457,10 +464,6 @@ describe(integrationTest('Home page data product card links'), () => {
 
     return { navigator, goToLocation, visitAddress };
   };
-
-  afterEach(() => {
-    setViewportWidth(DEFAULT_WIDTH);
-  });
 
   test('opens a data product in this tab on a phone', async () => {
     const { goToLocation, visitAddress } = await clickTrendingCard({
@@ -508,11 +511,13 @@ const TRENDING_ENTRIES: TrendingDataProductEntry[] = [
   }),
 );
 
-const setUpHomePageForPointer = async (options: {
+const setUpHomePageForDevice = async (options: {
   pointer: 'coarse' | 'fine';
   enableResponsiveLayout: boolean;
+  viewportWidth?: number;
 }) => {
   setPointer(options.pointer);
+  setViewportWidth(options.viewportWidth ?? DESKTOP_WIDTH);
   const pluginManager = LegendMarketplacePluginManager.create();
   const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore({
     pluginManager,
@@ -559,7 +564,7 @@ const getTrendingCardToggle = (): HTMLElement =>
   ).getByRole('button', { name: MORE_INFO_TOGGLE_NAME });
 
 test('does not autoplay the carousel on a coarse pointer, even after a card toggle tap', async () => {
-  await setUpHomePageForPointer({
+  await setUpHomePageForDevice({
     pointer: 'coarse',
     enableResponsiveLayout: true,
   });
@@ -570,7 +575,7 @@ test('does not autoplay the carousel on a coarse pointer, even after a card togg
 });
 
 test('autoplays the carousel on a fine pointer', async () => {
-  await setUpHomePageForPointer({
+  await setUpHomePageForDevice({
     pointer: 'fine',
     enableResponsiveLayout: true,
   });
@@ -579,7 +584,7 @@ test('autoplays the carousel on a fine pointer', async () => {
 });
 
 test('autoplays the carousel and offers no card toggle on a coarse pointer while the responsive layout is off', async () => {
-  await setUpHomePageForPointer({
+  await setUpHomePageForDevice({
     pointer: 'coarse',
     enableResponsiveLayout: false,
   });
@@ -591,7 +596,7 @@ test('autoplays the carousel and offers no card toggle on a coarse pointer while
 });
 
 test('opens a home card panel from its details toggle on a coarse pointer', async () => {
-  await setUpHomePageForPointer({
+  await setUpHomePageForDevice({
     pointer: 'coarse',
     enableResponsiveLayout: true,
   });
@@ -609,4 +614,102 @@ test('opens a home card panel from its details toggle on a coarse pointer', asyn
   expect(panel.classList).toContain(
     'legend-marketplace-card__more-info--visible',
   );
+});
+
+const HOME_SECTION_SIZES = { Trending: TRENDING_ENTRIES.length, Sponsored: 1 };
+
+const getCarouselTitle = (): string | null =>
+  document.querySelector('.marketplace-lakehouse-home__carousel-title')
+    ?.textContent ?? null;
+
+const countSlideCards = (swiper: Swiper): number[] =>
+  swiper.slides.map(
+    (slide) => slide.querySelectorAll('.legend-marketplace-card').length,
+  );
+
+test('sizes each carousel slide to its own section on a compact viewport', async () => {
+  await setUpHomePageForDevice({
+    pointer: 'coarse',
+    enableResponsiveLayout: true,
+    viewportWidth: TABLET_WIDTH,
+  });
+
+  expect(getCarouselSwiper().params.autoHeight).toBe(true);
+});
+
+test('keeps equal carousel slide heights on a desktop viewport', async () => {
+  await setUpHomePageForDevice({
+    pointer: 'fine',
+    enableResponsiveLayout: true,
+  });
+
+  expect(getCarouselSwiper().params.autoHeight).toBe(false);
+});
+
+test('keeps the desktop carousel on a phone viewport while the responsive layout is off', async () => {
+  await setUpHomePageForDevice({
+    pointer: 'coarse',
+    enableResponsiveLayout: false,
+    viewportWidth: PHONE_WIDTH,
+  });
+
+  const swiper = getCarouselSwiper();
+  expect(swiper.params.autoHeight).toBe(false);
+  expect(countSlideCards(swiper)).toEqual(Object.values(HOME_SECTION_SIZES));
+  expect(swiper.params.pagination).toMatchObject({ dynamicBullets: false });
+});
+
+test('groups each section in one carousel slide on a desktop viewport', async () => {
+  await setUpHomePageForDevice({
+    pointer: 'fine',
+    enableResponsiveLayout: true,
+  });
+
+  const swiper = getCarouselSwiper();
+  expect(countSlideCards(swiper)).toEqual(Object.values(HOME_SECTION_SIZES));
+  expect(swiper.params.pagination).toMatchObject({ dynamicBullets: false });
+  expect(getCarouselTitle()).toBe('Trending');
+});
+
+test('shows one card per carousel slide with compact bullets on a phone', async () => {
+  await setUpHomePageForDevice({
+    pointer: 'coarse',
+    enableResponsiveLayout: true,
+    viewportWidth: PHONE_WIDTH,
+  });
+
+  const swiper = getCarouselSwiper();
+  expect(countSlideCards(swiper)).toEqual(
+    Array.from({ length: TRENDING_ENTRIES.length + 1 }, () => 1),
+  );
+  expect(swiper.params.pagination).toMatchObject({ dynamicBullets: true });
+  expect(getCarouselTitle()).toBe('Trending');
+
+  act(() => {
+    swiper.slideTo(TRENDING_ENTRIES.length - 1, 0);
+  });
+  expect(getCarouselTitle()).toBe('Trending');
+
+  act(() => {
+    swiper.slideTo(TRENDING_ENTRIES.length, 0);
+  });
+  expect(getCarouselTitle()).toBe('Sponsored');
+});
+
+test('regroups the carousel by section from the first slide when a phone viewport widens', async () => {
+  await setUpHomePageForDevice({
+    pointer: 'coarse',
+    enableResponsiveLayout: true,
+    viewportWidth: PHONE_WIDTH,
+  });
+  act(() => {
+    getCarouselSwiper().slideTo(TRENDING_ENTRIES.length, 0);
+  });
+
+  act(() => setViewportWidth(TABLET_WIDTH));
+
+  const swiper = getCarouselSwiper();
+  expect(countSlideCards(swiper)).toEqual(Object.values(HOME_SECTION_SIZES));
+  expect(swiper.activeIndex).toBe(0);
+  expect(getCarouselTitle()).toBe('Trending');
 });

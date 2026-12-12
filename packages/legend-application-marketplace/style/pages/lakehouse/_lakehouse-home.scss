@@ -149,6 +149,14 @@ $-carousel-bullet-touch-inset: calc((44px - #{$-carousel-bullet-size}) / 2);
       opacity: 1;
       transform: scale(1.2);
     }
+
+    .swiper-pagination-bullets-dynamic {
+      @include touch {
+        --swiper-pagination-bottom: 0;
+
+        padding-block: $-carousel-bullet-touch-inset;
+      }
+    }
   }
 
   &__carousel-slide {
