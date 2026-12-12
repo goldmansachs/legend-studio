@@ -717,6 +717,10 @@
   width: 100%;
   padding: 2rem 0;
 
+  @include responsiveDown(sm) {
+    padding: 1.6rem;
+  }
+
   .MuiStepper-root {
     padding: 0;
   }
@@ -726,6 +730,10 @@
     font-weight: 600;
     color: var(--color-dark-grey-100);
     margin-top: 0.5rem;
+
+    @include responsiveDown(sm) {
+      margin-top: 0;
+    }
   }
 
   &__step-details {
