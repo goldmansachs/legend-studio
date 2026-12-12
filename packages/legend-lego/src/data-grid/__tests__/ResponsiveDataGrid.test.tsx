@@ -18,6 +18,8 @@ import { afterEach, describe, expect, test } from '@jest/globals';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { LegendStyleProvider } from '@finos/legend-art';
 import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
+import { guaranteeNonNullable, noop } from '@finos/legend-shared';
+import type { GridApi, GridReadyEvent } from 'ag-grid-community';
 import { ResponsiveDataGrid } from '../ResponsiveDataGrid.js';
 
 interface TestRow {
@@ -30,17 +32,28 @@ const DESKTOP_WIDTH = 1024;
 
 const ROWS: TestRow[] = [{ name: 'id', type: 'Integer' }];
 
+const TestGrid = (props: {
+  enableResponsiveLayout: boolean;
+  onGridReady: (event: GridReadyEvent<TestRow>) => void;
+}): React.ReactNode => (
+  <LegendStyleProvider enableResponsiveLayout={props.enableResponsiveLayout}>
+    <ResponsiveDataGrid<TestRow>
+      rowData={ROWS}
+      columnDefs={[
+        { headerName: 'Name', field: 'name' },
+        { headerName: 'Type', field: 'type' },
+      ]}
+      onGridReady={props.onGridReady}
+    />
+  </LegendStyleProvider>
+);
+
 const renderGrid = async (enableResponsiveLayout: boolean): Promise<void> => {
   render(
-    <LegendStyleProvider enableResponsiveLayout={enableResponsiveLayout}>
-      <ResponsiveDataGrid<TestRow>
-        rowData={ROWS}
-        columnDefs={[
-          { headerName: 'Name', field: 'name' },
-          { headerName: 'Type', field: 'type' },
-        ]}
-      />
-    </LegendStyleProvider>,
+    <TestGrid
+      enableResponsiveLayout={enableResponsiveLayout}
+      onGridReady={noop}
+    />,
   );
   await screen.findByText('Integer');
 };
@@ -73,6 +86,33 @@ describe('ResponsiveDataGrid', () => {
     act(() => setViewportWidth(DESKTOP_WIDTH));
 
     await waitFor(() => expect(getPinnedHeaderLabels()).toEqual([]));
+  });
+
+  test('keeps a column pinned from the grid when it re-renders on a larger screen', async () => {
+    let gridApi: GridApi<TestRow> | undefined;
+    const onGridReady = (event: GridReadyEvent<TestRow>): void => {
+      gridApi = event.api;
+    };
+    const { rerender } = render(
+      <TestGrid enableResponsiveLayout={true} onGridReady={onGridReady} />,
+    );
+    await screen.findByText('Integer');
+    expect(getPinnedHeaderLabels()).toEqual([]);
+
+    act(() => {
+      guaranteeNonNullable(gridApi).applyColumnState({
+        state: [{ colId: 'name', pinned: 'left' }],
+      });
+    });
+    await waitFor(() => expect(getPinnedHeaderLabels()).toEqual(['Name']));
+
+    await act(async () => {
+      rerender(
+        <TestGrid enableResponsiveLayout={true} onGridReady={onGridReady} />,
+      );
+    });
+
+    expect(getPinnedHeaderLabels()).toEqual(['Name']);
   });
 
   test('pins no column on a phone without the responsive layout', async () => {

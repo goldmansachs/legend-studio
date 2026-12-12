@@ -18,9 +18,9 @@ import {
   useIsPhoneLayout,
   useIsResponsiveLayoutEnabled,
 } from '@finos/legend-art';
-import type { ColDef } from 'ag-grid-community';
+import type { ColDef, GridApi } from 'ag-grid-community';
 import type { AgGridReactProps } from 'ag-grid-react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { DataGrid } from './DataGrid.js';
 
 const PHONE_COLUMN_MIN_WIDTH = 140;
@@ -33,19 +33,12 @@ type ResponsiveDataGridProps<TData> = Omit<
 };
 
 /**
- * Pins the first column and widens every column on phones; elsewhere, sets the
- * first column's pin explicitly, since the grid keeps a pin left `undefined`.
+ * Pins the first column and keeps every column wide enough to read on a phone.
  */
-function adaptColumnDefsToLayout<TData>(
+function adaptColumnDefsToPhone<TData>(
   columnDefs: ColDef<TData>[],
-  isPhoneLayout: boolean,
 ): ColDef<TData>[] {
   return columnDefs.map((columnDef, index): ColDef<TData> => {
-    if (!isPhoneLayout) {
-      return index === 0
-        ? { ...columnDef, pinned: columnDef.pinned ?? null }
-        : columnDef;
-    }
     const minWidth = Math.max(columnDef.minWidth ?? 0, PHONE_COLUMN_MIN_WIDTH);
     return index === 0
       ? { ...columnDef, minWidth, pinned: 'left' }
@@ -55,20 +48,48 @@ function adaptColumnDefsToLayout<TData>(
 
 /**
  * A data grid that, while the responsive layout is enabled, pins its first
- * column on phones and scrolls sideways instead of squeezing its columns.
+ * column only on phones and scrolls sideways instead of squeezing its columns.
  */
 export function ResponsiveDataGrid<TData>(
   props: ResponsiveDataGridProps<TData>,
 ): React.ReactNode {
-  const { columnDefs, ...gridProps } = props;
+  const { columnDefs, onGridReady, ...gridProps } = props;
   const isResponsiveLayoutEnabled = useIsResponsiveLayoutEnabled();
   const isPhoneLayout = useIsPhoneLayout();
+  const isFirstColumnPinnedForPhone =
+    isResponsiveLayoutEnabled && isPhoneLayout;
+  const gridApiRef = useRef<GridApi<TData> | undefined>(undefined);
+  const wasFirstColumnPinnedForPhoneRef = useRef(isFirstColumnPinnedForPhone);
   const displayedColumnDefs = useMemo(
     () =>
-      isResponsiveLayoutEnabled
-        ? adaptColumnDefsToLayout(columnDefs, isPhoneLayout)
+      isFirstColumnPinnedForPhone
+        ? adaptColumnDefsToPhone(columnDefs)
         : columnDefs,
-    [isResponsiveLayoutEnabled, isPhoneLayout, columnDefs],
+    [isFirstColumnPinnedForPhone, columnDefs],
   );
-  return <DataGrid {...gridProps} columnDefs={displayedColumnDefs} />;
+
+  useEffect(() => {
+    const hasLeftPhoneLayout =
+      wasFirstColumnPinnedForPhoneRef.current && !isFirstColumnPinnedForPhone;
+    wasFirstColumnPinnedForPhoneRef.current = isFirstColumnPinnedForPhone;
+    const gridApi = gridApiRef.current;
+    if (!hasLeftPhoneLayout || !gridApi || gridApi.isDestroyed()) {
+      return;
+    }
+    const firstColumn = gridApi.getColumns()?.[0];
+    if (firstColumn) {
+      gridApi.setColumnsPinned([firstColumn], columnDefs[0]?.pinned ?? null);
+    }
+  }, [isFirstColumnPinnedForPhone, columnDefs]);
+
+  return (
+    <DataGrid
+      {...gridProps}
+      columnDefs={displayedColumnDefs}
+      onGridReady={(event) => {
+        gridApiRef.current = event.api;
+        onGridReady?.(event);
+      }}
+    />
+  );
 }
