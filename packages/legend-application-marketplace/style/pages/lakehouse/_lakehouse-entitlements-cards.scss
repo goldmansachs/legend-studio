@@ -22,6 +22,15 @@
   gap: 0.5rem;
   margin: 1rem 0;
 
+  &__announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   &__status {
     padding: 2rem 1rem;
     text-align: center;

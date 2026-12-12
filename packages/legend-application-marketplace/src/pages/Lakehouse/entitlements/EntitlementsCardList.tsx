@@ -51,16 +51,12 @@ export const EntitlementsCardList = observer(
       selection,
     } = props;
 
-    if (loading || cards.length === 0) {
-      return (
-        <div
-          className="marketplace-lakehouse-entitlements-cards__status"
-          role="status"
-        >
-          {loading ? loadingMessage : emptyMessage}
-        </div>
-      );
-    }
+    const statusMessage = loading
+      ? loadingMessage
+      : cards.length === 0
+        ? emptyMessage
+        : undefined;
+    const resultCount = `${cards.length} ${cards.length === 1 ? 'result' : 'results'}`;
 
     const selectedCount = selection
       ? cards.filter((card) => selection.selectedIds.has(card.id)).length
@@ -84,88 +80,105 @@ export const EntitlementsCardList = observer(
 
     return (
       <div className="marketplace-lakehouse-entitlements-cards">
-        {selection && (
-          <FormControlLabel
-            className="marketplace-lakehouse-entitlements-cards__select-all"
-            label="Select all"
-            control={
-              <Checkbox
-                className="marketplace-lakehouse-entitlements-cards__checkbox"
-                checked={selectedCount === cards.length}
-                indeterminate={
-                  selectedCount > 0 && selectedCount < cards.length
-                }
-                onChange={(_, checked) =>
-                  setCardsSelected(
-                    selection,
-                    cards.map((card) => card.id),
-                    checked,
-                  )
-                }
-                slotProps={{ input: { 'aria-label': `Select all ${label}` } }}
-              />
-            }
-          />
-        )}
-        <ul
-          className="marketplace-lakehouse-entitlements-cards__list"
-          aria-label={label}
+        <div
+          className="marketplace-lakehouse-entitlements-cards__announcement"
+          role="status"
         >
-          {cards.map((card) => (
-            <li
-              key={card.id}
-              className="marketplace-lakehouse-entitlements-cards__card"
-            >
-              <div className="marketplace-lakehouse-entitlements-cards__card__header">
-                {selection && (
+          {`${label}: ${statusMessage ?? resultCount}`}
+        </div>
+        {statusMessage !== undefined ? (
+          <div className="marketplace-lakehouse-entitlements-cards__status">
+            {statusMessage}
+          </div>
+        ) : (
+          <>
+            {selection && (
+              <FormControlLabel
+                className="marketplace-lakehouse-entitlements-cards__select-all"
+                label="Select all"
+                control={
                   <Checkbox
                     className="marketplace-lakehouse-entitlements-cards__checkbox"
-                    checked={selection.selectedIds.has(card.id)}
+                    checked={selectedCount === cards.length}
+                    indeterminate={
+                      selectedCount > 0 && selectedCount < cards.length
+                    }
                     onChange={(_, checked) =>
-                      setCardsSelected(selection, [card.id], checked)
+                      setCardsSelected(
+                        selection,
+                        cards.map((card) => card.id),
+                        checked,
+                      )
                     }
                     slotProps={{
-                      input: {
-                        'aria-label': `Select ${getCardName(card)}`,
-                      },
+                      input: { 'aria-label': `Select all ${label}` },
                     }}
                   />
-                )}
-                <div className="marketplace-lakehouse-entitlements-cards__card__heading">
-                  <div className="marketplace-lakehouse-entitlements-cards__card__title">
-                    {card.title}
+                }
+              />
+            )}
+            <ul
+              className="marketplace-lakehouse-entitlements-cards__list"
+              role="list"
+              aria-label={label}
+            >
+              {cards.map((card) => (
+                <li
+                  key={card.id}
+                  className="marketplace-lakehouse-entitlements-cards__card"
+                >
+                  <div className="marketplace-lakehouse-entitlements-cards__card__header">
+                    {selection && (
+                      <Checkbox
+                        className="marketplace-lakehouse-entitlements-cards__checkbox"
+                        checked={selection.selectedIds.has(card.id)}
+                        onChange={(_, checked) =>
+                          setCardsSelected(selection, [card.id], checked)
+                        }
+                        slotProps={{
+                          input: {
+                            'aria-label': `Select ${getCardName(card)}`,
+                          },
+                        }}
+                      />
+                    )}
+                    <div className="marketplace-lakehouse-entitlements-cards__card__heading">
+                      <div className="marketplace-lakehouse-entitlements-cards__card__title">
+                        {card.title}
+                      </div>
+                      <div className="marketplace-lakehouse-entitlements-cards__card__subtitle">
+                        {card.subtitle}
+                      </div>
+                    </div>
                   </div>
-                  <div className="marketplace-lakehouse-entitlements-cards__card__subtitle">
-                    {card.subtitle}
-                  </div>
-                </div>
-              </div>
-              <dl className="marketplace-lakehouse-entitlements-cards__card__fields">
-                {card.fields.map((field) => (
-                  <div
-                    key={field.label}
-                    className="marketplace-lakehouse-entitlements-cards__card__field"
+                  <dl className="marketplace-lakehouse-entitlements-cards__card__fields">
+                    {card.fields.map((field) => (
+                      <div
+                        key={field.label}
+                        className="marketplace-lakehouse-entitlements-cards__card__field"
+                      >
+                        <dt className="marketplace-lakehouse-entitlements-cards__card__field__label">
+                          {field.label}
+                        </dt>
+                        <dd className="marketplace-lakehouse-entitlements-cards__card__field__value">
+                          {field.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Button
+                    className="marketplace-lakehouse-entitlements-cards__card__details-btn"
+                    variant="outlined"
+                    aria-label={`Details for ${getCardName(card)}`}
+                    onClick={() => onOpen(card.id)}
                   >
-                    <dt className="marketplace-lakehouse-entitlements-cards__card__field__label">
-                      {field.label}
-                    </dt>
-                    <dd className="marketplace-lakehouse-entitlements-cards__card__field__value">
-                      {field.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <Button
-                className="marketplace-lakehouse-entitlements-cards__card__details-btn"
-                variant="outlined"
-                aria-label={`Details for ${getCardName(card)}`}
-                onClick={() => onOpen(card.id)}
-              >
-                Details
-              </Button>
-            </li>
-          ))}
-        </ul>
+                    Details
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     );
   },

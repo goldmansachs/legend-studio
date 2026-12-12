@@ -45,18 +45,23 @@ const renderCardList = (options?: {
   selection?: EntitlementsCardSelection;
 }) => {
   const onOpen = jest.fn<(id: string) => void>();
-  const { unmount } = render(
+  const renderList = (cards: EntitlementsCard[]) => (
     <EntitlementsCardList
       label="Approvals"
-      cards={options?.cards ?? CARDS}
+      cards={cards}
       loading={options?.loading ?? false}
       loadingMessage="Loading approvals"
       emptyMessage="No approvals"
       onOpen={onOpen}
       selection={options?.selection}
-    />,
+    />
   );
-  return { onOpen, unmount };
+  const result = render(renderList(options?.cards ?? CARDS));
+  return {
+    onOpen,
+    unmount: result.unmount,
+    rerender: (cards: EntitlementsCard[]) => result.rerender(renderList(cards)),
+  };
 };
 
 const createSelection = (selectedIds: string[]) => {
@@ -71,9 +76,9 @@ describe(unitTest('EntitlementsCardList'), () => {
   test('renders one read-only card per row with its fields', () => {
     renderCardList();
 
-    const cards = within(
-      screen.getByRole('list', { name: 'Approvals' }),
-    ).getAllByRole('listitem');
+    const list = screen.getByRole('list', { name: 'Approvals' });
+    expect(list.getAttribute('role')).toBe('list');
+    const cards = within(list).getAllByRole('listitem');
     expect(cards).toHaveLength(2);
     const firstCard = guaranteeNonNullable(cards[0], 'First card not found');
     within(firstCard).getByText('Product A');
@@ -93,14 +98,34 @@ describe(unitTest('EntitlementsCardList'), () => {
     expect(onOpen).toHaveBeenCalledWith('task-2');
   });
 
-  test('announces the loading and empty messages instead of cards', () => {
+  test('shows and announces the loading and empty messages instead of cards', () => {
     const { unmount } = renderCardList({ loading: true });
-    expect(screen.getByRole('status').textContent).toBe('Loading approvals');
+    screen.getByText('Loading approvals');
+    expect(screen.getByRole('status').textContent).toBe(
+      'Approvals: Loading approvals',
+    );
     expect(screen.queryByRole('list')).toBeNull();
     unmount();
 
     renderCardList({ cards: [] });
-    expect(screen.getByRole('status').textContent).toBe('No approvals');
+    screen.getByText('No approvals');
+    expect(screen.getByRole('status').textContent).toBe(
+      'Approvals: No approvals',
+    );
+  });
+
+  test('announces the card count in the same live region as the cards change', () => {
+    const { rerender } = renderCardList();
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe('Approvals: 2 results');
+
+    rerender(CARDS.slice(0, 1));
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe('Approvals: 1 result');
+
+    rerender([]);
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe('Approvals: No approvals');
   });
 
   test('tells cards with the same title and subtitle apart by their detail', () => {
