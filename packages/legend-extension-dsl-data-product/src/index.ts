@@ -28,7 +28,6 @@ export {
   buildContractErrorsRoot,
 } from './components/DataProduct/DataContract/DataAccessRequestViewer.js';
 export * from './components/ProductViewer.js';
-export { ProductViewerDataGrid } from './components/ProductViewerCompactLayout.js';
 export { MultiUserRenderer } from './components/UserRenderer/MultiUserRenderer.js';
 export { UserRenderer } from './components/UserRenderer/UserRenderer.js';
 export { LakehouseDataProductOwnersTooltip } from './components/DataProduct/LakehouseDataProductOwnersTooltip.js';

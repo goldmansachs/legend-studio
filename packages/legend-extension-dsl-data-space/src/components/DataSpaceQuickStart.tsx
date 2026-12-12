@@ -33,7 +33,6 @@ import {
   CollapsibleChevron,
   CollapsibleWikiSection,
   DataProductAPGAccessRequestControl,
-  ProductViewerDataGrid,
 } from '@finos/legend-extension-dsl-data-product';
 import { type DataSpaceViewerState } from '../stores/DataSpaceViewerState.js';
 import { useApplicationStore } from '@finos/legend-application';
@@ -51,7 +50,10 @@ import { resolveOpenDataProductAction } from './DataSpaceExecutionContextViewer.
 import type { DSL_DataSpace_LegendApplicationPlugin_Extension } from '../stores/DSL_DataSpace_LegendApplicationPlugin_Extension.js';
 import { useEffect, useRef, useState } from 'react';
 import { DataSpaceWikiPlaceholder } from './DataSpacePlaceholder.js';
-import type { DataGridCellRendererParams } from '@finos/legend-lego/data-grid';
+import {
+  ResponsiveDataGrid,
+  type DataGridCellRendererParams,
+} from '@finos/legend-lego/data-grid';
 import { CODE_EDITOR_LANGUAGE } from '@finos/legend-code-editor';
 import { CodeEditor } from '@finos/legend-lego/code-editor';
 import {
@@ -559,7 +561,7 @@ const DataSpaceExecutableResultView = observer(
                 },
               )}
             >
-              <ProductViewerDataGrid
+              <ResponsiveDataGrid
                 rowData={columnSpecifications}
                 gridOptions={{
                   suppressScrollOnNewData: true,
