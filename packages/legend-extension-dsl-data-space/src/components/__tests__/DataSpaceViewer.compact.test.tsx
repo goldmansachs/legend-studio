@@ -23,6 +23,9 @@ import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { DataSpaceViewer } from '../DataSpaceViewer.js';
 import { TEST__getDataSpaceViewerState } from '../__test-utils__/DataSpaceViewerTestUtils.js';
 import TEST_DATA__diagram from './TEST_DATA__DataSpaceViewer__Diagram.json' with { type: 'json' };
+import type { DataSpaceViewerState } from '../../stores/DataSpaceViewerState.js';
+import { DATA_SPACE_VIEWER_ACTIVITY_MODE } from '../../stores/DataSpaceViewerNavigation.js';
+import { DSL_DATA_SPACE_LEGEND_APPLICATION_COMMAND_KEY } from '../../__lib__/DSL_DataSpace_LegendApplicationCommand.js';
 
 Object.defineProperty(window, 'IntersectionObserver', {
   writable: true,
@@ -43,7 +46,7 @@ const DIAGRAM_CANVAS_SELECTOR = '.data-space__viewer__diagram-viewer__canvas';
 const renderDataSpaceViewer = async (options: {
   width: number;
   enableResponsiveLayout: boolean;
-}): Promise<void> => {
+}): Promise<DataSpaceViewerState> => {
   setViewportWidth(options.width);
   const { viewerState, applicationStore } =
     await TEST__getDataSpaceViewerState(TEST_DATA__diagram);
@@ -60,6 +63,7 @@ const renderDataSpaceViewer = async (options: {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
   await screen.findByText('Sample TDS Executable');
+  return viewerState;
 };
 
 const getPinnedHeaderLabels = (): string[] =>
@@ -84,6 +88,24 @@ describe(integrationTest('DataSpaceViewer on a compact screen'), () => {
     screen.getByText(DIAGRAM_PLACEHOLDER);
     expect(document.querySelector(DIAGRAM_CANVAS_SELECTOR)).toBeNull();
     expect(getPinnedHeaderLabels()).toEqual(['Column  (1)']);
+  });
+
+  test('ignores the diagram tool shortcuts while the placeholder replaces the canvas', async () => {
+    const viewerState = await renderDataSpaceViewer({
+      width: TABLET_PORTRAIT_WIDTH,
+      enableResponsiveLayout: true,
+    });
+    act(() =>
+      viewerState.setCurrentActivity(
+        DATA_SPACE_VIEWER_ACTIVITY_MODE.DIAGRAM_VIEWER,
+      ),
+    );
+
+    expect(
+      viewerState.applicationStore.commandService.runCommand(
+        DSL_DATA_SPACE_LEGEND_APPLICATION_COMMAND_KEY.RECENTER_DIAGRAM,
+      ),
+    ).toBe(false);
   });
 
   test('shows a diagram placeholder and pins no column, on a tablet in portrait with the responsive layout', async () => {

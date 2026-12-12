@@ -42,24 +42,26 @@ export class DataSpaceViewerDiagramViewerState
     const DEFAULT_TRIGGER = (): boolean =>
       this.dataSpaceViewerState.currentActivity ===
       DATA_SPACE_VIEWER_ACTIVITY_MODE.DIAGRAM_VIEWER;
+    const RENDERER_TRIGGER = (): boolean =>
+      DEFAULT_TRIGGER() && this.isDiagramRendererInitialized;
     this.dataSpaceViewerState.applicationStore.commandService.registerCommand({
       key: DSL_DATA_SPACE_LEGEND_APPLICATION_COMMAND_KEY.RECENTER_DIAGRAM,
-      trigger: DEFAULT_TRIGGER,
+      trigger: RENDERER_TRIGGER,
       action: () => this.diagramRenderer.recenter(),
     });
     this.dataSpaceViewerState.applicationStore.commandService.registerCommand({
       key: DSL_DATA_SPACE_LEGEND_APPLICATION_COMMAND_KEY.USE_ZOOM_TOOL,
-      trigger: DEFAULT_TRIGGER,
+      trigger: RENDERER_TRIGGER,
       action: () => this.diagramRenderer.switchToZoomMode(),
     });
     this.dataSpaceViewerState.applicationStore.commandService.registerCommand({
       key: DSL_DATA_SPACE_LEGEND_APPLICATION_COMMAND_KEY.USE_VIEW_TOOL,
-      trigger: DEFAULT_TRIGGER,
+      trigger: RENDERER_TRIGGER,
       action: () => this.diagramRenderer.switchToViewMode(),
     });
     this.dataSpaceViewerState.applicationStore.commandService.registerCommand({
       key: DSL_DATA_SPACE_LEGEND_APPLICATION_COMMAND_KEY.USE_PAN_TOOL,
-      trigger: DEFAULT_TRIGGER,
+      trigger: RENDERER_TRIGGER,
       action: () => this.diagramRenderer.switchToPanMode(),
     });
     this.dataSpaceViewerState.applicationStore.commandService.registerCommand({
