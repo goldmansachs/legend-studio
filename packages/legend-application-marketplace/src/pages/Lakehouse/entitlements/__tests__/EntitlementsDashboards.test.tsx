@@ -769,6 +769,17 @@ describe('LakehouseEntitlements - phone layout', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
+  test('keeps the request grids on a desktop while the responsive layout is on', async () => {
+    await setupEntitlementsRenderTest('prod', 'pendingContracts', true);
+
+    await screen.findByText('Prod pending contract 1');
+
+    expect(document.querySelector('.ag-root')).not.toBeNull();
+    expect(
+      screen.queryByRole('list', { name: 'My Pending Requests' }),
+    ).toBeNull();
+  });
+
   test('names a pending request card for several users by their count', async () => {
     const bulkContractFor = (user: string) => ({
       ...createMockRawContractForUserResponse(
