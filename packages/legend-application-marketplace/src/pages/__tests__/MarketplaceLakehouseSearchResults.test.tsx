@@ -1274,6 +1274,22 @@ describe('MarketplaceLakehouseSearchResults', () => {
       expect(screen.queryByTitle('Grid View')).toBeNull();
     });
 
+    test('keeps the grid view on a phone while the responsive layout is off', async () => {
+      await setupTestComponent('data', 'prod', false, false);
+
+      await screen.findByText('4 Data Spaces');
+      await act(async () => {
+        fireEvent.click(screen.getByTitle('Grid View'));
+        await flushMicrotasks();
+      });
+
+      await waitFor(() =>
+        expect(
+          document.querySelector('.marketplace-legend-service-grid'),
+        ).not.toBeNull(),
+      );
+    });
+
     test('shows the grid view as a list on a phone without changing the saved view mode', async () => {
       setViewportWidth(1280);
       const { MOCK__baseStore } = await setupTestComponent(
