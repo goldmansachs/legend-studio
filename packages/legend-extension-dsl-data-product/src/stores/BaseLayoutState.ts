@@ -317,13 +317,34 @@ export abstract class BaseLayoutState {
       const anchor = this.wikiPageNavigationCommand.anchor;
       const matchingWikiPageSection = this.wikiPageAnchorIndex.get(anchor);
       if (matchingWikiPageSection) {
-        this.frame.scrollTop =
-          matchingWikiPageSection.offsetTop -
-          (this.header?.getBoundingClientRect().height ?? 0);
+        this.frame.scrollTop = this.getWikiPageSectionScrollTop(
+          this.frame,
+          matchingWikiPageSection,
+        );
       }
 
       this.setWikiPageAnchorToNavigate(undefined);
     }
+  }
+
+  /**
+   * The frame scroll position that brings the section to its top, below the
+   * header only while the header floats over the frame.
+   */
+  protected getWikiPageSectionScrollTop(
+    frame: HTMLElement,
+    section: HTMLElement,
+  ): number {
+    const headerOverlap =
+      this.header && getComputedStyle(this.header).position === 'absolute'
+        ? this.header.getBoundingClientRect().height
+        : 0;
+    return (
+      section.getBoundingClientRect().top -
+      frame.getBoundingClientRect().top +
+      frame.scrollTop -
+      headerOverlap
+    );
   }
 }
 
