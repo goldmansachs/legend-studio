@@ -28,7 +28,7 @@ import {
   Box,
   CircularProgress,
 } from '@mui/material';
-import { WarningIcon } from '@finos/legend-art';
+import { useResponsiveDialogProps, WarningIcon } from '@finos/legend-art';
 import type { TerminalProductOrder } from '@finos/legend-server-marketplace';
 import type { OrdersStore } from '../../stores/orders/OrderStore.js';
 import { getProcessInstanceId } from '../../stores/orders/OrderHelpers.js';
@@ -43,6 +43,7 @@ interface CancelOrderDialogProps {
 export const CancelOrderDialog: React.FC<CancelOrderDialogProps> = observer(
   ({ open, onClose, order, orderStore }) => {
     const [cancellationReason, setCancellationReason] = useState('');
+    const responsiveDialogProps = useResponsiveDialogProps();
 
     const isLoading = orderStore.cancelOrderState.isInProgress;
     const trimmedReason = cancellationReason.trim();
@@ -83,6 +84,7 @@ export const CancelOrderDialog: React.FC<CancelOrderDialogProps> = observer(
         onClose={handleClose}
         maxWidth="sm"
         fullWidth={true}
+        {...responsiveDialogProps}
         className="legend-marketplace-cancel-order-dialog"
       >
         <DialogTitle>

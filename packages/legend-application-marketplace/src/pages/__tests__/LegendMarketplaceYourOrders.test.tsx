@@ -14,7 +14,14 @@
  * limitations under the License.
  */
 
-import { describe, expect, test, jest, beforeEach } from '@jest/globals';
+import {
+  afterEach,
+  describe,
+  expect,
+  test,
+  jest,
+  beforeEach,
+} from '@jest/globals';
 import {
   act,
   fireEvent,
@@ -24,6 +31,8 @@ import {
 } from '@testing-library/react';
 import { TEST__provideMockLegendMarketplaceBaseStore } from '../../components/__test-utils__/LegendMarketplaceStoreTestUtils.js';
 import { createSpy } from '@finos/legend-shared/test';
+import { LegendStyleProvider } from '@finos/legend-art';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   type TerminalProductOrder,
   type TerminalProductOrderResponse,
@@ -252,6 +261,7 @@ const makeClosedRpmOrder = (rpmComment: string | null): TerminalProductOrder =>
 
 const renderYourOrdersPage = async (
   openOrders: TerminalProductOrder[] = [],
+  enableResponsiveLayout = false,
 ) => {
   const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore();
 
@@ -280,7 +290,11 @@ const renderYourOrdersPage = async (
   );
 
   await act(async () => {
-    render(<LegendMarketplaceYourOrders />);
+    render(
+      <LegendStyleProvider enableResponsiveLayout={enableResponsiveLayout}>
+        <LegendMarketplaceYourOrders />
+      </LegendStyleProvider>,
+    );
   });
 
   return { MOCK__baseStore, mockVisitAddress };
@@ -407,6 +421,53 @@ describe('LegendMarketplaceYourOrders - progress tracker RPM details', () => {
         );
       }),
     ).toBeNull();
+  });
+});
+
+describe('LegendMarketplaceYourOrders - phone layout', () => {
+  afterEach(() => {
+    setViewportWidth(1024);
+  });
+
+  test('shows the progress tracker as a vertical stepper on a phone', async () => {
+    setViewportWidth(375);
+    await renderYourOrdersPage([makeBloombergOrder()], true);
+    await waitFor(() => screen.getByText('Bloomberg Terminal'));
+
+    expect(document.querySelector('.MuiStepper-vertical')).not.toBeNull();
+    expect(document.querySelector('.MuiStepper-alternativeLabel')).toBeNull();
+  });
+
+  test('keeps the horizontal stepper on a phone while the responsive layout is off', async () => {
+    setViewportWidth(375);
+    await renderYourOrdersPage([makeBloombergOrder()]);
+    await waitFor(() => screen.getByText('Bloomberg Terminal'));
+
+    expect(document.querySelector('.MuiStepper-vertical')).toBeNull();
+    expect(
+      document.querySelector('.MuiStepper-alternativeLabel'),
+    ).not.toBeNull();
+  });
+
+  test('opens the cancel order dialog full screen on a phone', async () => {
+    setViewportWidth(375);
+    await renderYourOrdersPage([makeBloombergOrder()], true);
+    await waitFor(() => screen.getByText('Bloomberg Terminal'));
+
+    fireEvent.click(screen.getByRole('button', { name: /Cancel Order/i }));
+
+    await screen.findByRole('dialog');
+    expect(document.querySelector('.MuiDialog-paperFullScreen')).not.toBeNull();
+  });
+
+  test('opens the cancel order dialog as a centred dialog on desktop', async () => {
+    await renderYourOrdersPage([makeBloombergOrder()], true);
+    await waitFor(() => screen.getByText('Bloomberg Terminal'));
+
+    fireEvent.click(screen.getByRole('button', { name: /Cancel Order/i }));
+
+    await screen.findByRole('dialog');
+    expect(document.querySelector('.MuiDialog-paperFullScreen')).toBeNull();
   });
 });
 

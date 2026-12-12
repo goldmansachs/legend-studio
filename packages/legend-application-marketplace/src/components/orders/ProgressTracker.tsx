@@ -30,6 +30,7 @@ import {
   CheckCircleIcon,
   CircleIcon,
   TimesCircleIcon,
+  useIsPhoneLayout,
 } from '@finos/legend-art';
 import type { TerminalProductOrder } from '@finos/legend-server-marketplace';
 import {
@@ -96,6 +97,7 @@ const StepIconComponent = (props: {
 
 export const ProgressTracker: React.FC<ProgressTrackerProps> = observer(
   ({ order }) => {
+    const isPhoneLayout = useIsPhoneLayout();
     const steps = getOrderProgressSteps(order);
     const workflowDetails = order.workflow_details;
     const rpmFulfillmentLabel = workflowDetails?.rpm_action ?? order.status;
@@ -112,7 +114,8 @@ export const ProgressTracker: React.FC<ProgressTrackerProps> = observer(
     return (
       <Box className="legend-marketplace-progress-tracker">
         <Stepper
-          alternativeLabel={true}
+          orientation={isPhoneLayout ? 'vertical' : 'horizontal'}
+          alternativeLabel={!isPhoneLayout}
           activeStep={stepperActiveIndex}
           connector={<CustomConnector />}
         >
