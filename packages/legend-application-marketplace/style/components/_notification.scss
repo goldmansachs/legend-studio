@@ -22,10 +22,15 @@
     bottom: 3rem;
     right: 1rem;
 
+    @include responsiveDown(md) {
+      bottom: calc(3rem + env(safe-area-inset-bottom));
+      right: calc(1rem + env(safe-area-inset-right));
+    }
+
     @include responsiveDown(sm) {
       bottom: calc(1.6rem + env(safe-area-inset-bottom));
-      left: 1.6rem;
-      right: 1.6rem;
+      left: calc(1.6rem + env(safe-area-inset-left));
+      right: calc(1.6rem + env(safe-area-inset-right));
     }
   }
 
