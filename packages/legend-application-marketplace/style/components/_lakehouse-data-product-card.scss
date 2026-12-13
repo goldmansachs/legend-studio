@@ -192,6 +192,13 @@
     font-size: 1.6rem;
     min-width: min(40rem, calc(100vw - 3.2rem));
 
+    @include responsiveDown(sm) {
+      min-width: 0;
+      width: calc(
+        100vw - 3.2rem - env(safe-area-inset-left) - env(safe-area-inset-right)
+      );
+    }
+
     &__name {
       @include flexVCenter;
 
