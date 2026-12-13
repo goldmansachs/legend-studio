@@ -285,7 +285,7 @@ export const FeedbackWidget = observer(() => {
                 className="legend-marketplace-feedback-widget__header-close"
                 onClick={handleClose}
                 size="small"
-                title="Close feedback"
+                aria-label="Close feedback"
               >
                 <TimesIcon />
               </IconButton>

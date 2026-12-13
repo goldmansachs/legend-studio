@@ -336,7 +336,7 @@ test('closes popup via close button in header', async () => {
 
   expect(screen.getByText('Marketplace Feedback')).toBeDefined();
 
-  const closeButton = screen.getByTitle('Close feedback');
+  const closeButton = screen.getByRole('button', { name: 'Close feedback' });
   expect(closeButton).toBeDefined();
   fireEvent.click(closeButton);
 
@@ -429,6 +429,6 @@ test('keeps the base store in sync when the popup is toggled and closed', async 
   fireEvent.click(screen.getByLabelText('Send feedback'));
   expect(MOCK__baseStore.isFeedbackWidgetOpen).toBe(true);
 
-  fireEvent.click(screen.getByTitle('Close feedback'));
+  fireEvent.click(screen.getByRole('button', { name: 'Close feedback' }));
   expect(MOCK__baseStore.isFeedbackWidgetOpen).toBe(false);
 });

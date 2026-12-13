@@ -65,11 +65,13 @@
       cursor: grabbing;
     }
 
-    &:hover {
-      transform: scale(1.08);
-      box-shadow:
-        0 6px 20px rgb(0 0 0 / 20%),
-        0 3px 6px rgb(0 0 0 / 12%);
+    @media (hover: hover) {
+      &:hover {
+        transform: scale(1.08);
+        box-shadow:
+          0 6px 20px rgb(0 0 0 / 20%),
+          0 3px 6px rgb(0 0 0 / 12%);
+      }
     }
 
     &--active {
@@ -90,11 +92,16 @@
       0 4px 12px rgb(0 0 0 / 8%);
 
     @include responsiveDown(md) {
-      left: 1.6rem;
-      right: 1.6rem;
-      bottom: calc(1.6rem + env(safe-area-inset-bottom));
+      $-bottom-inset: max(
+        env(safe-area-inset-bottom),
+        var(--legend-keyboard-inset, 0px)
+      );
+
+      left: calc(1.6rem + env(safe-area-inset-left));
+      right: calc(1.6rem + env(safe-area-inset-right));
+      bottom: calc(1.6rem + #{$-bottom-inset});
       width: auto;
-      max-height: calc(100% - 3.2rem - env(safe-area-inset-bottom));
+      max-height: calc(100% - 3.2rem - #{$-bottom-inset});
       overflow-y: auto;
     }
   }
@@ -113,6 +120,8 @@
   }
 
   &__header-close {
+    @include touchTarget;
+
     color: var(--color-white) !important;
 
     &:hover {
@@ -156,6 +165,8 @@
   }
 
   &__star {
+    @include touchTarget;
+
     background: none;
     border: none;
     cursor: pointer;
@@ -163,8 +174,10 @@
     color: var(--marketplace-text-muted);
     transition: transform 0.15s ease;
 
-    &:hover {
-      transform: scale(1.2);
+    @media (hover: hover) {
+      &:hover {
+        transform: scale(1.2);
+      }
     }
 
     &--active {
@@ -239,6 +252,10 @@
     transition:
       background 0.2s ease,
       opacity 0.2s ease;
+
+    @include touch {
+      min-height: 44px;
+    }
 
     &:hover:not(:disabled) {
       opacity: 0.9;
