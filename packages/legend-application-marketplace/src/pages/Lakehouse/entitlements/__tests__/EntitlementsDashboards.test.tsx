@@ -537,6 +537,23 @@ describe('LakehouseEntitlements - phone layout', () => {
     expect(approveTasksSpy.mock.calls[0]?.[0]).toEqual(['pm-task-prod-1']);
   });
 
+  test('puts the bulk actions after the cards, with short labels', async () => {
+    await setupPhoneRenderTest();
+    const card = await findCard('Data Owner Approvals', 'Prod DO task 1');
+
+    const approveButton = screen.getByRole('button', {
+      name: 'Approve 0 tasks',
+    });
+    expect(approveButton.textContent).toBe('Approve (0)');
+    expect(
+      screen.getByRole('button', { name: 'Deny 0 tasks' }).textContent,
+    ).toBe('Deny (0)');
+    expect(
+      card.compareDocumentPosition(approveButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   test('requires a justification to deny the ticked card', async () => {
     const mockedStore = await setupPhoneRenderTest();
     const denyTasksSpy = createSpy(

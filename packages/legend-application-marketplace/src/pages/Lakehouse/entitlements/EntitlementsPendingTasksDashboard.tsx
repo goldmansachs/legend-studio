@@ -788,6 +788,35 @@ export const EntitlementsPendingTasksDashboard = observer(
         ],
       );
 
+    const approveLabel = `Approve ${selectedTaskIdsSet.size} tasks`;
+    const denyLabel = `Deny ${selectedTaskIdsSet.size} tasks`;
+    const isBulkActionDisabled =
+      !selectedTaskIdsSet.size || loading || isBulkActionLoading;
+    const bulkActionButtons = (
+      <Box className="marketplace-lakehouse-entitlements__pending-tasks__action-btns__buttons">
+        <Button
+          variant="contained"
+          color="success"
+          disabled={isBulkActionDisabled}
+          aria-label={isPhoneLayout ? approveLabel : undefined}
+          onClick={() => handleBulkActionClick(TaskApprovalAction.APPROVE)}
+        >
+          {isPhoneLayout
+            ? `Approve (${selectedTaskIdsSet.size})`
+            : approveLabel}
+        </Button>
+        <Button
+          variant="contained"
+          color="error"
+          disabled={isBulkActionDisabled}
+          aria-label={isPhoneLayout ? denyLabel : undefined}
+          onClick={() => handleBulkActionClick(TaskApprovalAction.DENY)}
+        >
+          {isPhoneLayout ? `Deny (${selectedTaskIdsSet.size})` : denyLabel}
+        </Button>
+      </Box>
+    );
+
     return (
       <>
         <Box className="marketplace-lakehouse-entitlements__pending-tasks">
@@ -800,30 +829,7 @@ export const EntitlementsPendingTasksDashboard = observer(
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
             />
-            <Box className="marketplace-lakehouse-entitlements__pending-tasks__action-btns__buttons">
-              <Button
-                variant="contained"
-                color="success"
-                disabled={
-                  !selectedTaskIdsSet.size || loading || isBulkActionLoading
-                }
-                onClick={() =>
-                  handleBulkActionClick(TaskApprovalAction.APPROVE)
-                }
-              >
-                Approve {selectedTaskIdsSet.size} tasks
-              </Button>
-              <Button
-                variant="contained"
-                color="error"
-                disabled={
-                  !selectedTaskIdsSet.size || loading || isBulkActionLoading
-                }
-                onClick={() => handleBulkActionClick(TaskApprovalAction.DENY)}
-              >
-                Deny {selectedTaskIdsSet.size} tasks
-              </Button>
-            </Box>
+            {!isPhoneLayout && bulkActionButtons}
           </Box>
           <Box className="marketplace-lakehouse-entitlements__pending-tasks__grids">
             <Box className="marketplace-lakehouse-entitlements__pending-tasks__grid-container">
@@ -959,6 +965,7 @@ export const EntitlementsPendingTasksDashboard = observer(
               </Box>
             )}
           </Box>
+          {isPhoneLayout && bulkActionButtons}
         </Box>
         {bulkActionResults && (
           <EntitlementsDashboardActionResultsModal

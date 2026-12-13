@@ -119,7 +119,8 @@ $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-task
       margin: 1rem;
 
       @include responsiveDown(sm) {
-        display: contents;
+        display: block;
+        margin: 0;
       }
 
       &__buttons {
@@ -137,7 +138,7 @@ $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-task
       width: 20rem;
 
       @include responsiveDown(sm) {
-        width: auto;
+        width: 100%;
         margin: 1rem 0;
       }
     }
