@@ -19,6 +19,7 @@ import { useAuth } from 'react-oidc-context';
 import { LogEvent } from '@finos/legend-shared';
 import { useApplicationStore } from './ApplicationStoreProvider.js';
 import { APPLICATION_EVENT } from '../__lib__/LegendApplicationEvent.js';
+import { useSessionRecovery } from './SessionRecovery.js';
 
 /**
  * Must be rendered inside an `<AuthProvider>` and an
@@ -43,7 +44,13 @@ import { APPLICATION_EVENT } from '../__lib__/LegendApplicationEvent.js';
  */
 export const LegendTokenSync = (props: {
   children: React.ReactNode;
+  /**
+   * Starts one guarded `signinRedirect` back to the current route when the renewal fails,
+   * or stalls after the tab resumes, instead of only clearing the token.
+   */
+  enableSessionRecovery?: boolean | undefined;
 }): React.ReactElement => {
+  const enableSessionRecovery = props.enableSessionRecovery ?? false;
   const auth = useAuth();
   const applicationStore = useApplicationStore();
   const token = auth.user?.access_token;
@@ -74,6 +81,8 @@ export const LegendTokenSync = (props: {
     });
     return removeSilentRenewError;
   }, [auth.events, applicationStore]);
+
+  useSessionRecovery(auth, applicationStore, enableSessionRecovery);
 
   return <>{props.children}</>;
 };

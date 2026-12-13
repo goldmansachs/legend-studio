@@ -66,6 +66,9 @@ export enum APPLICATION_EVENT {
   APPLICATION_TELEMETRY_EVENT__FAILURE = 'application.telemetry-event.failure',
 
   TOKEN_EXPIRED = 'application.token.expired',
+  TOKEN_RECOVERY_REDIRECT = 'application.token.recovery-redirect',
+  TOKEN_RECOVERY_REDIRECT__FAILURE = 'application.token.recovery-redirect.failure',
+  SIGN_IN_CALLBACK__FAILURE = 'application.sign-in-callback.failure',
 
   DEBUG = 'development.debug',
 }

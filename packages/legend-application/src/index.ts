@@ -36,6 +36,10 @@ export * from './components/useCommands.js';
 export * from './components/ReleaseNotesManager.js';
 export * from './components/BackendOverrides.js';
 export * from './components/LegendTokenSync.js';
+export {
+  SIGN_IN_CALLBACK_RECOVERY_STATUS,
+  useSignInCallbackRecovery,
+} from './components/SessionRecovery.js';
 
 export {
   forceDispatchKeyboardEvent,
