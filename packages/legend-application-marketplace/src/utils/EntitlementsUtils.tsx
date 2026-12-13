@@ -487,6 +487,71 @@ const RequesterRenderer = (props: {
   );
 };
 
+/**
+ * The phone cards of contract and data request rows, newest first as the grid
+ * sorts them, with each dashboard's fields before the business justification.
+ */
+export const getEntitlementsRowCards = (
+  rows: EntitlementsRow[],
+  dashboardState: EntitlementsDashboardState,
+  getFields: (row: EntitlementsRow) => EntitlementsCardField[],
+): EntitlementsCard[] => {
+  const plugins =
+    dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins();
+  return rows
+    .toSorted(
+      (rowA, rowB) =>
+        getEntitlementsRowCreatedTime(rowB) -
+        getEntitlementsRowCreatedTime(rowA),
+    )
+    .map((row) => ({
+      id: getEntitlementsRowId(row),
+      title: getEntitlementsRowDataProduct(row),
+      subtitle: getEntitlementsRowAccessPointGroup(row),
+      accessibleDetail: getEntitlementsRowTargetUsers(row, plugins),
+      fields: [
+        {
+          label: EntitlementsColumnHeader.TYPE,
+          value: getEntitlementsRowType(row),
+        },
+        {
+          label: EntitlementsColumnHeader.DATE_CREATED,
+          value: getEntitlementsRowDateCreated(row),
+        },
+        {
+          label: EntitlementsColumnHeader.CONSUMER_TYPE,
+          value: (
+            <ConsumerTypeRenderer
+              consumer={getConsumer(row)}
+              plugins={plugins}
+              touchDisplay={InfoHintTouchDisplay.TOGGLE}
+            />
+          ),
+        },
+        {
+          label: EntitlementsColumnHeader.TARGET_USERS,
+          value: (
+            <TargetUserCellRenderer
+              row={row}
+              entitlementsStore={dashboardState.lakehouseEntitlementsStore}
+            />
+          ),
+        },
+        {
+          label: EntitlementsColumnHeader.REQUESTER,
+          value: (
+            <RequesterRenderer row={row} dashboardState={dashboardState} />
+          ),
+        },
+        ...getFields(row),
+        {
+          label: EntitlementsColumnHeader.BUSINESS_JUSTIFICATION,
+          value: getEntitlementsRowBusinessJustification(row),
+        },
+      ],
+    }));
+};
+
 export const getCommonEntitlementsColDefs = (
   dashboardState: EntitlementsDashboardState,
 ): DataGridColumnDefinition<EntitlementsRow>[] => [

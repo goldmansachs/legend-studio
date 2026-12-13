@@ -182,6 +182,10 @@ $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-task
     display: flex;
     flex-direction: column;
 
+    @include responsiveDown(sm) {
+      height: auto;
+    }
+
     &__action-btns {
       padding: 1rem 0;
     }

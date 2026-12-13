@@ -407,11 +407,14 @@ describe('LakehouseEntitlements - phone layout', () => {
   const PHONE_WIDTH = 375;
   const DEFAULT_WIDTH = 1024;
 
-  const setupPhoneRenderTest = (enableResponsiveLayout = true) => {
+  const setupPhoneRenderTest = (
+    enableResponsiveLayout = true,
+    selectedTab = 'pendingTasks',
+  ) => {
     setViewportWidth(PHONE_WIDTH);
     return setupEntitlementsRenderTest(
       'prod',
-      'pendingTasks',
+      selectedTab,
       enableResponsiveLayout,
     );
   };
@@ -702,5 +705,74 @@ describe('LakehouseEntitlements - phone layout', () => {
       screen.queryByRole('button', { name: 'Consumer type details' }),
     ).toBeNull();
     expect(screen.queryByText(TEST_SCOPE_DETAILS)).toBeNull();
+  });
+
+  test('renders my pending requests as read-only cards', async () => {
+    await setupPhoneRenderTest(true, 'pendingContracts');
+
+    const card = await findCard(
+      'My Pending Requests',
+      'Prod pending contract 1',
+    );
+    within(card).getByText('TestDataProduct');
+    within(card).getByText('TestAPG');
+    within(card).getByText('Privilege Manager Approval');
+    within(card).getByText('Ad-hoc Team');
+    within(card).getByText('Requester');
+    await findCard('My Pending Requests', 'Prod pending contract 2');
+    const cards = within(
+      screen.getByRole('list', { name: 'My Pending Requests' }),
+    ).getAllByRole('listitem');
+    expect(
+      cards.map(
+        (pendingCard) =>
+          within(pendingCard).queryByText(/Prod pending contract/u)
+            ?.textContent,
+      ),
+    ).toEqual(['Prod pending contract 2', 'Prod pending contract 1']);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(document.querySelector('.ag-root')).toBeNull();
+  });
+
+  test('opens the request viewer from a pending request card', async () => {
+    const mockedStore = await setupPhoneRenderTest(true, 'pendingContracts');
+    createSpy(
+      mockedStore.lakehouseContractServerClient,
+      'getContractTasks',
+    ).mockResolvedValue({ tasks: [] });
+
+    const card = await findCard(
+      'My Pending Requests',
+      'Prod pending contract 1',
+    );
+    fireEvent.click(
+      within(card).getByRole('button', {
+        name: 'Details for TestDataProduct, TestAPG, test-consumer-user-id',
+      }),
+    );
+
+    const viewer = await screen.findByRole('dialog');
+    await within(viewer).findByText(/Data Access Request/);
+  });
+
+  test('renders my closed requests as read-only cards', async () => {
+    await setupPhoneRenderTest(true, 'closedContracts');
+
+    const card = await findCard('My Closed Requests', 'Prod closed contract 1');
+    within(card).getByText('APPROVED');
+    await findCard('My Closed Requests', 'Prod closed contract 2');
+    expect(screen.queryByText('ProdPar closed contract 1')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  test('keeps the request grids while the responsive layout is off', async () => {
+    await setupPhoneRenderTest(false, 'pendingContracts');
+
+    await screen.findByText('Prod pending contract 1');
+
+    expect(document.querySelector('.ag-root')).not.toBeNull();
+    expect(
+      screen.queryByRole('list', { name: 'My Pending Requests' }),
+    ).toBeNull();
   });
 });

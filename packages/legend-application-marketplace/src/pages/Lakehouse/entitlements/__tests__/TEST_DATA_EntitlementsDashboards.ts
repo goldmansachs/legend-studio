@@ -51,6 +51,7 @@ export const createMockRawContractForUserResponse = (
   state: string,
   status: string,
   deploymentId: number,
+  createdAt = '2026-03-05T12:00:00.000Z',
 ) => ({
   contractResultLite: {
     description,
@@ -58,6 +59,9 @@ export const createMockRawContractForUserResponse = (
     state,
     consumer: { _type: 'AdHocTeam', users: [] },
     resourceId: 'TestDataProduct',
+    resourceType: 'ACCESS_POINT_GROUP',
+    accessPointGroup: 'TestAPG',
+    createdAt,
     deploymentId,
   },
   status,
@@ -220,6 +224,7 @@ export const mockContractsForUserRawResponse = [
     'OPEN_FOR_PRIVILEGE_MANAGER_APPROVAL',
     'PENDING_CONSUMER_PRIVILEGE_MANAGER_APPROVAL',
     PROD_DEPLOYMENT_ID,
+    '2026-03-06T12:00:00.000Z',
   ),
   createMockRawContractForUserResponse(
     'pending-pp-1',

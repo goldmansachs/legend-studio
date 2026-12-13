@@ -47,6 +47,8 @@ import { flowResult } from 'mobx';
 import {
   getCommonEntitlementsColDefs,
   type EntitlementsRow,
+  getEntitlementsRowCards,
+  getEntitlementsRowId,
   getSelectedRowId,
   getSelectedContractGuid,
   EntitlementsColumnHeader,
@@ -59,6 +61,8 @@ import {
   useGetDataProductUrl,
 } from '../../../utils/EntitlementsUtils.js';
 import { LegendMarketplaceTelemetryHelper } from '../../../__lib__/LegendMarketplaceTelemetryHelper.js';
+import { useIsPhoneLayout } from '@finos/legend-art';
+import { EntitlementsCardList } from './EntitlementsCardList.js';
 
 const getClosedRowState = (row: EntitlementsRow | undefined): string => {
   if (!row) {
@@ -87,6 +91,7 @@ export const EntitlementsClosedContractsDashboard = observer(
     const tokenRef = useRef(auth.user?.access_token);
     tokenRef.current = auth.user?.access_token;
     const getDataProductUrl = useGetDataProductUrl();
+    const isPhoneLayout = useIsPhoneLayout();
 
     const myClosedContracts = useMemo(
       () =>
@@ -213,6 +218,10 @@ export const EntitlementsClosedContractsDashboard = observer(
       closedDataRequests,
     ]);
 
+    const loading =
+      dashboardState.fetchingContractsForUserState.isInProgress ||
+      dashboardState.fetchingDataRequestsCreatedByUserState.isInProgress;
+
     return (
       <Box className="marketplace-lakehouse-entitlements__completed-contracts">
         <FormGroup className="marketplace-lakehouse-entitlements__completed-contracts__action-btns">
@@ -246,26 +255,49 @@ export const EntitlementsClosedContractsDashboard = observer(
             className="marketplace-lakehouse-entitlements__completed-contracts__action-btn"
           />
         </FormGroup>
-        <Box className="marketplace-lakehouse-entitlements__completed-contracts__grid ag-theme-balham">
-          <DataGrid
-            rowData={gridRowData}
-            onRowDataUpdated={(params) => {
-              params.api.refreshCells({ force: true });
-            }}
-            suppressFieldDotNotation={true}
-            suppressContextMenu={false}
-            columnDefs={colDefs}
-            onCellClicked={(event) => event.data && setSelectedRow(event.data)}
-            defaultColDef={ENTITLEMENTS_DEFAULT_COL_DEF}
-            rowHeight={45}
-            overlayNoRowsTemplate="You have no closed contracts or data requests"
-            loading={
-              dashboardState.fetchingContractsForUserState.isInProgress ||
-              dashboardState.fetchingDataRequestsCreatedByUserState.isInProgress
+        {isPhoneLayout ? (
+          <EntitlementsCardList
+            label="My Closed Requests"
+            cards={getEntitlementsRowCards(
+              gridRowData,
+              dashboardState,
+              (row) => [
+                {
+                  label: EntitlementsColumnHeader.STATE,
+                  value: getClosedRowState(row),
+                },
+              ],
+            )}
+            loading={loading}
+            loadingMessage="Loading"
+            emptyMessage="You have no closed contracts or data requests"
+            onOpen={(id) =>
+              setSelectedRow(
+                gridRowData.find((row) => getEntitlementsRowId(row) === id),
+              )
             }
-            overlayLoadingTemplate="Loading"
           />
-        </Box>
+        ) : (
+          <Box className="marketplace-lakehouse-entitlements__completed-contracts__grid ag-theme-balham">
+            <DataGrid
+              rowData={gridRowData}
+              onRowDataUpdated={(params) => {
+                params.api.refreshCells({ force: true });
+              }}
+              suppressFieldDotNotation={true}
+              suppressContextMenu={false}
+              columnDefs={colDefs}
+              onCellClicked={(event) =>
+                event.data && setSelectedRow(event.data)
+              }
+              defaultColDef={ENTITLEMENTS_DEFAULT_COL_DEF}
+              rowHeight={45}
+              overlayNoRowsTemplate="You have no closed contracts or data requests"
+              loading={loading}
+              overlayLoadingTemplate="Loading"
+            />
+          </Box>
+        )}
         {selectedRow !== undefined && selectedViewerState !== undefined && (
           <DataAccessRequestViewer
             open={true}

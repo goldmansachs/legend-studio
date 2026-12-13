@@ -49,6 +49,8 @@ import {
   getCommonEntitlementsColDefs,
   type EntitlementsRow,
   getContractData,
+  getEntitlementsRowCards,
+  getEntitlementsRowId,
   getSelectedRowId,
   getSelectedContractGuid,
   getOpenTaskAssignees,
@@ -63,6 +65,8 @@ import {
   useGetDataProductUrl,
 } from '../../../utils/EntitlementsUtils.js';
 import { LegendMarketplaceTelemetryHelper } from '../../../__lib__/LegendMarketplaceTelemetryHelper.js';
+import { useIsPhoneLayout } from '@finos/legend-art';
+import { EntitlementsCardList } from './EntitlementsCardList.js';
 
 const AssigneesCellRenderer = observer(
   (props: {
@@ -124,6 +128,7 @@ export const EntitlementsPendingContractsDashboard = observer(
     const tokenRef = useRef(auth.user?.access_token);
     tokenRef.current = auth.user?.access_token;
     const getDataProductUrl = useGetDataProductUrl();
+    const isPhoneLayout = useIsPhoneLayout();
 
     const myPendingContracts = useMemo(
       () =>
@@ -253,6 +258,10 @@ export const EntitlementsPendingContractsDashboard = observer(
       pendingDataRequests,
     ]);
 
+    const loading =
+      dashboardState.fetchingContractsForUserState.isInProgress ||
+      dashboardState.fetchingDataRequestsCreatedByUserState.isInProgress;
+
     return (
       <Box className="marketplace-lakehouse-entitlements__pending-contracts">
         <FormGroup className="marketplace-lakehouse-entitlements__pending-contracts__action-btns">
@@ -286,26 +295,60 @@ export const EntitlementsPendingContractsDashboard = observer(
             className="marketplace-lakehouse-entitlements__pending-contracts__action-btn"
           />
         </FormGroup>
-        <Box className="marketplace-lakehouse-entitlements__pending-contracts__grid ag-theme-balham">
-          <DataGrid
-            rowData={gridRowData}
-            onRowDataUpdated={(params) => {
-              params.api.refreshCells({ force: true });
-            }}
-            suppressFieldDotNotation={true}
-            suppressContextMenu={false}
-            columnDefs={colDefs}
-            onCellClicked={(event) => event.data && setSelectedRow(event.data)}
-            defaultColDef={ENTITLEMENTS_DEFAULT_COL_DEF}
-            rowHeight={45}
-            overlayNoRowsTemplate="You have no pending contracts or data requests"
-            loading={
-              dashboardState.fetchingContractsForUserState.isInProgress ||
-              dashboardState.fetchingDataRequestsCreatedByUserState.isInProgress
+        {isPhoneLayout ? (
+          <EntitlementsCardList
+            label="My Pending Requests"
+            cards={getEntitlementsRowCards(
+              gridRowData,
+              dashboardState,
+              (row) => [
+                {
+                  label: EntitlementsColumnHeader.STATE,
+                  value: getPendingRowState(row),
+                },
+                {
+                  label: EntitlementsColumnHeader.ASSIGNEES,
+                  value: (
+                    <AssigneesCellRenderer
+                      row={row}
+                      entitlementsStore={
+                        dashboardState.lakehouseEntitlementsStore
+                      }
+                    />
+                  ),
+                },
+              ],
+            )}
+            loading={loading}
+            loadingMessage="Loading"
+            emptyMessage="You have no pending contracts or data requests"
+            onOpen={(id) =>
+              setSelectedRow(
+                gridRowData.find((row) => getEntitlementsRowId(row) === id),
+              )
             }
-            overlayLoadingTemplate="Loading"
           />
-        </Box>
+        ) : (
+          <Box className="marketplace-lakehouse-entitlements__pending-contracts__grid ag-theme-balham">
+            <DataGrid
+              rowData={gridRowData}
+              onRowDataUpdated={(params) => {
+                params.api.refreshCells({ force: true });
+              }}
+              suppressFieldDotNotation={true}
+              suppressContextMenu={false}
+              columnDefs={colDefs}
+              onCellClicked={(event) =>
+                event.data && setSelectedRow(event.data)
+              }
+              defaultColDef={ENTITLEMENTS_DEFAULT_COL_DEF}
+              rowHeight={45}
+              overlayNoRowsTemplate="You have no pending contracts or data requests"
+              loading={loading}
+              overlayLoadingTemplate="Loading"
+            />
+          </Box>
+        )}
         {selectedRow !== undefined && selectedViewerState !== undefined && (
           <DataAccessRequestViewer
             open={true}
