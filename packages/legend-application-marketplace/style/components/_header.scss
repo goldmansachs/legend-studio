@@ -103,6 +103,11 @@
   &__menu__icon {
     color: var(--color-black);
 
+    @include responsiveDown(md) {
+      min-width: 4.4rem;
+      min-height: 4.4rem;
+    }
+
     svg {
       font-size: 2.7rem;
     }
