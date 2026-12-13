@@ -122,4 +122,5 @@ export enum LEGEND_MARKETPLACE_APP_EVENT {
   CLICK_ENTITLEMENTS_TAB = 'marketplace.click.entitlements.tab',
   TOGGLE_SHOW_REQUESTS_FOR_OTHERS = 'marketplace.toggle.show-requests-for-others',
   ACTION_SINGLE_TASK = 'marketplace.action.single-task',
+  SIGN_OUT_REDIRECT_FAILURE = 'marketplace.sign-out.redirect.failure',
 }

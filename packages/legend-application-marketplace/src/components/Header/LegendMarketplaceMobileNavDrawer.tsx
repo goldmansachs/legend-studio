@@ -24,9 +24,13 @@ import {
   ListItemButton,
   ListItemText,
 } from '@mui/material';
+import { type AuthContextProps, useAuth } from 'react-oidc-context';
 import { CloseIcon } from '@finos/legend-art';
 import { matchPath } from '@finos/legend-application/browser';
+import { assertErrorThrown, LogEvent } from '@finos/legend-shared';
+import type { LegendMarketplaceApplicationStore } from '../../stores/LegendMarketplaceBaseStore.js';
 import { useLegendMarketplaceBaseStore } from '../../application/providers/LegendMarketplaceFrameworkProvider.js';
+import { LEGEND_MARKETPLACE_APP_EVENT } from '../../__lib__/LegendMarketplaceAppEvent.js';
 import { LEGEND_MARKETPLACE_ROUTE_PATTERN } from '../../__lib__/LegendMarketplaceNavigation.js';
 import { LEGEND_MARKETPLACE_TEST_ID } from '../../__lib__/LegendMarketplaceTesting.js';
 import { toggleMarketplaceColorTheme } from '../../__lib__/LegendMarketplaceColorTheme.js';
@@ -42,6 +46,30 @@ const FEEDBACK_HIDDEN_ROUTES = [
   LEGEND_MARKETPLACE_ROUTE_PATTERN.LEGACY_DATA_PRODUCT,
 ];
 
+/**
+ * Ends the identity provider session. A successful `signoutRedirect` never settles,
+ * and react-oidc-context resolves it on failure, so returning means sign out locally.
+ */
+const signOut = async (
+  auth: AuthContextProps,
+  applicationStore: LegendMarketplaceApplicationStore,
+): Promise<void> => {
+  applicationStore.setAccessToken(undefined);
+  try {
+    await auth.signoutRedirect();
+  } catch (error) {
+    assertErrorThrown(error);
+  }
+  applicationStore.logService.warn(
+    LogEvent.create(LEGEND_MARKETPLACE_APP_EVENT.SIGN_OUT_REDIRECT_FAILURE),
+    'Identity provider sign out is unavailable, signing out locally',
+  );
+  await auth.removeUser();
+  applicationStore.navigationService.navigator.goToLocation(
+    LEGEND_MARKETPLACE_ROUTE_PATTERN.HOME_PAGE,
+  );
+};
+
 export const LegendMarketplaceMobileNavDrawer = observer(
   (props: {
     id: string;
@@ -53,6 +81,7 @@ export const LegendMarketplaceMobileNavDrawer = observer(
 
     const marketplaceBaseStore = useLegendMarketplaceBaseStore();
     const applicationStore = marketplaceBaseStore.applicationStore;
+    const auth = useAuth();
     const titleId = useId();
 
     const isDarkMode =
@@ -143,6 +172,20 @@ export const LegendMarketplaceMobileNavDrawer = observer(
               }}
             >
               <ListItemText primary="Send feedback" />
+            </ListItemButton>
+          )}
+          {auth.isAuthenticated && (
+            <ListItemButton
+              className="legend-marketplace-mobile-nav-drawer__item"
+              onClick={() => {
+                onClose();
+                signOut(auth, applicationStore).catch(
+                  applicationStore.alertUnhandledError,
+                );
+              }}
+              data-testid={LEGEND_MARKETPLACE_TEST_ID.SIGN_OUT_BUTTON}
+            >
+              <ListItemText primary="Sign out" />
             </ListItemButton>
           )}
         </List>

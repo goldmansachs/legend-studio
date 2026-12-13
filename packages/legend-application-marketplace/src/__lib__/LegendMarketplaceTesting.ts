@@ -18,4 +18,5 @@ export enum LEGEND_MARKETPLACE_TEST_ID {
   HEADER = 'legend-marketplace-header',
   HEADER_MENU_BUTTON = 'legend-marketplace-header-menu-button',
   MOBILE_NAV_DRAWER = 'legend-marketplace-mobile-nav-drawer',
+  SIGN_OUT_BUTTON = 'legend-marketplace-sign-out-button',
 }
