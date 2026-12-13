@@ -15,7 +15,7 @@
  */
 
 import { afterEach, describe, expect, jest, test } from '@jest/globals';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { LegendStyleProvider } from '@finos/legend-art';
 import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { TerminalResult } from '@finos/legend-server-marketplace';
@@ -187,6 +187,7 @@ describe('OwnedTerminalDetailModal', () => {
 
   describe('phone layout', () => {
     afterEach(() => {
+      cleanup();
       setViewportWidth(1024);
     });
 
