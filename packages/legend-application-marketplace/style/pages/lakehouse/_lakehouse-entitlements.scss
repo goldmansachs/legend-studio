@@ -20,11 +20,11 @@
 $-phone-action-bar-button-size: 48px;
 
 /// On phones, moves an action bar below its flex column's content and sticks it
-/// to the screen edge, over the home indicator inset that `.app` pads.
+/// to the screen edge, its padding keeping the buttons above the home indicator.
 @mixin -phoneStickyActionBar {
   @include responsiveDown(sm) {
     position: sticky;
-    bottom: calc(-1 * env(safe-area-inset-bottom));
+    bottom: 0;
     z-index: 1;
     order: 1;
     margin: 0;
