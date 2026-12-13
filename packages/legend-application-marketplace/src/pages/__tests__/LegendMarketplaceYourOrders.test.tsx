@@ -24,6 +24,7 @@ import {
 } from '@jest/globals';
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -426,6 +427,7 @@ describe('LegendMarketplaceYourOrders - progress tracker RPM details', () => {
 
 describe('LegendMarketplaceYourOrders - phone layout', () => {
   afterEach(() => {
+    cleanup();
     setViewportWidth(1024);
   });
 
