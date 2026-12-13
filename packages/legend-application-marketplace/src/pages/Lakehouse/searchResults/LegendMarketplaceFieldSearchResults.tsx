@@ -42,6 +42,7 @@ import {
   withLegendMarketplaceFieldSearchResultsStore,
 } from '../../../application/providers/LegendMarketplaceFieldSearchResultsStoreProvider.js';
 import { FieldSearchFiltersPanel } from '../../../components/FieldSearchFiltersPanel/FieldSearchFiltersPanel.js';
+import { ResponsiveFiltersLayout } from '../../../components/ResponsiveFiltersLayout/ResponsiveFiltersLayout.js';
 import { FieldSearchResultListRow } from '../../../components/MarketplaceCard/FieldSearchResultListItem.js';
 import { LegendMarketplaceOptionSelector } from '../../../components/OptionSelector/LegendMarketplaceOptionSelector.js';
 import {
@@ -437,25 +438,25 @@ const LegendMarketplaceFieldSearchResultsPage = observer(() => {
         maxWidth="xxxl"
         className="marketplace-lakehouse-search-results__results-container"
       >
-        <div className="marketplace-lakehouse-search-results__results-layout">
-          <div className="marketplace-lakehouse-search-results__sidebar">
+        <ResponsiveFiltersLayout
+          filters={
             <FieldSearchFiltersPanel
               store={fieldSearchResultsStore}
               onToggleProductType={handleToggleProductType}
               onClearFilters={handleClearFilters}
             />
-          </div>
-          <div className="marketplace-lakehouse-search-results__main-content">
-            <FieldSearchResultsContent
-              fieldSearchResultsStore={fieldSearchResultsStore}
-              handlePageChange={handlePageChange}
-              handleItemsPerPageChange={handleItemsPerPageChange}
-              handleToggleExpandRow={handleToggleExpandRow}
-              handleOpenDataProduct={handleOpenDataProduct}
-              handleOpenDatasetInQuery={handleOpenDatasetInQuery}
-            />
-          </div>
-        </div>
+          }
+          hasActiveFilters={fieldSearchResultsStore.hasActiveFilters}
+        >
+          <FieldSearchResultsContent
+            fieldSearchResultsStore={fieldSearchResultsStore}
+            handlePageChange={handlePageChange}
+            handleItemsPerPageChange={handleItemsPerPageChange}
+            handleToggleExpandRow={handleToggleExpandRow}
+            handleOpenDataProduct={handleOpenDataProduct}
+            handleOpenDatasetInQuery={handleOpenDatasetInQuery}
+          />
+        </ResponsiveFiltersLayout>
       </Container>
     </LegendMarketplacePage>
   );

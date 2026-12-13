@@ -36,6 +36,7 @@ import {
 } from '../../components/__test-utils__/LegendMarketplaceStoreTestUtils.js';
 import { guaranteeNonNullable, type PlainObject } from '@finos/legend-shared';
 import { createSpy } from '@finos/legend-shared/test';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   mockLakehouseAccessFilteredSearchResultResponse,
   mockLakehouseAccessSearchResultResponse,
@@ -77,12 +78,14 @@ const setupTestComponent = async (
   query: string | undefined,
   dataProductEnv: 'prod' | 'prod-par' | 'dev' = 'prod',
   searchResponse: PlainObject<DataProductSearchResponse> = mockLakehouseAccessSearchResultResponse,
+  enableResponsiveLayout?: boolean,
   // Open this URL instead, and read search params from the URL the page actually ends
   // up on, rather than from the mock (e.g. to check what a redirect preserves).
   fromRoute?: string,
 ) => {
   const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore({
     dataProductEnv,
+    enableResponsiveLayout,
   });
   if (fromRoute) {
     const { useSearchParams: actualUseSearchParams } = jest.requireActual<{
@@ -216,6 +219,7 @@ describe('MarketplaceLakehouseAccessSearchResults', () => {
       undefined,
       'prod',
       mockLakehouseAccessSearchResultResponse,
+      undefined,
       '/lakehouseAccess/results?query=orders',
     );
 
@@ -504,6 +508,52 @@ describe('MarketplaceLakehouseAccessSearchResults', () => {
 
       expect(within(internalRow as HTMLElement).getByText('3')).toBeDefined();
       expect(within(externalRow as HTMLElement).getByText('2')).toBeDefined();
+    });
+  });
+
+  describe('Responsive layout', () => {
+    afterEach(() => {
+      act(() => setViewportWidth(1024));
+    });
+
+    test('applies a deployment ID from the filters sheet on a phone', async () => {
+      setViewportWidth(375);
+      const { MOCK__baseStore } = await setupTestComponent(
+        'data',
+        'prod',
+        mockLakehouseAccessSearchResultResponse,
+        true,
+      );
+
+      await screen.findByText('2 Products');
+
+      expect(
+        document.querySelector(
+          '.marketplace-lakehouse-search-results__sidebar',
+        ),
+      ).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
+      const sheet = await screen.findByRole('dialog', { name: 'Filters' });
+      jest
+        .mocked(MOCK__baseStore.marketplaceServerClient.lakehouseAccessSearch)
+        .mockClear();
+
+      const deploymentInput = within(sheet).getByLabelText('Deployment ID');
+      await act(async () => {
+        fireEvent.change(deploymentInput, { target: { value: '12345' } });
+        fireEvent.keyDown(deploymentInput, { key: 'Enter' });
+        await flushMicrotasks();
+      });
+
+      expect(
+        MOCK__baseStore.marketplaceServerClient.lakehouseAccessSearch,
+      ).toHaveBeenCalledWith(
+        'data',
+        expect.anything(),
+        expect.objectContaining({
+          searchFilters: ['deployment_id=12345'],
+        }),
+      );
     });
   });
 

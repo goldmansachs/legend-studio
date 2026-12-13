@@ -14,7 +14,14 @@
  * limitations under the License.
  */
 
-import { beforeEach, describe, expect, jest, test } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
 import {
   act,
   fireEvent,
@@ -29,6 +36,7 @@ import {
 } from '../../components/__test-utils__/LegendMarketplaceStoreTestUtils.js';
 import { guaranteeNonNullable, type PlainObject } from '@finos/legend-shared';
 import { createSpy } from '@finos/legend-shared/test';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { V1_EntitlementsLakehouseEnvironmentType } from '@finos/legend-graph';
 import {
   generateFieldSearchResultsRoute,
@@ -178,9 +186,11 @@ const getFilteredFieldSearchResponse = (
 const setupFieldSearchTestComponent = async (
   query: string,
   response: PlainObject<GroupedFieldSearchResponseShape> = mockFieldSearchResponse,
+  enableResponsiveLayout?: boolean,
 ) => {
   const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore({
     dataProductEnv: 'prod',
+    enableResponsiveLayout,
   });
   mockUseSearchParams.mockReturnValue([
     new URLSearchParams({ query }),
@@ -400,6 +410,42 @@ describe('MarketplaceLakehouseFieldSearchResults', () => {
     expect(screen.getAllByText('LegacyCustomerProduct').length).toBeGreaterThan(
       0,
     );
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => {
+      act(() => setViewportWidth(1024));
+    });
+
+    test('filters field results by product type from the filters sheet', async () => {
+      setViewportWidth(375);
+      await setupFieldSearchTestComponent(
+        'customer',
+        mockFieldSearchResponse,
+        true,
+      );
+
+      expect(await screen.findByText('customerId')).toBeDefined();
+      expect(
+        document.querySelector(
+          '.marketplace-lakehouse-search-results__sidebar',
+        ),
+      ).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
+      const sheet = await screen.findByRole('dialog', { name: 'Filters' });
+      fireEvent.click(within(sheet).getByText('Legacy'));
+      fireEvent.click(
+        within(sheet).getByRole('button', { name: 'Show results' }),
+      );
+
+      await waitFor(() => {
+        expect(screen.queryByText('customerId')).toBeNull();
+      });
+      expect(screen.getByText('legacyStatus')).toBeDefined();
+      expect(
+        screen.getByRole('button', { name: 'Filters (applied)' }),
+      ).toBeDefined();
+    });
   });
 
   test('shows empty state when field search returns no results', async () => {

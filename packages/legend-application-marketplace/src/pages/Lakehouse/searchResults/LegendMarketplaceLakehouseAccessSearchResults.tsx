@@ -53,6 +53,7 @@ import {
 import { LakehouseAccessSearchFiltersPanel } from '../../../components/LakehouseAccessSearchFiltersPanel/LakehouseAccessSearchFiltersPanel.js';
 import { SearchResultsCardGrid } from '../../../components/SearchResultsCardGrid/SearchResultsCardGrid.js';
 import { SearchResultsSortControls } from '../../../components/SearchResultsSortControls/SearchResultsSortControls.js';
+import { ResponsiveFiltersLayout } from '../../../components/ResponsiveFiltersLayout/ResponsiveFiltersLayout.js';
 import { DEPLOYMENT_ID_ABBREVIATION } from '../../../components/LakehouseProductCard/LakehouseProductIds.js';
 
 export const LegendMarketplaceLakehouseAccessSearchResults =
@@ -301,57 +302,57 @@ export const LegendMarketplaceLakehouseAccessSearchResults =
             maxWidth="xxxl"
             className="marketplace-lakehouse-search-results__results-container"
           >
-            <div className="marketplace-lakehouse-search-results__results-layout">
-              <div className="marketplace-lakehouse-search-results__sidebar">
+            <ResponsiveFiltersLayout
+              filters={
                 <LakehouseAccessSearchFiltersPanel
                   store={searchResultsStore}
                   onFiltersChanged={runSearch}
                 />
-              </div>
-              <div className="marketplace-lakehouse-search-results__main-content">
-                <TimedInfoBanner className="marketplace-lakehouse-search-results__intro-banner">
-                  {LAKEHOUSE_ACCESS_TAB_INTRO_BANNER_TEXT}
-                </TimedInfoBanner>
-                {deploymentIdFilterOffer !== undefined && (
-                  <div className="marketplace-lakehouse-search-results__did-offer">
-                    <button
-                      type="button"
-                      className="marketplace-lakehouse-search-results__did-offer__btn"
-                      onClick={handleFilterOnDeploymentId}
-                    >
-                      <FilterIcon />
-                      {`Filter on ${DEPLOYMENT_ID_ABBREVIATION} ${deploymentIdFilterOffer}`}
-                    </button>
-                  </div>
-                )}
-                <SearchResultsCardGrid
-                  isLoading={isLoadingDataProducts}
-                  totalItems={searchResultsStore.totalItems}
-                  viewMode={searchResultsStore.viewMode}
-                  products={searchResultsStore.filterSortProducts}
-                  onProductCardClick={handleProductCardClick}
-                  canShowAll={
-                    !searchResultsStore.showAllProducts &&
-                    // with no results there is nothing to be "on the last page" of,
-                    // and the backend may not report filtered products, so offer
-                    // "show all" regardless
-                    (searchResultsStore.totalItems === 0 ||
-                      (searchResultsStore.isOnLastPage &&
-                        searchResultsStore.hasFilteredDataProducts))
-                  }
-                  isShowingAll={searchResultsStore.showAllProducts}
-                  onShowAllProducts={handleShowAllProducts}
-                  itemsPerPage={searchResultsStore.itemsPerPage}
-                  page={searchResultsStore.page}
-                  onPageChange={handlePageChange}
-                  onItemsPerPageChange={handleItemsPerPageChange}
-                  productIds={{
-                    searchQuery: searchResultsStore.searchQuery,
-                    page: LEGEND_MARKETPLACE_PAGE.LAKEHOUSE_ACCESS_PAGE,
-                  }}
-                />
-              </div>
-            </div>
+              }
+              hasActiveFilters={searchResultsStore.hasActiveFilters}
+            >
+              <TimedInfoBanner className="marketplace-lakehouse-search-results__intro-banner">
+                {LAKEHOUSE_ACCESS_TAB_INTRO_BANNER_TEXT}
+              </TimedInfoBanner>
+              {deploymentIdFilterOffer !== undefined && (
+                <div className="marketplace-lakehouse-search-results__did-offer">
+                  <button
+                    type="button"
+                    className="marketplace-lakehouse-search-results__did-offer__btn"
+                    onClick={handleFilterOnDeploymentId}
+                  >
+                    <FilterIcon />
+                    {`Filter on ${DEPLOYMENT_ID_ABBREVIATION} ${deploymentIdFilterOffer}`}
+                  </button>
+                </div>
+              )}
+              <SearchResultsCardGrid
+                isLoading={isLoadingDataProducts}
+                totalItems={searchResultsStore.totalItems}
+                viewMode={searchResultsStore.viewMode}
+                products={searchResultsStore.filterSortProducts}
+                onProductCardClick={handleProductCardClick}
+                canShowAll={
+                  !searchResultsStore.showAllProducts &&
+                  // with no results there is nothing to be "on the last page" of,
+                  // and the backend may not report filtered products, so offer
+                  // "show all" regardless
+                  (searchResultsStore.totalItems === 0 ||
+                    (searchResultsStore.isOnLastPage &&
+                      searchResultsStore.hasFilteredDataProducts))
+                }
+                isShowingAll={searchResultsStore.showAllProducts}
+                onShowAllProducts={handleShowAllProducts}
+                itemsPerPage={searchResultsStore.itemsPerPage}
+                page={searchResultsStore.page}
+                onPageChange={handlePageChange}
+                onItemsPerPageChange={handleItemsPerPageChange}
+                productIds={{
+                  searchQuery: searchResultsStore.searchQuery,
+                  page: LEGEND_MARKETPLACE_PAGE.LAKEHOUSE_ACCESS_PAGE,
+                }}
+              />
+            </ResponsiveFiltersLayout>
           </Container>
         </LegendMarketplacePage>
       );

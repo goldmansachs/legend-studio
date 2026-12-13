@@ -32,6 +32,7 @@ import { LegendMarketplaceOptionSelector } from '../../components/OptionSelector
 import { LegendMarketplaceMcpServerCard } from '../../components/CatalogCard/LegendMarketplaceMcpServerCard.js';
 import { LegendMarketplaceAgentCard } from '../../components/CatalogCard/LegendMarketplaceAgentCard.js';
 import { IntelligenceFiltersPanel } from '../../components/IntelligenceFiltersPanel/IntelligenceFiltersPanel.js';
+import { ResponsiveFiltersLayout } from '../../components/ResponsiveFiltersLayout/ResponsiveFiltersLayout.js';
 import { PaginationControls } from '../../components/Pagination/PaginationControls.js';
 import { MarketplaceCardGrid } from '../../components/MarketplaceCardGrid/MarketplaceCardGrid.js';
 import {
@@ -447,43 +448,41 @@ const IntelligenceCatalogView = observer(
           maxWidth="xxxl"
           className="marketplace-lakehouse-search-results__results-container"
         >
-          <div className="marketplace-lakehouse-search-results__results-layout">
-            {showFilters && (
-              <div className="marketplace-lakehouse-search-results__sidebar">
+          <ResponsiveFiltersLayout
+            filters={
+              showFilters ? (
                 <IntelligenceFiltersPanel store={intelligenceCatalogStore} />
-              </div>
-            )}
-            <div className="marketplace-lakehouse-search-results__main-content">
-              <IntelligenceCatalogResults
-                intelligenceCatalogStore={intelligenceCatalogStore}
-                onSelectAgent={onSelectAgent}
-                onRetryFetchMcpServers={handleRetryFetchMcpServers}
+              ) : undefined
+            }
+            hasActiveFilters={intelligenceCatalogStore.vendorFilters.length > 0}
+          >
+            <IntelligenceCatalogResults
+              intelligenceCatalogStore={intelligenceCatalogStore}
+              onSelectAgent={onSelectAgent}
+              onRetryFetchMcpServers={handleRetryFetchMcpServers}
+            />
+            {isMcpsOnly && (
+              <PaginationControls
+                totalItems={intelligenceCatalogStore.filteredMcpServers.length}
+                itemsPerPage={intelligenceCatalogStore.itemsPerPage}
+                page={intelligenceCatalogStore.page}
+                onPageChange={(page): void => {
+                  LegendMarketplaceTelemetryHelper.logEvent_ChangeIntelligenceCatalogPage(
+                    applicationStore.telemetryService,
+                    page,
+                  );
+                  intelligenceCatalogStore.setPage(page);
+                }}
+                onItemsPerPageChange={(itemsPerPage): void => {
+                  LegendMarketplaceTelemetryHelper.logEvent_ChangeIntelligenceCatalogPageSize(
+                    applicationStore.telemetryService,
+                    itemsPerPage,
+                  );
+                  intelligenceCatalogStore.setItemsPerPage(itemsPerPage);
+                }}
               />
-              {isMcpsOnly && (
-                <PaginationControls
-                  totalItems={
-                    intelligenceCatalogStore.filteredMcpServers.length
-                  }
-                  itemsPerPage={intelligenceCatalogStore.itemsPerPage}
-                  page={intelligenceCatalogStore.page}
-                  onPageChange={(page): void => {
-                    LegendMarketplaceTelemetryHelper.logEvent_ChangeIntelligenceCatalogPage(
-                      applicationStore.telemetryService,
-                      page,
-                    );
-                    intelligenceCatalogStore.setPage(page);
-                  }}
-                  onItemsPerPageChange={(itemsPerPage): void => {
-                    LegendMarketplaceTelemetryHelper.logEvent_ChangeIntelligenceCatalogPageSize(
-                      applicationStore.telemetryService,
-                      itemsPerPage,
-                    );
-                    intelligenceCatalogStore.setItemsPerPage(itemsPerPage);
-                  }}
-                />
-              )}
-            </div>
-          </div>
+            )}
+          </ResponsiveFiltersLayout>
         </Container>
       </>
     );

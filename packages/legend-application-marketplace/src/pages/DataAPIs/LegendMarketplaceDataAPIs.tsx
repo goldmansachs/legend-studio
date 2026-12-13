@@ -56,6 +56,7 @@ import { LegendServiceTreeView } from '../../components/LegendServiceCard/Legend
 import { PaginationControls } from '../../components/Pagination/PaginationControls.js';
 import { MarketplaceCardGrid } from '../../components/MarketplaceCardGrid/MarketplaceCardGrid.js';
 import { DataAPIsFiltersPanel } from '../../components/DataAPIsFiltersPanel/DataAPIsFiltersPanel.js';
+import { ResponsiveFiltersLayout } from '../../components/ResponsiveFiltersLayout/ResponsiveFiltersLayout.js';
 import { useSearchParams } from '@finos/legend-application/browser';
 import { LEGEND_MARKETPLACE_DATA_APIS_QUERY_PARAM_TOKEN } from '../../__lib__/LegendMarketplaceNavigation.js';
 import { LegendMarketplaceSearchBar } from '../../components/SearchBar/LegendMarketplaceSearchBar.js';
@@ -423,65 +424,63 @@ export const LegendMarketplaceDataAPIs = withLegendMarketplaceDataAPIsStore(
           maxWidth="xxxl"
           className="marketplace-lakehouse-search-results__results-container"
         >
-          <div className="marketplace-lakehouse-search-results__results-layout">
-            <div className="marketplace-lakehouse-search-results__sidebar">
-              <DataAPIsFiltersPanel store={dataAPIsStore} />
-            </div>
-            <div className="marketplace-lakehouse-search-results__main-content">
-              {dataAPIsStore.serviceCardStates.length > 0 &&
-              dataAPIsStore.totalFilteredCount === 0 ? (
-                <div className="marketplace-lakehouse-search-results__empty-state">
-                  <Typography
-                    variant="h5"
-                    className="marketplace-lakehouse-search-results__empty-state__title"
-                  >
-                    No results found
-                  </Typography>
-                  <Typography
-                    variant="body1"
-                    className="marketplace-lakehouse-search-results__empty-state__message"
-                  >
-                    We couldn&apos;t find any Services matching your search. Try
-                    adjusting your search terms or clearing filters.
-                  </Typography>
-                </div>
-              ) : (
-                <>
-                  {dataAPIsStore.treeScopePath && (
-                    <div className="marketplace-data-apis__scope-bar">
-                      <span>
-                        Showing only <b>{dataAPIsStore.treeScopePath}</b>
-                      </span>
-                      <button
-                        className="marketplace-data-apis__scope-bar-btn"
-                        onClick={clearGroupScope}
-                      >
-                        Show all services
-                      </button>
-                    </div>
-                  )}
-                  <div
-                    key={viewMode}
-                    className="marketplace-data-apis__view-content"
-                  >
-                    {renderServiceView()}
+          <ResponsiveFiltersLayout
+            filters={<DataAPIsFiltersPanel store={dataAPIsStore} />}
+            hasActiveFilters={dataAPIsStore.hasActiveFilters}
+          >
+            {dataAPIsStore.serviceCardStates.length > 0 &&
+            dataAPIsStore.totalFilteredCount === 0 ? (
+              <div className="marketplace-lakehouse-search-results__empty-state">
+                <Typography
+                  variant="h5"
+                  className="marketplace-lakehouse-search-results__empty-state__title"
+                >
+                  No results found
+                </Typography>
+                <Typography
+                  variant="body1"
+                  className="marketplace-lakehouse-search-results__empty-state__message"
+                >
+                  We couldn&apos;t find any Services matching your search. Try
+                  adjusting your search terms or clearing filters.
+                </Typography>
+              </div>
+            ) : (
+              <>
+                {dataAPIsStore.treeScopePath && (
+                  <div className="marketplace-data-apis__scope-bar">
+                    <span>
+                      Showing only <b>{dataAPIsStore.treeScopePath}</b>
+                    </span>
+                    <button
+                      className="marketplace-data-apis__scope-bar-btn"
+                      onClick={clearGroupScope}
+                    >
+                      Show all services
+                    </button>
                   </div>
-                  {viewMode !== ServicesViewMode.GRID &&
-                    viewMode !== ServicesViewMode.TREE && (
-                      <PaginationControls
-                        totalItems={dataAPIsStore.totalFilteredCount}
-                        itemsPerPage={dataAPIsStore.itemsPerPage}
-                        page={dataAPIsStore.page}
-                        onPageChange={handlePageChange}
-                        onItemsPerPageChange={handleItemsPerPageChange}
-                        disabled={dataAPIsStore.isLoading}
-                        pageSizeOptions={[12, 25, 50, 100]}
-                      />
-                    )}
-                </>
-              )}
-            </div>
-          </div>
+                )}
+                <div
+                  key={viewMode}
+                  className="marketplace-data-apis__view-content"
+                >
+                  {renderServiceView()}
+                </div>
+                {viewMode !== ServicesViewMode.GRID &&
+                  viewMode !== ServicesViewMode.TREE && (
+                    <PaginationControls
+                      totalItems={dataAPIsStore.totalFilteredCount}
+                      itemsPerPage={dataAPIsStore.itemsPerPage}
+                      page={dataAPIsStore.page}
+                      onPageChange={handlePageChange}
+                      onItemsPerPageChange={handleItemsPerPageChange}
+                      disabled={dataAPIsStore.isLoading}
+                      pageSizeOptions={[12, 25, 50, 100]}
+                    />
+                  )}
+              </>
+            )}
+          </ResponsiveFiltersLayout>
         </Container>
       </LegendMarketplacePage>
     );

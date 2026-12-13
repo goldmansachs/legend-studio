@@ -14,8 +14,21 @@
  * limitations under the License.
  */
 
-import { beforeEach, describe, expect, jest, test } from '@jest/globals';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { useSearchParams } from '@finos/legend-application/browser';
 import {
   TEST__provideMockLegendMarketplaceBaseStore,
@@ -23,6 +36,7 @@ import {
 } from '../../components/__test-utils__/LegendMarketplaceStoreTestUtils.js';
 import type { LegendMarketplaceBaseStore } from '../../stores/LegendMarketplaceBaseStore.js';
 import { createSpy } from '@finos/legend-shared/test';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { mockServices } from '../../components/__test-utils__/TEST_DATA__DataAPIs.js';
 import { ServiceDetail } from '@finos/legend-graph';
 import { ServicesViewMode } from '../../stores/dataAPIs/LegendMarketplaceDataAPIsStore.js';
@@ -52,8 +66,11 @@ const DATA_APIS_ROUTE = '/data-apis';
 const setupTestComponent = async (
   initialQuery?: string,
   preRenderSetup?: (baseStore: LegendMarketplaceBaseStore) => void,
+  enableResponsiveLayout?: boolean,
 ) => {
-  const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore();
+  const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore({
+    enableResponsiveLayout,
+  });
 
   mockUseSearchParams.mockReturnValue([
     new URLSearchParams(initialQuery ? { query: initialQuery } : {}),
@@ -408,6 +425,26 @@ describe('LegendMarketplaceDataAPIs', () => {
       const filtersPanelHeaders = screen.getAllByText('Filters');
       expect(filtersPanelHeaders.length).toBeGreaterThan(0);
       expect(screen.getByText('Owner')).toBeDefined();
+    });
+
+    describe('on a phone', () => {
+      afterEach(() => {
+        act(() => setViewportWidth(1024));
+      });
+
+      test('opens the filters in a sheet instead of the sidebar', async () => {
+        setViewportWidth(375);
+        await setupTestComponent(undefined, undefined, true);
+
+        expect(
+          document.querySelector(
+            '.marketplace-lakehouse-search-results__sidebar',
+          ),
+        ).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
+        const sheet = await screen.findByRole('dialog', { name: 'Filters' });
+        expect(within(sheet).getByText('Owner')).toBeDefined();
+      });
     });
   });
 
