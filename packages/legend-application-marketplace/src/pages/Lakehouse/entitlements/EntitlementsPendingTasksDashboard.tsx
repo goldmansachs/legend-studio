@@ -604,6 +604,9 @@ export const EntitlementsPendingTasksDashboard = observer(
           ) => (
             <PendingTaskTargetUserRenderer
               task={params.data}
+              contract={pendingTaskContracts.find(
+                (c) => c.guid === params.data?.accessRequestId,
+              )}
               dashboardState={dashboardState}
             />
           ),

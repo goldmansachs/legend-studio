@@ -233,70 +233,59 @@ export const getAccessRequestBusinessJustification = (
  * A pending task's own target user, else its contract's stringified consumer
  * scope: each task of a bulk contract pertains to a single candidate.
  */
-export const getPendingTaskTargetUser = (
+const getPendingTaskTargetUserId = (
   task: V1_PendingTaskRecord | undefined,
   contract: V1_LiteAccessRequest | undefined,
   plugins: DataProductDataAccess_LegendApplicationPlugin_Extension[],
-): string => {
+): string | undefined => {
   if (task?.consumer) {
     return task.consumer;
   }
   return contract
     ? stringifyOrganizationalScope(contract.consumer, plugins)
-    : UNKNOWN;
+    : undefined;
 };
 
+export const getPendingTaskTargetUser = (
+  task: V1_PendingTaskRecord | undefined,
+  contract: V1_LiteAccessRequest | undefined,
+  plugins: DataProductDataAccess_LegendApplicationPlugin_Extension[],
+): string => getPendingTaskTargetUserId(task, contract, plugins) ?? UNKNOWN;
+
 /**
- * A pending task's target user, shared by the approvals grid and its cards.
+ * A pending task's target user, shared by the approvals grid and its cards; a
+ * consumer scope that a plugin renders, such as an org node, is not a user id.
  */
-export const PendingTaskTargetUserRenderer = observer(
-  (props: {
-    task: V1_PendingTaskRecord | undefined;
-    dashboardState: EntitlementsDashboardState;
-  }): React.ReactNode => {
-    const { task, dashboardState } = props;
-    const marketplaceBaseStore = useLegendMarketplaceBaseStore();
-    const pendingTaskContracts = dashboardState.pendingTaskContracts;
-    // If the row's consumer is an organizational scope a plugin renders
-    // specially (e.g. an RMS node link), show that — such scopes are not
-    // user ids (the `consumer` string holds their flattened node code).
-    const plugins =
-      dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins();
-    const contractId = task?.accessRequestId;
-    const consumerScope = pendingTaskContracts.find(
-      (c) => c.guid === contractId,
-    )?.consumer;
-    const orgRendered = consumerScope
-      ? renderPluginOrganizationalScope(consumerScope, plugins)
-      : undefined;
-    if (orgRendered !== undefined) {
-      return <>{orgRendered}</>;
-    }
-    // Otherwise prefer the task's own target user: for a bulk contract
-    // covering many candidates, each task pertains to a single candidate,
-    // and the parent contract's consumer scope is not representative of
-    // this specific task. Fall back to the stringified consumer scope.
-    let userId = task?.consumer;
-    if (!userId) {
-      userId = consumerScope
-        ? stringifyOrganizationalScope(consumerScope, plugins)
-        : undefined;
-    }
-    return userId ? (
-      <UserRenderer
-        userId={userId}
-        applicationStore={marketplaceBaseStore.applicationStore}
-        userSearchService={marketplaceBaseStore.userSearchService}
-        options={{
-          disableOnClick: true,
-          className: 'marketplace-lakehouse-entitlements__grid__user-display',
-        }}
-      />
-    ) : (
-      <>Unknown</>
-    );
-  },
-);
+export const PendingTaskTargetUserRenderer = (props: {
+  task: V1_PendingTaskRecord | undefined;
+  contract: V1_LiteAccessRequest | undefined;
+  dashboardState: EntitlementsDashboardState;
+}): React.ReactNode => {
+  const { task, contract, dashboardState } = props;
+  const { applicationStore, marketplaceBaseStore } =
+    dashboardState.lakehouseEntitlementsStore;
+  const plugins = applicationStore.pluginManager.getApplicationPlugins();
+  const pluginRenderedScope = contract
+    ? renderPluginOrganizationalScope(contract.consumer, plugins)
+    : undefined;
+  if (pluginRenderedScope !== undefined) {
+    return <>{pluginRenderedScope}</>;
+  }
+  const userId = getPendingTaskTargetUserId(task, contract, plugins);
+  return userId ? (
+    <UserRenderer
+      userId={userId}
+      applicationStore={applicationStore}
+      userSearchService={marketplaceBaseStore.userSearchService}
+      options={{
+        disableOnClick: true,
+        className: 'marketplace-lakehouse-entitlements__grid__user-display',
+      }}
+    />
+  ) : (
+    <>{UNKNOWN}</>
+  );
+};
 
 export const getCommonEntitlementsColDefs = (
   dashboardState: EntitlementsDashboardState,
