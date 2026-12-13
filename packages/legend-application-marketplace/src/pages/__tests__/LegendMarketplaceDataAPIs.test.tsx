@@ -24,6 +24,7 @@ import {
 } from '@jest/globals';
 import {
   act,
+  cleanup,
   fireEvent,
   screen,
   waitFor,
@@ -777,6 +778,7 @@ describe('LegendMarketplaceDataAPIs', () => {
 
   describe('Phone layout', () => {
     afterEach(() => {
+      cleanup();
       setViewportWidth(1024);
     });
 

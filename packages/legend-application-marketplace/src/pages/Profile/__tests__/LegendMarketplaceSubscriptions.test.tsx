@@ -24,6 +24,7 @@ import {
 } from '@jest/globals';
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -193,6 +194,7 @@ const makeSubscriptionFeed = (overrides: Record<string, unknown> = {}) => ({
 
 describe('LegendMarketplaceSubscriptions - phone layout', () => {
   afterEach(() => {
+    cleanup();
     setViewportWidth(1024);
   });
 
