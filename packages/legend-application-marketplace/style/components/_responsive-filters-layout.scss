@@ -33,8 +33,9 @@
   &__sheet {
     display: flex;
     flex-direction: column;
-    max-height: 85vh;
-    max-height: 85dvh;
+    max-height: calc(85vh - var(--legend-keyboard-inset, 0px));
+    max-height: calc(85dvh - var(--legend-keyboard-inset, 0px));
+    margin-bottom: var(--legend-keyboard-inset, 0);
     padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
     border-radius: 1.6rem 1.6rem 0 0;
     background: var(--marketplace-bg-primary);
