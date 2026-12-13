@@ -24,6 +24,10 @@
   background: var(--color-white);
   padding: 0;
 
+  @include responsiveDown(md) {
+    padding-right: env(safe-area-inset-right);
+  }
+
   &__header {
     display: flex;
     align-items: center;
@@ -434,6 +438,7 @@
       transition: all 0.2s ease;
       min-width: 30px;
       min-height: 30px;
+      @include touchTarget;
 
       svg {
         width: 14px;
@@ -668,6 +673,7 @@
       min-width: 30px;
       min-height: 30px;
       flex-shrink: 0;
+      @include touchTarget;
 
       svg {
         width: 14px;
