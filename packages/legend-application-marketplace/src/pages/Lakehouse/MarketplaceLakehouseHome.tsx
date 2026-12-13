@@ -46,6 +46,7 @@ import { LEGEND_MARKETPLACE_APP_EVENT } from '../../__lib__/LegendMarketplaceApp
 import type { ProductCardState } from '../../stores/lakehouse/dataProducts/ProductCardState.js';
 import { generatePathForDataProductSearchResult } from '../../utils/SearchUtils.js';
 import { logClickingDataProductCard } from '../../utils/LogUtils.js';
+import { useOpenMarketplaceRoute } from '../../utils/MarketplaceNavigationHooks.js';
 import { LakehouseProductCard } from '../../components/LakehouseProductCard/LakehouseProductCard.js';
 import type { HomePageBannerConfig } from '../../application/LegendMarketplaceApplicationPlugin.js';
 import { LegendMarketplaceUserDataHelper } from '../../__lib__/LegendMarketplaceUserDataHelper.js';
@@ -55,6 +56,7 @@ const TRENDING_DATA_PRODUCTS = 4;
 export const MarketplaceLakehouseHome = observer(() => {
   const legendMarketplaceBaseStore = useLegendMarketplaceBaseStore();
   const applicationStore = legendMarketplaceBaseStore.applicationStore;
+  const openMarketplaceRoute = useOpenMarketplaceRoute();
   const auth = useAuth();
 
   const isDarkMode =
@@ -212,9 +214,7 @@ export const MarketplaceLakehouseHome = observer(() => {
       productCardState.searchResult,
     );
     if (path) {
-      applicationStore.navigationService.navigator.visitAddress(
-        applicationStore.navigationService.navigator.generateAddress(path),
-      );
+      openMarketplaceRoute(path);
     }
     logClickingDataProductCard(
       productCardState,

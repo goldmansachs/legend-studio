@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { describe, expect, jest, test } from '@jest/globals';
+import { afterEach, describe, expect, jest, test } from '@jest/globals';
 import {
   act,
   fireEvent,
@@ -47,6 +47,10 @@ import {
   V1_transformDataContractToLiteDatacontract,
 } from '@finos/legend-graph';
 import { createSpy } from '@finos/legend-shared/test';
+import {
+  resetViewport,
+  setViewportWidth,
+} from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { AuthProvider } from 'react-oidc-context';
 import {
   TEST__getGenericApplicationConfig,
@@ -943,6 +947,8 @@ describe('DataAccessRequestViewer', () => {
       )[] = [],
       options: {
         getTaskPageUrl?: ((id: string) => string) | undefined;
+        getDataProductUrl?: (() => string) | undefined;
+        enableResponsiveLayout?: boolean | undefined;
       } = {},
     ) => {
       const pluginManager = TEST__LegendApplicationPluginManager.create();
@@ -985,7 +991,9 @@ describe('DataAccessRequestViewer', () => {
           <AuthProvider>
             <ApplicationStoreProvider store={MOCK__applicationStore}>
               <TEST__BrowserEnvironmentProvider initialEntries={['/']}>
-                <ApplicationFrameworkProvider>
+                <ApplicationFrameworkProvider
+                  enableResponsiveLayout={options.enableResponsiveLayout}
+                >
                   <Routes>
                     <Route
                       path="*"
@@ -994,7 +1002,9 @@ describe('DataAccessRequestViewer', () => {
                           open={true}
                           onClose={jest.fn()}
                           viewerState={MOCK__permitViewerState}
-                          getDataProductUrl={() => ''}
+                          getDataProductUrl={
+                            options.getDataProductUrl ?? (() => '')
+                          }
                         />
                       }
                     />
@@ -1047,6 +1057,66 @@ describe('DataAccessRequestViewer', () => {
 
         // Should NOT show "action via eTask" since there's only one link
         expect(screen.queryByText('action via eTask')).toBeNull();
+      });
+    });
+
+    describe('opens Marketplace links in the same tab on phones', () => {
+      const PHONE_WIDTH = 375;
+      const DESKTOP_WIDTH = 1280;
+      const SAME_ORIGIN_TASK_PAGE =
+        '/lakehouse/entitlements/tasks/permit-req-1';
+      const SAME_ORIGIN_DATA_PRODUCT = '/dataProduct/deployed/EXAMPLE/1';
+
+      const setupLinks = async (viewportWidth: number) => {
+        setViewportWidth(viewportWidth);
+        await setupPermitViewerTest([createPermitMockPmTask()], {
+          getTaskPageUrl: () => SAME_ORIGIN_TASK_PAGE,
+          getDataProductUrl: () => SAME_ORIGIN_DATA_PRODUCT,
+          enableResponsiveLayout: true,
+        });
+        return {
+          taskLink: await screen.findByText('Privilege Manager Approval'),
+          eTaskLink: screen.getByText('action via eTask'),
+          dataProductLink: guaranteeNonNullable(
+            document.querySelector(`a[href="${SAME_ORIGIN_DATA_PRODUCT}"]`),
+          ),
+        };
+      };
+
+      afterEach(() => {
+        resetViewport();
+      });
+
+      test('opens the task page and the data product in this tab and keeps the eTask link in a new tab', async () => {
+        const { taskLink, eTaskLink, dataProductLink } =
+          await setupLinks(PHONE_WIDTH);
+
+        expect(taskLink.getAttribute('target')).toBeNull();
+        expect(dataProductLink.getAttribute('target')).toBeNull();
+        expect(eTaskLink.getAttribute('target')).toBe('_blank');
+      });
+
+      test('opens every link in a new tab on a desktop', async () => {
+        const { taskLink, eTaskLink, dataProductLink } =
+          await setupLinks(DESKTOP_WIDTH);
+
+        [taskLink, eTaskLink, dataProductLink].forEach((link) => {
+          expect(link.getAttribute('target')).toBe('_blank');
+          expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+        });
+      });
+
+      test('opens a task link to another origin in a new tab on a phone', async () => {
+        setViewportWidth(PHONE_WIDTH);
+        await setupPermitViewerTest([createPermitMockPmTask()], {
+          enableResponsiveLayout: true,
+        });
+
+        expect(
+          (await screen.findByText('Privilege Manager Approval')).getAttribute(
+            'target',
+          ),
+        ).toBe('_blank');
       });
     });
 

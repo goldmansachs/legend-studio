@@ -401,3 +401,25 @@ describe(unitTest('LegendMarketplaceMobileNavDrawer'), () => {
     ).toBeNull();
   });
 });
+
+describe(unitTest('LegendMarketplaceIconToolbar Admin link'), () => {
+  const openAdminLink = async (viewportWidth: number): Promise<HTMLElement> => {
+    await setUpHeader({ enableResponsiveLayout: true, viewportWidth });
+    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+    return screen.findByRole('menuitem', { name: 'Admin' });
+  };
+
+  test('opens in this tab on a phone', async () => {
+    const adminLink = await openAdminLink(PHONE_WIDTH);
+
+    expect(adminLink.getAttribute('target')).toBeNull();
+    expect(adminLink.getAttribute('rel')).toBeNull();
+  });
+
+  test('opens in a new tab on a desktop', async () => {
+    const adminLink = await openAdminLink(DESKTOP_WIDTH);
+
+    expect(adminLink.getAttribute('target')).toBe('_blank');
+    expect(adminLink.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+});

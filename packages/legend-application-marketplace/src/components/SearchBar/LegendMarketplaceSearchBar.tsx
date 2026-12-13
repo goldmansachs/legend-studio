@@ -60,6 +60,7 @@ import {
   generatePathForDataProductSearchResult,
   convertAutosuggestResultToSearchResult,
 } from '../../utils/SearchUtils.js';
+import { useOpenMarketplaceRoute } from '../../utils/MarketplaceNavigationHooks.js';
 
 export interface Vendor {
   provider: string;
@@ -147,6 +148,7 @@ export const LegendMarketplaceSearchBar = observer(
 
     const legendMarketplaceBaseStore = useLegendMarketplaceBaseStore();
     const applicationStore = legendMarketplaceBaseStore.applicationStore;
+    const openMarketplaceRoute = useOpenMarketplaceRoute();
 
     const [searchQuery, setSearchQuery] = useState<string>(
       stateSearchQuery ?? '',
@@ -327,11 +329,7 @@ export const LegendMarketplaceSearchBar = observer(
             generatePathForDataProductSearchResult(searchResult);
 
           if (dataProductViewerPath) {
-            applicationStore.navigationService.navigator.visitAddress(
-              applicationStore.navigationService.navigator.generateAddress(
-                dataProductViewerPath,
-              ),
-            );
+            openMarketplaceRoute(dataProductViewerPath);
           }
 
           LegendMarketplaceTelemetryHelper.logEvent_SearchAutosuggestSelection(

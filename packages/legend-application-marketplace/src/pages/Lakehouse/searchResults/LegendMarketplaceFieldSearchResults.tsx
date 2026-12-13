@@ -56,6 +56,7 @@ import {
 } from '../../../stores/lakehouse/LegendMarketplaceSearchResultsStore.js';
 import type { LegendMarketplaceFieldSearchResultsStore } from '../../../stores/lakehouse/LegendMarketplaceFieldSearchResultsStore.js';
 import { type FieldSearchDataProductEntry } from '../../../stores/lakehouse/fieldSearch/FieldSearchResultState.js';
+import { useOpenMarketplaceRoute } from '../../../utils/MarketplaceNavigationHooks.js';
 
 const FieldSearchResultsContent = observer(
   (props: {
@@ -208,6 +209,7 @@ const LegendMarketplaceFieldSearchResultsPage = observer(() => {
   const fieldSearchResultsStore = useLegendMarketplaceFieldSearchResultsStore();
   const marketplaceBaseStore = fieldSearchResultsStore.marketplaceBaseStore;
   const applicationStore = marketplaceBaseStore.applicationStore;
+  const openMarketplaceRoute = useOpenMarketplaceRoute();
   const [searchParams, setSearchParams] = useSearchParams();
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -350,13 +352,9 @@ const LegendMarketplaceFieldSearchResultsPage = observer(() => {
       }
 
       // Fallback to marketplace data product page for adhoc/lakehouse products
-      applicationStore.navigationService.navigator.visitAddress(
-        applicationStore.navigationService.navigator.generateAddress(
-          dataProduct.path,
-        ),
-      );
+      openMarketplaceRoute(dataProduct.path);
     },
-    [applicationStore],
+    [applicationStore, openMarketplaceRoute],
   );
 
   const handleOpenDataProduct = useCallback(

@@ -48,12 +48,14 @@ import {
   LegendMarketplaceTelemetryHelper,
 } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
 import { toggleMarketplaceColorTheme } from '../../__lib__/LegendMarketplaceColorTheme.js';
+import { useOpensMarketplaceRoutesInSameTab } from '../../utils/MarketplaceNavigationHooks.js';
 
 export const LegendMarketplaceIconToolbar = observer(() => {
   const marketplaceStore = useLegendMarketplaceBaseStore();
   const applicationStore = marketplaceStore.applicationStore;
   const auth = useAuth();
   const isCompactLayout = useIsCompactLayout();
+  const opensRoutesInSameTab = useOpensMarketplaceRoutesInSameTab();
   const userId = applicationStore.identityService.currentUser;
   const [userData, setUserData] = useState<LegendUser | string | undefined>();
   const [pendingTasksCount, setPendingTasksCount] = useState<number>(0);
@@ -416,8 +418,8 @@ export const LegendMarketplaceIconToolbar = observer(() => {
             href={applicationStore.navigationService.navigator.generateAddress(
               LEGEND_MARKETPLACE_ROUTE_PATTERN.LAKEHOUSE_ADMIN,
             )}
-            target="_blank"
-            rel="noopener noreferrer"
+            target={opensRoutesInSameTab ? undefined : '_blank'}
+            rel={opensRoutesInSameTab ? undefined : 'noopener noreferrer'}
             onClick={() => {
               setAnchorEl(null);
               LegendMarketplaceTelemetryHelper.logEvent_ClickToolbarMenu(

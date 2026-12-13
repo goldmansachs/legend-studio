@@ -14,20 +14,31 @@
  * limitations under the License.
  */
 
-import { beforeEach, expect, jest, test } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import {
   TEST__provideMockLegendMarketplaceBaseStore,
   TEST__setUpMarketplaceLakehouse,
 } from '../../components/__test-utils__/LegendMarketplaceStoreTestUtils.js';
-import { TestLegendMarketplaceApplicationPlugin } from '../../application/__test-utils__/LegendMarketplaceApplicationTestUtils.js';
+import {
+  TEST__getTestLegendMarketplaceApplicationConfig,
+  TestLegendMarketplaceApplicationPlugin,
+} from '../../application/__test-utils__/LegendMarketplaceApplicationTestUtils.js';
+import { LegendMarketplacePluginManager } from '../../application/LegendMarketplacePluginManager.js';
+import { ApplicationStore } from '@finos/legend-application';
+import { noop } from '@finos/legend-shared';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import type { HomePageBannerConfig } from '../../application/LegendMarketplaceApplicationPlugin.js';
 import { LegendMarketplaceUserDataHelper } from '../../__lib__/LegendMarketplaceUserDataHelper.js';
-import { createSpy } from '@finos/legend-shared/test';
+import { createSpy, integrationTest } from '@finos/legend-shared/test';
 import type { TrendingDataProductEntry } from '@finos/legend-server-marketplace';
-// NOTE: Swiper fills in a `matchMedia` stub with no listeners on the jsdom
-// window, which the media queries of the search mode info icons need.
-import '@finos/legend-dev-utils/jest/mockMatchMedia';
 
 jest.mock('react-oidc-context', () => {
   const { MOCK__reactOIDCContext } = jest.requireActual<{
@@ -387,4 +398,91 @@ test('trending section is skipped when API returns fewer than 4 data products', 
   expect(screen.queryByText('Trending A')).toBeNull();
   expect(screen.queryByText('Trending B')).toBeNull();
   expect(screen.queryByText('Trending C')).toBeNull();
+});
+
+describe(integrationTest('Home page data product card links'), () => {
+  const PHONE_WIDTH = 375;
+  const DESKTOP_WIDTH = 1280;
+  const DEFAULT_WIDTH = 1024;
+
+  const clickTrendingCard = async (options: {
+    enableResponsiveLayout: boolean;
+    viewportWidth: number;
+  }) => {
+    setViewportWidth(options.viewportWidth);
+    const pluginManager = LegendMarketplacePluginManager.create();
+    const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore({
+      pluginManager,
+      extraPlugins: [new TestLegendMarketplaceApplicationPlugin()],
+      applicationStore: new ApplicationStore(
+        TEST__getTestLegendMarketplaceApplicationConfig({
+          enableResponsiveLayout: options.enableResponsiveLayout,
+        }),
+        pluginManager,
+      ),
+    });
+    createSpy(
+      MOCK__baseStore.marketplaceServerClient,
+      'getTrendingDataProducts',
+    ).mockResolvedValue(
+      Array.from({ length: 4 }, (_, i) =>
+        makeTrendingEntry({
+          productName: `Card Product ${i + 1}`,
+          dataProductId: `dp-${i + 1}`,
+          deploymentId: `${i + 1}`,
+        }),
+      ),
+    );
+    await TEST__setUpMarketplaceLakehouse(MOCK__baseStore);
+    const navigator =
+      MOCK__baseStore.applicationStore.navigationService.navigator;
+    const goToLocation = createSpy(
+      navigator,
+      'goToLocation',
+    ).mockImplementation(noop());
+    const visitAddress = createSpy(
+      navigator,
+      'visitAddress',
+    ).mockImplementation(noop());
+
+    fireEvent.click(await screen.findByText('Card Product 1'));
+
+    return { navigator, goToLocation, visitAddress };
+  };
+
+  afterEach(() => {
+    setViewportWidth(DEFAULT_WIDTH);
+  });
+
+  test('opens a data product in this tab on a phone', async () => {
+    const { goToLocation, visitAddress } = await clickTrendingCard({
+      enableResponsiveLayout: true,
+      viewportWidth: PHONE_WIDTH,
+    });
+
+    expect(goToLocation).toHaveBeenCalledTimes(1);
+    expect(goToLocation).toHaveBeenCalledWith(
+      expect.stringContaining('/dataProduct/'),
+    );
+    expect(visitAddress).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['on a desktop', true, DESKTOP_WIDTH],
+    ['on a phone while the responsive layout is off', false, PHONE_WIDTH],
+    ['on a desktop while the responsive layout is off', false, DESKTOP_WIDTH],
+  ])(
+    'opens a data product in a new tab %s',
+    async (_, enableResponsiveLayout, viewportWidth) => {
+      const { navigator, goToLocation, visitAddress } = await clickTrendingCard(
+        { enableResponsiveLayout, viewportWidth },
+      );
+
+      expect(visitAddress).toHaveBeenCalledTimes(1);
+      expect(visitAddress).toHaveBeenCalledWith(
+        expect.stringContaining(navigator.generateAddress('/dataProduct/')),
+      );
+      expect(goToLocation).not.toHaveBeenCalled();
+    },
+  );
 });

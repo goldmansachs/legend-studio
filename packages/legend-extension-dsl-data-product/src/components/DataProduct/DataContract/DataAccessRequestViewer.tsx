@@ -60,6 +60,7 @@ import {
   formatDate,
   lodashCapitalize,
   prettyCONSTName,
+  returnUndefOnError,
 } from '@finos/legend-shared';
 import { flowResult } from 'mobx';
 import { useAuth } from 'react-oidc-context';
@@ -78,6 +79,8 @@ import {
   RefreshIcon,
   TimesIcon,
   TrashIcon,
+  useIsCoarsePointer,
+  useIsCompactLayout,
 } from '@finos/legend-art';
 import {
   getOrganizationalScopeTypeDetails,
@@ -200,6 +203,24 @@ const TaskApprovalView = (props: {
   );
 };
 
+/**
+ * Returns `target` and `rel` for a link: same-origin links open in this tab on compact layouts and
+ * touch devices, where a new tab would start without the sign-in kept in this tab's session storage.
+ */
+const useLinkTargetProps = (): ((url: string) => {
+  target?: string;
+  rel?: string;
+}) => {
+  const isCompactLayout = useIsCompactLayout();
+  const isCoarsePointer = useIsCoarsePointer();
+  return (url) =>
+    (isCompactLayout || isCoarsePointer) &&
+    returnUndefOnError(() => new URL(url, window.location.href).origin) ===
+      window.location.origin
+      ? {}
+      : { target: '_blank', rel: 'noopener noreferrer' };
+};
+
 const TimelineStepLinks = (props: {
   step: TimelineStep;
   onCopyToClipboard: (text: string, field: string) => void;
@@ -208,6 +229,7 @@ const TimelineStepLinks = (props: {
 }): React.ReactNode => {
   const { step, onCopyToClipboard, onEscalate, isEscalating } = props;
   const { label } = step;
+  const getLinkTargetProps = useLinkTargetProps();
 
   const renderLinks = (): React.ReactNode => {
     if (label.link && label.externalLink) {
@@ -216,8 +238,7 @@ const TimelineStepLinks = (props: {
           <Box className="marketplace-lakehouse-entitlements__data-access-request-viewer__step-links__link-row">
             <Link
               href={label.link}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...getLinkTargetProps(label.link)}
               className="marketplace-lakehouse-entitlements__data-access-request-viewer__step-links__link--primary"
             >
               {label.title}
@@ -260,8 +281,7 @@ const TimelineStepLinks = (props: {
         <>
           <Link
             href={label.link}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...getLinkTargetProps(label.link)}
             className="marketplace-lakehouse-entitlements__data-access-request-viewer__step-links__link--primary"
           >
             {label.title}
@@ -615,6 +635,7 @@ export const DataAccessRequestContent = observer(
     const auth = useAuth();
     const tokenRef = useRef(auth.user?.access_token);
     tokenRef.current = auth.user?.access_token;
+    const getLinkTargetProps = useLinkTargetProps();
     const isInitialized = viewerState.initializationState.hasCompleted;
 
     const targetUsers = viewerState.targetUsers;
@@ -699,6 +720,10 @@ export const DataAccessRequestContent = observer(
     };
 
     const dataProduct = viewerState.resourceId;
+    const dataProductUrl = getDataProductUrl(
+      dataProduct,
+      viewerState.deploymentId,
+    );
     const accessPointGroup = viewerState.accessPointGroup;
     const timelineSteps = viewerState.getTimelineSteps(selectedTargetUser);
 
@@ -949,9 +974,8 @@ export const DataAccessRequestContent = observer(
               Access Point Group in{' '}
               <Link
                 className="marketplace-lakehouse-text__emphasis"
-                href={getDataProductUrl(dataProduct, viewerState.deploymentId)}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={dataProductUrl}
+                {...getLinkTargetProps(dataProductUrl)}
               >
                 {dataProduct}
               </Link>{' '}

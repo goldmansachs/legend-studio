@@ -29,6 +29,7 @@ import type { ProductCardState } from '../stores/lakehouse/dataProducts/ProductC
 import type { LEGEND_MARKETPLACE_PAGE } from '../__lib__/LegendMarketplaceTelemetryHelper.js';
 import { generatePathForDataProductSearchResult } from './SearchUtils.js';
 import { logClickingDataProductCard } from './LogUtils.js';
+import { useOpenMarketplaceRoute } from './MarketplaceNavigationHooks.js';
 
 /**
  * Keeps a ref to the current OIDC access token in sync, for use inside callbacks
@@ -80,21 +81,21 @@ export const useHasReadSearchParams = (): boolean => {
 export const useProductCardClick = (
   applicationStore: GenericLegendApplicationStore,
   page: LEGEND_MARKETPLACE_PAGE,
-): ((productCardState: ProductCardState) => void) =>
-  useCallback(
+): ((productCardState: ProductCardState) => void) => {
+  const openMarketplaceRoute = useOpenMarketplaceRoute();
+  return useCallback(
     (productCardState: ProductCardState) => {
       const path = generatePathForDataProductSearchResult(
         productCardState.searchResult,
       );
       if (path) {
-        applicationStore.navigationService.navigator.visitAddress(
-          applicationStore.navigationService.navigator.generateAddress(path),
-        );
+        openMarketplaceRoute(path);
       }
       logClickingDataProductCard(productCardState, applicationStore, page);
     },
-    [applicationStore, page],
+    [applicationStore, openMarketplaceRoute, page],
   );
+};
 
 /** The values of a comma-separated list search param (empty if it's absent). */
 export const readListParam = (

@@ -29,12 +29,23 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import { ApplicationStore } from '@finos/legend-application';
 import { useSearchParams } from '@finos/legend-application/browser';
+import {
+  resetViewport,
+  setViewportWidth,
+} from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   TEST__provideMockLegendMarketplaceBaseStore,
   TEST__setUpMarketplaceLakehouse,
 } from '../../components/__test-utils__/LegendMarketplaceStoreTestUtils.js';
-import { guaranteeNonNullable, type PlainObject } from '@finos/legend-shared';
+import { TEST__getTestLegendMarketplaceApplicationConfig } from '../../application/__test-utils__/LegendMarketplaceApplicationTestUtils.js';
+import { LegendMarketplacePluginManager } from '../../application/LegendMarketplacePluginManager.js';
+import {
+  guaranteeNonNullable,
+  noop,
+  type PlainObject,
+} from '@finos/legend-shared';
 import { createSpy } from '@finos/legend-shared/test';
 import {
   mockLakehouseAccessSearchResultResponse,
@@ -108,10 +119,19 @@ const setupTestComponent = async (
     dataSpacesPromise?: Promise<PlainObject<DataProductSearchResponse>>;
     // setting up the graph manager the searches need fails, so they never get going
     failSearchSetup?: boolean;
+    enableResponsiveLayout?: boolean;
   },
 ) => {
+  const pluginManager = LegendMarketplacePluginManager.create();
   const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore({
-    dataProductEnv: 'prod',
+    pluginManager,
+    applicationStore: new ApplicationStore(
+      TEST__getTestLegendMarketplaceApplicationConfig({
+        dataProductEnv: 'prod',
+        enableResponsiveLayout: options?.enableResponsiveLayout,
+      }),
+      pluginManager,
+    ),
   });
   mockUseSearchParams.mockReturnValue([
     new URLSearchParams({ query }),
@@ -858,6 +878,10 @@ describe('MarketplaceLakehouseSearchOverview', () => {
   });
 
   describe('Product cards', () => {
+    afterEach(() => {
+      resetViewport();
+    });
+
     test('clicking a result opens it', async () => {
       const { MOCK__baseStore } = await setupTestComponent('data');
       const mockVisitAddress = jest.fn();
@@ -875,6 +899,36 @@ describe('MarketplaceLakehouseSearchOverview', () => {
           '/dataProduct/deployed/LAKEHOUSE_SDLC_DATA_PRODUCT/12345',
         ),
       );
+    });
+
+    test('clicking a result on a phone opens it in this tab', async () => {
+      setViewportWidth(375);
+      const { MOCK__baseStore } = await setupTestComponent('data', {
+        enableResponsiveLayout: true,
+      });
+      const navigator =
+        MOCK__baseStore.applicationStore.navigationService.navigator;
+      const goToLocation = createSpy(
+        navigator,
+        'goToLocation',
+      ).mockImplementation(noop());
+      const visitAddress = createSpy(
+        navigator,
+        'visitAddress',
+      ).mockImplementation(noop());
+
+      fireEvent.click(
+        await within(getColumn('Data Products')).findByText(
+          'Lakehouse SDLC Data Product',
+        ),
+      );
+
+      expect(goToLocation).toHaveBeenCalledWith(
+        expect.stringContaining(
+          '/dataProduct/deployed/LAKEHOUSE_SDLC_DATA_PRODUCT/12345',
+        ),
+      );
+      expect(visitAddress).not.toHaveBeenCalled();
     });
   });
 });

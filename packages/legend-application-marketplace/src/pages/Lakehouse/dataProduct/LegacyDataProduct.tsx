@@ -19,7 +19,7 @@ import {
   useLegendMarketplaceProductViewerStore,
   withLegendMarketplaceProductViewerStore,
 } from '../../../application/providers/LegendMarketplaceProductViewerStoreProvider.js';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useAuth } from 'react-oidc-context';
 import {
   CubesLoadingIndicator,
@@ -33,12 +33,16 @@ import { useParams } from '@finos/legend-application/browser';
 import { guaranteeNonNullable } from '@finos/legend-shared';
 import { LegendMarketplacePage } from '../../LegendMarketplacePage.js';
 import { DataSpaceViewer } from '@finos/legend-extension-dsl-data-space/application';
+import { useOpenMarketplaceRoute } from '../../../utils/MarketplaceNavigationHooks.js';
 
 export const LegacyDataProduct = withLegendMarketplaceProductViewerStore(
   observer(() => {
     const productViewerStore = useLegendMarketplaceProductViewerStore();
     const params = useParams<LegacyDataProductPathParams>();
     const auth = useAuth();
+    const openMarketplaceRoute = useOpenMarketplaceRoute();
+    const openMarketplaceRouteRef = useRef(openMarketplaceRoute);
+    openMarketplaceRouteRef.current = openMarketplaceRoute;
     const gav = guaranteeNonNullable(
       params[LEGEND_MARKETPLACE_ROUTE_PATTERN_TOKEN.GAV],
     );
@@ -51,6 +55,7 @@ export const LegacyDataProduct = withLegendMarketplaceProductViewerStore(
         productViewerStore.initWithLegacyProduct(
           gav,
           path,
+          (location) => openMarketplaceRouteRef.current(location),
           () => auth.user?.access_token,
         );
       }
