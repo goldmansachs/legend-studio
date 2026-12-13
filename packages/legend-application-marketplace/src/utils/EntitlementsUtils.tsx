@@ -347,29 +347,35 @@ export const ConsumerTypeRenderer = (props: {
 const getEntitlementsRowType = (row: EntitlementsRow | undefined): string =>
   row?.kind === ROW_KIND_CONTRACT ? 'Data Contract' : 'Data Request';
 
-const getEntitlementsRowDateCreated = (
+/**
+ * When a row was created: its contract's creation time, or its data request's
+ * first task creation time as an ISO string.
+ */
+const getEntitlementsRowCreatedOn = (
   row: EntitlementsRow | undefined,
-): string => {
+): string | undefined => {
   if (!row) {
-    return UNKNOWN;
+    return undefined;
   }
   const contract = getContractData(row);
   if (contract) {
-    return getAccessRequestDateCreated(contract);
+    return contract.createdAt;
   }
   if (row.kind !== ROW_KIND_REQUEST) {
-    return UNKNOWN;
+    return undefined;
   }
   const createdOn = row.data.workflows[0]?.tasks[0]?.createdOn;
   if (!createdOn) {
-    return UNKNOWN;
+    return undefined;
   }
-  return (
-    formatOrderDate(
-      createdOn instanceof Date ? createdOn.toISOString() : String(createdOn),
-    ) ?? UNKNOWN
-  );
+  return createdOn instanceof Date
+    ? createdOn.toISOString()
+    : String(createdOn);
 };
+
+const getEntitlementsRowDateCreated = (
+  row: EntitlementsRow | undefined,
+): string => formatOrderDate(getEntitlementsRowCreatedOn(row)) ?? UNKNOWN;
 
 const getEntitlementsRowDataProduct = (
   row: EntitlementsRow | undefined,
@@ -419,22 +425,8 @@ const getEntitlementsRowBusinessJustification = (
 const getEntitlementsRowCreatedTime = (
   row: EntitlementsRow | undefined,
 ): number => {
-  if (!row) {
-    return 0;
-  }
-  const contract = getContractData(row);
-  if (contract) {
-    return getAccessRequestCreatedTime(contract);
-  }
-  if (row.kind !== ROW_KIND_REQUEST) {
-    return 0;
-  }
-  const c = row.data.workflows[0]?.tasks[0]?.createdOn;
-  if (!c) {
-    return 0;
-  }
-  const dateStr = c instanceof Date ? c.toISOString() : String(c);
-  return new Date(dateStr).getTime();
+  const createdOn = getEntitlementsRowCreatedOn(row);
+  return createdOn ? new Date(createdOn).getTime() : 0;
 };
 
 const getEntitlementsRowConsumerType = (
