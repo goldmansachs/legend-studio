@@ -35,6 +35,7 @@ import {
   ControlledDropdownMenu,
   DataReadyIcon,
   SparkleIcon,
+  useIsResponsiveLayoutEnabled,
 } from '@finos/legend-art';
 import { type DataSpaceViewerState } from '../stores/DataSpaceViewerState.js';
 import { type ActivityBarItemConfig } from '@finos/legend-lego/application';
@@ -92,6 +93,7 @@ const DataSpaceViewerActivityBarItemExperimentalBadge: React.FC = () => (
 export const DataSpaceViewerActivityBar = observer(
   (props: { dataSpaceViewerState: DataSpaceViewerState }) => {
     const { dataSpaceViewerState } = props;
+    const isResponsiveLayoutEnabled = useIsResponsiveLayoutEnabled();
     const changeActivity =
       (activity: string): (() => void) =>
       (): void => {
@@ -228,8 +230,14 @@ export const DataSpaceViewerActivityBar = observer(
                   dataSpaceViewerState.currentActivity === activity.mode,
               })}
               onClick={changeActivity(activity.mode)}
-              tabIndex={-1}
+              tabIndex={isResponsiveLayoutEnabled ? undefined : -1}
               title={activity.title}
+              aria-label={activity.title}
+              aria-current={
+                dataSpaceViewerState.currentActivity === activity.mode
+                  ? 'true'
+                  : undefined
+              }
             >
               {activity.icon}
             </button>
@@ -243,8 +251,14 @@ export const DataSpaceViewerActivityBar = observer(
                   dataSpaceViewerState.currentActivity === activity.mode,
               })}
               onClick={changeActivity(activity.mode)}
-              tabIndex={-1}
+              tabIndex={isResponsiveLayoutEnabled ? undefined : -1}
               title={activity.title}
+              aria-label={activity.title}
+              aria-current={
+                dataSpaceViewerState.currentActivity === activity.mode
+                  ? 'true'
+                  : undefined
+              }
             >
               {activity.icon}
             </button>

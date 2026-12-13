@@ -530,8 +530,19 @@
     cursor: pointer;
   }
 
+  &__item:focus-visible {
+    @include responsiveLayout {
+      outline: 0.2rem solid var(--color-border-focus);
+      outline-offset: -0.2rem;
+    }
+  }
+
   &__item--active {
     color: var(--color-text-secondary);
+
+    @include responsiveDown(md) {
+      box-shadow: inset 0 -0.2rem 0 currentcolor;
+    }
   }
 
   &__divider {

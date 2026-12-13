@@ -119,6 +119,30 @@ describe(integrationTest('DataSpaceViewer on a compact screen'), () => {
     expect(getPinnedHeaderLabels()).toEqual([]);
   });
 
+  test('names the activity bar items, marks the current one and lets the keyboard reach them, with the responsive layout', async () => {
+    await renderDataSpaceViewer({
+      width: PHONE_WIDTH,
+      enableResponsiveLayout: true,
+    });
+
+    const supportItem = screen.getByRole('button', { name: 'Support' });
+    expect(supportItem.getAttribute('tabindex')).toBeNull();
+    expect(supportItem.getAttribute('aria-current')).toBeNull();
+    act(() => supportItem.click());
+    expect(supportItem.getAttribute('aria-current')).toBe('true');
+  });
+
+  test('keeps the activity bar items out of the tab order without the responsive layout', async () => {
+    await renderDataSpaceViewer({
+      width: DESKTOP_WIDTH,
+      enableResponsiveLayout: false,
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Support' }).getAttribute('tabindex'),
+    ).toBe('-1');
+  });
+
   test('mounts the diagram canvas and pins no column, on a phone without the responsive layout', async () => {
     await renderDataSpaceViewer({
       width: PHONE_WIDTH,
