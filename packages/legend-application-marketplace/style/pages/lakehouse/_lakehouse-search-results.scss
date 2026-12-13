@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 
 .marketplace-lakehouse-search-results {
   // Explains what this tab searches and how it relates to the sibling tab, during the
@@ -92,12 +93,21 @@
     padding: 2rem;
     gap: 2rem;
     flex-grow: 1;
+
+    @include responsiveDown(md) {
+      padding: 1.2rem;
+    }
   }
 
   &__results-layout {
     display: flex;
     width: 100%;
     gap: 2rem;
+
+    @include responsiveDown(md) {
+      flex-direction: column;
+      gap: 1.2rem;
+    }
   }
 
   &__sidebar {

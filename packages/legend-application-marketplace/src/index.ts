@@ -39,3 +39,6 @@ export {
 export { LegendMarketplaceProductViewerStore } from './stores/lakehouse/LegendMarketplaceProductViewerStore.js';
 export { LegendMarketplaceSearchResultsStore } from './stores/lakehouse/LegendMarketplaceSearchResultsStore.js';
 export { ProductCardState } from './stores/lakehouse/dataProducts/ProductCardState.js';
+
+// components
+export { ResponsiveFiltersLayout } from './components/ResponsiveFiltersLayout/ResponsiveFiltersLayout.js';

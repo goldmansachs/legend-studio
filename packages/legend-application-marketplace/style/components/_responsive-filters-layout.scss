@@ -1,0 +1,83 @@
+/**
+ * Copyright (c) 2026-present, Goldman Sachs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.legend-marketplace-responsive-filters {
+  &__toggle {
+    align-self: flex-start;
+    min-height: 44px;
+    font-size: 1.5rem;
+    text-transform: none;
+  }
+
+  &__indicator {
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-left: 0.8rem;
+    border-radius: 50%;
+    background: var(--marketplace-link-color);
+  }
+
+  &__sheet {
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+    max-height: 85dvh;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    border-radius: 1.6rem 1.6rem 0 0;
+    background: var(--marketplace-bg-primary);
+    color: var(--marketplace-text-primary);
+  }
+
+  &__handle {
+    flex-shrink: 0;
+    width: 4rem;
+    height: 0.4rem;
+    margin: 0.8rem auto;
+    border-radius: 0.2rem;
+    background: var(--marketplace-bg-elevated);
+  }
+
+  &__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    .marketplace-search-filters-panel {
+      border: none;
+      border-radius: 0;
+    }
+
+    .marketplace-search-filters-panel__content {
+      min-height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+  }
+
+  &__footer {
+    flex-shrink: 0;
+    padding: 1.2rem 1.6rem calc(1.2rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--marketplace-bg-elevated);
+  }
+
+  &__show-results-btn {
+    width: 100%;
+    min-height: 44px;
+    font-size: 1.6rem;
+    text-transform: none;
+  }
+}

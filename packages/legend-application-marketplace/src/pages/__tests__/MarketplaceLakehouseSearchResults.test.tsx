@@ -14,7 +14,14 @@
  * limitations under the License.
  */
 
-import { beforeEach, describe, expect, jest, test } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
 import {
   act,
   fireEvent,
@@ -35,6 +42,7 @@ import {
   UserSearchService,
 } from '@finos/legend-shared';
 import { createSpy } from '@finos/legend-shared/test';
+import { setViewportWidth } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   mockDataProductsLiteResponse,
   mockLegacyDataProductSummaryEntity,
@@ -86,10 +94,12 @@ const setupTestComponent = async (
   query: string,
   dataProductEnv: 'prod' | 'prod-par' | 'dev',
   useProducerSearch?: boolean,
+  enableResponsiveLayout?: boolean,
   extraSearchParams: Record<string, string> = {},
 ) => {
   const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore({
     dataProductEnv,
+    enableResponsiveLayout,
   });
   mockUseSearchParams.mockReturnValue([
     new URLSearchParams({
@@ -1143,6 +1153,111 @@ describe('MarketplaceLakehouseSearchResults', () => {
 
       // Filter panel should not be present
       expect(screen.queryByText('Source')).toBeNull();
+    });
+  });
+
+  describe('Responsive layout', () => {
+    const PHONE_WIDTH = 375;
+
+    beforeEach(() => {
+      setViewportWidth(PHONE_WIDTH);
+    });
+
+    afterEach(() => {
+      act(() => setViewportWidth(1024));
+    });
+
+    test('shows a filters button instead of the sidebar on a phone', async () => {
+      const { MOCK__baseStore } = await setupTestComponent(
+        'data',
+        'prod',
+        false,
+        true,
+      );
+
+      await screen.findByText('4 Data Spaces');
+
+      expect(
+        document.querySelector(
+          '.marketplace-lakehouse-search-results__sidebar',
+        ),
+      ).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
+      const sheet = await screen.findByRole('dialog', { name: 'Filters' });
+
+      jest
+        .mocked(MOCK__baseStore.marketplaceServerClient.dataSpaceSearch)
+        .mockClear();
+      await act(async () => {
+        fireEvent.click(within(sheet).getByText('External'));
+        await flushMicrotasks();
+      });
+
+      expect(
+        MOCK__baseStore.marketplaceServerClient.dataSpaceSearch,
+      ).toHaveBeenCalledWith(
+        'data',
+        'hybrid',
+        ['data_product_source=External'],
+        12,
+        1,
+        false,
+        RELEVANCE_SORT,
+      );
+      fireEvent.click(
+        within(sheet).getByRole('button', { name: 'Show results' }),
+      );
+      expect(
+        await screen.findByRole('button', { name: 'Filters (applied)' }),
+      ).toBeDefined();
+    });
+
+    test('keeps the expanded taxonomy when the filters sheet is reopened on a phone', async () => {
+      await setupTestComponent('data', 'prod', false, true);
+
+      await screen.findByText('4 Data Spaces');
+      fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
+      const sheet = await screen.findByRole('dialog', { name: 'Filters' });
+      const marketDataRow = guaranteeNonNullable(
+        within(sheet)
+          .getByText('Market Data')
+          .closest('.marketplace-search-filters-panel__tree-node__row'),
+      );
+      fireEvent.click(
+        guaranteeNonNullable(
+          marketDataRow.querySelector(
+            '.marketplace-search-filters-panel__tree-node__expand-icon',
+          ),
+        ),
+      );
+      expect(within(sheet).getByText('ESG')).toBeDefined();
+
+      fireEvent.click(
+        within(sheet).getByRole('button', { name: 'Show results' }),
+      );
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog', { name: 'Filters' })).toBeNull(),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
+
+      const reopenedSheet = await screen.findByRole('dialog', {
+        name: 'Filters',
+      });
+      expect(within(reopenedSheet).getByText('ESG')).toBeDefined();
+      expect(within(reopenedSheet).getByText('Pricing')).toBeDefined();
+    });
+
+    test('shows neither the sidebar nor a filters button for producer search on a phone', async () => {
+      await setupTestComponent('data', 'prod', true, true);
+
+      await screen.findByText('3 Data Spaces');
+
+      expect(
+        document.querySelector(
+          '.marketplace-lakehouse-search-results__sidebar',
+        ),
+      ).toBeNull();
+      expect(screen.queryByRole('button', { name: /^Filters/u })).toBeNull();
     });
   });
 
@@ -2276,6 +2391,7 @@ describe('MarketplaceLakehouseSearchResults', () => {
           'data',
           'prod',
           false,
+          undefined,
           { topics: 'ESG,Credit Risk' },
         );
 
@@ -2306,6 +2422,7 @@ describe('MarketplaceLakehouseSearchResults', () => {
           'data',
           'prod',
           false,
+          undefined,
           { topics: 'ESG, ,ESG' },
         );
 
@@ -2355,7 +2472,9 @@ describe('MarketplaceLakehouseSearchResults', () => {
       });
 
       test('removing the last topic removes it from the URL, and it does not come back', async () => {
-        await setupTestComponent('data', 'prod', false, { topics: 'ESG' });
+        await setupTestComponent('data', 'prod', false, undefined, {
+          topics: 'ESG',
+        });
 
         await screen.findByText('4 Data Spaces');
         mockSetSearchParams.mockClear();
@@ -2378,6 +2497,7 @@ describe('MarketplaceLakehouseSearchResults', () => {
           'data',
           'prod',
           false,
+          undefined,
           { topics: 'ESG' },
         );
 

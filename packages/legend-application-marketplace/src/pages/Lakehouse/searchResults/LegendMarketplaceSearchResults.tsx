@@ -59,6 +59,7 @@ import { LegendMarketplaceOptionSelector } from '../../../components/OptionSelec
 import { LakehouseProductGridVariant } from '../../../components/LakehouseProductCard/LakehouseProductGridView.js';
 import { SearchResultsCardGrid } from '../../../components/SearchResultsCardGrid/SearchResultsCardGrid.js';
 import { SearchResultsSortControls } from '../../../components/SearchResultsSortControls/SearchResultsSortControls.js';
+import { ResponsiveFiltersLayout } from '../../../components/ResponsiveFiltersLayout/ResponsiveFiltersLayout.js';
 
 export const LegendMarketplaceSearchResults =
   withLegendMarketplaceSearchResultsStore(
@@ -365,60 +366,60 @@ export const LegendMarketplaceSearchResults =
             maxWidth="xxxl"
             className="marketplace-lakehouse-search-results__results-container"
           >
-            <div className="marketplace-lakehouse-search-results__results-layout">
-              {!searchResultsStore.useProducerSearch && (
-                <div className="marketplace-lakehouse-search-results__sidebar">
+            <ResponsiveFiltersLayout
+              filters={
+                searchResultsStore.useProducerSearch ? undefined : (
                   <MarketplaceSearchFiltersPanel
                     store={searchResultsStore}
                     onFiltersChanged={runSearch}
                   />
-                </div>
-              )}
-              <div className="marketplace-lakehouse-search-results__main-content">
-                <TimedInfoBanner className="marketplace-lakehouse-search-results__intro-banner">
-                  {/* Wrapped in a single `<span>` so the text/link/period are one
+                )
+              }
+              hasActiveFilters={searchResultsStore.hasActiveFilters}
+            >
+              <TimedInfoBanner className="marketplace-lakehouse-search-results__intro-banner">
+                {/* Wrapped in a single `<span>` so the text/link/period are one
                       flex item of `.MuiAlert-message`, not several — as separate
                       flex items, the whitespace-only text node between them would
                       collapse to zero width and swallow the space before the link. */}
-                  <span>
-                    {DATA_SPACES_LAKEHOUSE_ACCESS_INTRO_BANNER_TEXT}{' '}
-                    <a
-                      href={applicationStore.navigationService.navigator.generateAddress(
-                        generateLakehouseAccessSearchResultsRoute(undefined),
-                      )}
-                      className="marketplace-lakehouse-search-results__intro-banner__link"
-                    >
-                      Data Products tab
-                    </a>
-                    .
-                  </span>
-                </TimedInfoBanner>
-                <SearchResultsCardGrid
-                  isLoading={isLoadingDataProducts}
-                  totalItems={searchResultsStore.totalItems}
-                  viewMode={searchResultsStore.viewMode}
-                  products={searchResultsStore.filterSortProducts}
-                  onProductCardClick={handleProductCardClick}
-                  canShowAll={
-                    !searchResultsStore.showAllProducts &&
-                    !searchResultsStore.useProducerSearch &&
-                    // with no results there is nothing to be "on the last page" of,
-                    // and the backend may not report filtered products, so offer
-                    // "show all" regardless
-                    (searchResultsStore.totalItems === 0 ||
-                      (searchResultsStore.isOnLastPage &&
-                        searchResultsStore.hasFilteredDataProducts))
-                  }
-                  isShowingAll={searchResultsStore.showAllProducts}
-                  onShowAllProducts={handleShowAllProducts}
-                  itemsPerPage={searchResultsStore.itemsPerPage}
-                  page={searchResultsStore.page}
-                  onPageChange={handlePageChange}
-                  onItemsPerPageChange={handleItemsPerPageChange}
-                  gridVariant={LakehouseProductGridVariant.DATASPACE}
-                />
-              </div>
-            </div>
+                <span>
+                  {DATA_SPACES_LAKEHOUSE_ACCESS_INTRO_BANNER_TEXT}{' '}
+                  <a
+                    href={applicationStore.navigationService.navigator.generateAddress(
+                      generateLakehouseAccessSearchResultsRoute(undefined),
+                    )}
+                    className="marketplace-lakehouse-search-results__intro-banner__link"
+                  >
+                    Data Products tab
+                  </a>
+                  .
+                </span>
+              </TimedInfoBanner>
+              <SearchResultsCardGrid
+                isLoading={isLoadingDataProducts}
+                totalItems={searchResultsStore.totalItems}
+                viewMode={searchResultsStore.viewMode}
+                products={searchResultsStore.filterSortProducts}
+                onProductCardClick={handleProductCardClick}
+                canShowAll={
+                  !searchResultsStore.showAllProducts &&
+                  !searchResultsStore.useProducerSearch &&
+                  // with no results there is nothing to be "on the last page" of,
+                  // and the backend may not report filtered products, so offer
+                  // "show all" regardless
+                  (searchResultsStore.totalItems === 0 ||
+                    (searchResultsStore.isOnLastPage &&
+                      searchResultsStore.hasFilteredDataProducts))
+                }
+                isShowingAll={searchResultsStore.showAllProducts}
+                onShowAllProducts={handleShowAllProducts}
+                itemsPerPage={searchResultsStore.itemsPerPage}
+                page={searchResultsStore.page}
+                onPageChange={handlePageChange}
+                onItemsPerPageChange={handleItemsPerPageChange}
+                gridVariant={LakehouseProductGridVariant.DATASPACE}
+              />
+            </ResponsiveFiltersLayout>
           </Container>
         </LegendMarketplacePage>
       );
