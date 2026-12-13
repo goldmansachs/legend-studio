@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { afterEach, describe, expect, test } from '@jest/globals';
+import { afterEach, describe, expect, jest, test } from '@jest/globals';
 import {
   act,
   fireEvent,
@@ -42,7 +42,17 @@ import { LegendMarketplaceTelemetryHelper } from '../../__lib__/LegendMarketplac
 const PHONE_WIDTH = 375;
 const DESKTOP_WIDTH = 1280;
 const DEFAULT_WIDTH = 1024;
+jest.mock('react-oidc-context', () => {
+  const { MOCK__reactOIDCContext } = jest.requireActual<{
+    MOCK__reactOIDCContext: { useAuth: () => unknown };
+  }>('@finos/legend-shared/test');
+  const auth = MOCK__reactOIDCContext.useAuth();
+  return { ...MOCK__reactOIDCContext, useAuth: () => auth };
+});
+
+const THEME_TOGGLE_LABELS = ['Switch to Dark Mode', 'Switch to Light Mode'];
 const PAGE_TITLES = [
+  'Home',
   'Data Spaces',
   'Data Products',
   'Data APIs',
@@ -110,6 +120,35 @@ describe(unitTest('LegendMarketplaceHeader layout'), () => {
     ).toBe('Open navigation menu');
   });
 
+  test('labels the header icons and moves the theme toggle into the drawer on a phone', async () => {
+    const { header } = await setUpHeader({
+      enableResponsiveLayout: true,
+      viewportWidth: PHONE_WIDTH,
+    });
+
+    ['Account menu', 'Cart', 'Help'].forEach((name) =>
+      expect(within(header).getByRole('button', { name })).toBeDefined(),
+    );
+    THEME_TOGGLE_LABELS.forEach((label) =>
+      expect(header.querySelector(`[data-tooltip="${label}"]`)).toBeNull(),
+    );
+  });
+
+  test('marks the help menu button as expanded while its menu is open', async () => {
+    const { header } = await setUpHeader({
+      enableResponsiveLayout: true,
+      viewportWidth: PHONE_WIDTH,
+    });
+    const helpButton = within(header).getByRole('button', { name: 'Help' });
+
+    expect(helpButton.getAttribute('aria-haspopup')).toBe('menu');
+    expect(helpButton.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(helpButton);
+
+    expect(await screen.findByRole('menu')).toBeDefined();
+    expect(helpButton.getAttribute('aria-expanded')).toBe('true');
+  });
+
   test('keeps the page tabs on a desktop', async () => {
     const { header } = await setUpHeader({
       enableResponsiveLayout: true,
@@ -120,6 +159,11 @@ describe(unitTest('LegendMarketplaceHeader layout'), () => {
     expect(
       screen.queryByTestId(LEGEND_MARKETPLACE_TEST_ID.HEADER_MENU_BUTTON),
     ).toBeNull();
+    expect(
+      THEME_TOGGLE_LABELS.some(
+        (label) => header.querySelector(`[data-tooltip="${label}"]`) !== null,
+      ),
+    ).toBe(true);
   });
 });
 
@@ -207,6 +251,44 @@ describe(unitTest('LegendMarketplaceMobileNavDrawer'), () => {
     );
   });
 
+  test('goes to the home page from its first row', async () => {
+    const { MOCK__baseStore } = await setUpHeader({
+      enableResponsiveLayout: true,
+      viewportWidth: PHONE_WIDTH,
+    });
+    const goToLocation = createSpy(
+      MOCK__baseStore.applicationStore.navigationService.navigator,
+      'goToLocation',
+    ).mockImplementation(noop);
+
+    const drawer = await openNavDrawer();
+    const pageRows = within(
+      within(drawer).getByRole('navigation'),
+    ).getAllByRole('button');
+    expect(pageRows[0]?.textContent).toBe('Home');
+    fireEvent.click(guaranteeNonNullable(pageRows[0]));
+
+    expect(goToLocation).toHaveBeenCalledWith(
+      LEGEND_MARKETPLACE_ROUTE_PATTERN.HOME_PAGE,
+    );
+  });
+
+  test('offers no feedback on a data product page, where the AI chat replaces it', async () => {
+    const { MOCK__baseStore } = await setUpHeader({
+      enableResponsiveLayout: true,
+      viewportWidth: PHONE_WIDTH,
+    });
+    createSpy(
+      MOCK__baseStore.applicationStore.navigationService.navigator,
+      'getCurrentLocation',
+    ).mockReturnValue('/dataProduct/deployed/example-product/1');
+
+    const drawer = await openNavDrawer();
+
+    expect(within(drawer).getByText('Home')).toBeDefined();
+    expect(within(drawer).queryByText('Send feedback')).toBeNull();
+  });
+
   test('opens the feedback panel and returns focus to the menu button', async () => {
     const { MOCK__baseStore } = await setUpHeader({
       enableResponsiveLayout: true,
@@ -228,7 +310,9 @@ describe(unitTest('LegendMarketplaceMobileNavDrawer'), () => {
     expect(popup.style.top).toBe('');
     expect(popup.style.left).toBe('');
 
-    fireEvent.click(within(popup).getByTitle('Close feedback'));
+    fireEvent.click(
+      within(popup).getByRole('button', { name: 'Close feedback' }),
+    );
 
     await waitFor(() =>
       expect(document.activeElement).toBe(

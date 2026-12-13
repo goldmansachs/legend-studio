@@ -195,7 +195,7 @@ const LegendMarketplaceBaseHeader = observer(
             id={MOBILE_NAV_DRAWER_ID}
             open={isNavDrawerOpen}
             onClose={() => setIsNavDrawerOpen(false)}
-            pages={pages}
+            pages={[{ title: 'Home', urlRoute: homeUrl }, ...pages]}
           />
         )}
         <ReleaseLogManager />

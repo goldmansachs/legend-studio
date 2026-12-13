@@ -89,6 +89,10 @@
     }
   }
 
+  .legend-marketplace-mobile-nav-drawer__divider {
+    border-color: var(--color-dark-theme-border);
+  }
+
   .legend-marketplace-header {
     background: var(--color-dark-theme-bg-secondary);
     box-shadow: 0 2px 8px rgb(0 0 0 / 40%);

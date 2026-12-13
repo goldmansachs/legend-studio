@@ -25,7 +25,9 @@ import {
   ListItemText,
 } from '@mui/material';
 import { CloseIcon } from '@finos/legend-art';
+import { matchPath } from '@finos/legend-application/browser';
 import { useLegendMarketplaceBaseStore } from '../../application/providers/LegendMarketplaceFrameworkProvider.js';
+import { LEGEND_MARKETPLACE_ROUTE_PATTERN } from '../../__lib__/LegendMarketplaceNavigation.js';
 import { LEGEND_MARKETPLACE_TEST_ID } from '../../__lib__/LegendMarketplaceTesting.js';
 import { toggleMarketplaceColorTheme } from '../../__lib__/LegendMarketplaceColorTheme.js';
 import {
@@ -33,6 +35,12 @@ import {
   isSelectedPage,
   selectPage,
 } from './LegendMarketplaceHeaderHelper.js';
+
+const FEEDBACK_HIDDEN_ROUTES = [
+  LEGEND_MARKETPLACE_ROUTE_PATTERN.DATA_PRODUCT,
+  LEGEND_MARKETPLACE_ROUTE_PATTERN.SDLC_DATA_PRODUCT,
+  LEGEND_MARKETPLACE_ROUTE_PATTERN.LEGACY_DATA_PRODUCT,
+];
 
 export const LegendMarketplaceMobileNavDrawer = observer(
   (props: {
@@ -49,6 +57,11 @@ export const LegendMarketplaceMobileNavDrawer = observer(
 
     const isDarkMode =
       !applicationStore.layoutService.TEMPORARY__isLightColorThemeEnabled;
+    const currentLocation =
+      applicationStore.navigationService.navigator.getCurrentLocation();
+    const showFeedback = FEEDBACK_HIDDEN_ROUTES.every(
+      (route) => matchPath(route, currentLocation) === null,
+    );
 
     return (
       <Drawer
@@ -81,7 +94,7 @@ export const LegendMarketplaceMobileNavDrawer = observer(
             <CloseIcon />
           </IconButton>
         </div>
-        <Divider />
+        <Divider className="legend-marketplace-mobile-nav-drawer__divider" />
         <nav aria-label="Main navigation">
           <List className="legend-marketplace-mobile-nav-drawer__list">
             {pages.map((page) => {
@@ -109,7 +122,7 @@ export const LegendMarketplaceMobileNavDrawer = observer(
             })}
           </List>
         </nav>
-        <Divider />
+        <Divider className="legend-marketplace-mobile-nav-drawer__divider" />
         <List className="legend-marketplace-mobile-nav-drawer__list">
           <ListItemButton
             className="legend-marketplace-mobile-nav-drawer__item"
@@ -121,15 +134,17 @@ export const LegendMarketplaceMobileNavDrawer = observer(
               }
             />
           </ListItemButton>
-          <ListItemButton
-            className="legend-marketplace-mobile-nav-drawer__item"
-            onClick={() => {
-              onClose();
-              marketplaceBaseStore.setFeedbackWidgetOpen(true);
-            }}
-          >
-            <ListItemText primary="Send feedback" />
-          </ListItemButton>
+          {showFeedback && (
+            <ListItemButton
+              className="legend-marketplace-mobile-nav-drawer__item"
+              onClick={() => {
+                onClose();
+                marketplaceBaseStore.setFeedbackWidgetOpen(true);
+              }}
+            >
+              <ListItemText primary="Send feedback" />
+            </ListItemButton>
+          )}
         </List>
       </Drawer>
     );

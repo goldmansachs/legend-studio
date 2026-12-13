@@ -23,6 +23,7 @@ import {
   SimpleCalendarIcon,
   SunFilledIcon,
   UserCircleIcon,
+  useIsCompactLayout,
 } from '@finos/legend-art';
 import { observer } from 'mobx-react-lite';
 import { Avatar, Box, IconButton, Link, Menu, MenuItem } from '@mui/material';
@@ -52,6 +53,7 @@ export const LegendMarketplaceIconToolbar = observer(() => {
   const marketplaceStore = useLegendMarketplaceBaseStore();
   const applicationStore = marketplaceStore.applicationStore;
   const auth = useAuth();
+  const isCompactLayout = useIsCompactLayout();
   const userId = applicationStore.identityService.currentUser;
   const [userData, setUserData] = useState<LegendUser | string | undefined>();
   const [pendingTasksCount, setPendingTasksCount] = useState<number>(0);
@@ -146,6 +148,9 @@ export const LegendMarketplaceIconToolbar = observer(() => {
         <IconButton
           onClick={(event) => setAnchorEl(event.currentTarget)}
           className="legend-marketplace-header__menu__icon"
+          aria-label="Account menu"
+          aria-haspopup="menu"
+          aria-expanded={open}
         >
           <div className="legend-marketplace-header__task__count">
             {imgSrc ? (
@@ -245,6 +250,7 @@ export const LegendMarketplaceIconToolbar = observer(() => {
     return (
       <IconButton
         className="legend-marketplace-header__menu__icon"
+        aria-label="Cart"
         onClick={() => {
           // eslint-disable-next-line no-void
           void cartStore.initialize();
@@ -337,6 +343,9 @@ export const LegendMarketplaceIconToolbar = observer(() => {
         <IconButton
           onClick={(event) => setAnchorEl(event.currentTarget)}
           className="legend-marketplace-header__menu__icon"
+          aria-label="Help"
+          aria-haspopup="menu"
+          aria-expanded={open}
         >
           <HelpOutlineIcon />
         </IconButton>
@@ -468,10 +477,14 @@ export const LegendMarketplaceIconToolbar = observer(() => {
   };
 
   const toolbarIcons = [
-    {
-      title: 'Theme',
-      renderer: renderThemeToggle,
-    },
+    ...(isCompactLayout
+      ? []
+      : [
+          {
+            title: 'Theme',
+            renderer: renderThemeToggle,
+          },
+        ]),
     {
       title: 'Profile',
       renderer: UserIconRenderer,

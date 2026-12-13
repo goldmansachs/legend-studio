@@ -81,9 +81,6 @@
   z-index: 1000;
 
   @include responsiveDown(md) {
-    width: auto !important;
-    margin: 0 calc(-1 * env(safe-area-inset-right)) 0
-      calc(-1 * env(safe-area-inset-left));
     padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
       env(safe-area-inset-left);
   }
@@ -119,10 +116,15 @@
     svg {
       font-size: 2.7rem;
     }
+  }
 
+  &__menu-button,
+  &__menu__icon {
     &:focus-visible {
-      outline: 2px solid currentcolor;
-      outline-offset: -2px;
+      @include responsiveLayout {
+        outline: 2px solid currentcolor;
+        outline-offset: -2px;
+      }
     }
   }
 
@@ -263,12 +265,6 @@
 
     @include responsiveDown(md) {
       width: 4.4rem;
-    }
-
-    &:has(> .legend-marketplace-header__theme-toggle) {
-      @include responsiveDown(md) {
-        display: none;
-      }
     }
   }
 }
