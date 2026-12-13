@@ -103,7 +103,7 @@ afterEach(() => {
 });
 
 describe(unitTest('Marketplace layout telemetry'), () => {
-  test('logs a phone layout with a coarse pointer once per page load', async () => {
+  test('logs a phone viewport with a coarse pointer once per page load', async () => {
     const logEvent = await setUpMarketplace({
       enableResponsiveLayout: true,
       viewportWidth: PHONE_WIDTH,
@@ -113,7 +113,7 @@ describe(unitTest('Marketplace layout telemetry'), () => {
     await waitFor(() =>
       expect(getLayoutDetectedPayloads(logEvent.mock.calls)).toEqual([
         {
-          layout: 'phone',
+          viewport: 'phone',
           pointer: 'coarse',
           responsiveLayout: true,
           eventId: 1,
@@ -129,7 +129,7 @@ describe(unitTest('Marketplace layout telemetry'), () => {
     expect(getLayoutDetectedPayloads(logEvent.mock.calls)).toHaveLength(1);
   });
 
-  test('logs a tablet layout with a fine pointer', async () => {
+  test('logs a tablet viewport with a fine pointer', async () => {
     const logEvent = await setUpMarketplace({
       enableResponsiveLayout: true,
       viewportWidth: TABLET_WIDTH,
@@ -139,7 +139,7 @@ describe(unitTest('Marketplace layout telemetry'), () => {
     await waitFor(() =>
       expect(getLayoutDetectedPayloads(logEvent.mock.calls)).toEqual([
         expect.objectContaining({
-          layout: 'tablet',
+          viewport: 'tablet',
           pointer: 'fine',
           responsiveLayout: true,
         }),
@@ -147,7 +147,7 @@ describe(unitTest('Marketplace layout telemetry'), () => {
     );
   });
 
-  test('logs the desktop layout the shell renders while the responsive layout is off', async () => {
+  test('logs the device viewport and pointer while the responsive layout is off', async () => {
     const logEvent = await setUpMarketplace({
       enableResponsiveLayout: false,
       viewportWidth: PHONE_WIDTH,
@@ -157,8 +157,8 @@ describe(unitTest('Marketplace layout telemetry'), () => {
     await waitFor(() =>
       expect(getLayoutDetectedPayloads(logEvent.mock.calls)).toEqual([
         expect.objectContaining({
-          layout: 'desktop',
-          pointer: 'fine',
+          viewport: 'phone',
+          pointer: 'coarse',
           responsiveLayout: false,
         }),
       ]),

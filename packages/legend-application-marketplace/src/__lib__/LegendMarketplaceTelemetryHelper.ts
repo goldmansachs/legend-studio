@@ -70,7 +70,7 @@ export enum DATA_PRODUCT_ID_TYPE {
   DEPLOYMENT_ID = 'deploymentId',
 }
 
-export enum LAYOUT_TYPE {
+export enum VIEWPORT_TYPE {
   PHONE = 'phone',
   TABLET = 'tablet',
   DESKTOP = 'desktop',
@@ -82,7 +82,7 @@ export enum POINTER_TYPE {
 }
 
 export type MarketplaceLayout_TelemetryData = {
-  layout: LAYOUT_TYPE;
+  viewport: VIEWPORT_TYPE;
   pointer: POINTER_TYPE;
   responsiveLayout: boolean;
 };
@@ -1584,8 +1584,8 @@ export class LegendMarketplaceTelemetryHelper {
   }
 
   /**
-   * Logs the layout and pointer the Marketplace rendered with and whether the
-   * responsive layout is enabled, without any user agent or address.
+   * Logs the device viewport and pointer and whether the responsive layout is
+   * enabled, without any user agent or address.
    */
   static logEvent_LayoutDetected(
     telemetryService: TelemetryService,
@@ -1594,7 +1594,7 @@ export class LegendMarketplaceTelemetryHelper {
     this.updateEventId();
     const session = this.getOrCreateUserSession();
     telemetryService.logEvent(LEGEND_MARKETPLACE_APP_EVENT.LAYOUT_DETECTED, {
-      layout: layoutData.layout,
+      viewport: layoutData.viewport,
       pointer: layoutData.pointer,
       responsiveLayout: layoutData.responsiveLayout,
       ...session,

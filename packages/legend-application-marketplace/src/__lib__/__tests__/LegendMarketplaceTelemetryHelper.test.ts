@@ -35,12 +35,12 @@ import {
   CONTRACT_ACTION,
   DATA_PRODUCT_ID_TYPE,
   ICON_TOOLBAR_TYPE,
-  LAYOUT_TYPE,
   LEGEND_MARKETPLACE_PAGE,
   LegendMarketplaceTelemetryHelper,
   POINTER_TYPE,
   SINGLE_TASK_SOURCE,
   TERMINAL_SEARCH_LOCATION,
+  VIEWPORT_TYPE,
 } from '../LegendMarketplaceTelemetryHelper.js';
 
 type LoggedCall = { event: string; data: Record<string, unknown> };
@@ -487,10 +487,10 @@ describe('logEvent_ToggleThemeMode', () => {
 });
 
 describe('logEvent_LayoutDetected', () => {
-  test('logs the layout, pointer and responsive layout flag with the session', () => {
+  test('logs the viewport, pointer and responsive layout flag with the session', () => {
     const { service, calls } = buildTelemetryStub();
     LegendMarketplaceTelemetryHelper.logEvent_LayoutDetected(service, {
-      layout: LAYOUT_TYPE.TABLET,
+      viewport: VIEWPORT_TYPE.TABLET,
       pointer: POINTER_TYPE.FINE,
       responsiveLayout: false,
     });
@@ -500,17 +500,17 @@ describe('logEvent_LayoutDetected', () => {
       LEGEND_MARKETPLACE_APP_EVENT.LAYOUT_DETECTED,
     );
     expect(getLoggedCall(calls).data).toEqual({
-      layout: 'tablet',
+      viewport: 'tablet',
       pointer: 'fine',
       responsiveLayout: false,
       eventId: 1,
     });
   });
 
-  test('drops any field other than the layout, pointer and flag', () => {
+  test('drops any field other than the viewport, pointer and flag', () => {
     const { service, calls } = buildTelemetryStub();
     const layoutData = {
-      layout: LAYOUT_TYPE.PHONE,
+      viewport: VIEWPORT_TYPE.PHONE,
       pointer: POINTER_TYPE.COARSE,
       responsiveLayout: true,
       userAgent: 'example-agent',
@@ -524,9 +524,9 @@ describe('logEvent_LayoutDetected', () => {
 
     expect(Object.keys(getLoggedCall(calls).data).sort()).toEqual([
       'eventId',
-      'layout',
       'pointer',
       'responsiveLayout',
+      'viewport',
     ]);
   });
 });

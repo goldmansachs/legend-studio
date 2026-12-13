@@ -19,11 +19,10 @@ import { observer } from 'mobx-react-lite';
 import {
   CubesLoadingIndicator,
   CubesLoadingIndicatorIcon,
-  useIsCoarsePointer,
-  useIsCompactLayout,
-  useIsPhoneLayout,
+  LEGEND_BREAKPOINTS,
   useIsResponsiveLayoutEnabled,
 } from '@finos/legend-art';
+import { useMediaQuery } from '@mui/material';
 import {
   useApplicationStore,
   LegendTokenSync,
@@ -49,9 +48,9 @@ import {
   type LegacyDataProductPathParams,
 } from '../__lib__/LegendMarketplaceNavigation.js';
 import {
-  LAYOUT_TYPE,
   LegendMarketplaceTelemetryHelper,
   POINTER_TYPE,
+  VIEWPORT_TYPE,
 } from '../__lib__/LegendMarketplaceTelemetryHelper.js';
 import { guaranteeNonNullable } from '@finos/legend-shared';
 import { AuthProvider, withAuthenticationRequired } from 'react-oidc-context';
@@ -266,26 +265,32 @@ const useProtectedPage = (PageComponent: React.FC): React.FC =>
     }),
   );
 
-const getLayoutType = (
-  isPhoneLayout: boolean,
-  isCompactLayout: boolean,
-): LAYOUT_TYPE => {
-  if (isPhoneLayout) {
-    return LAYOUT_TYPE.PHONE;
+const getViewportType = (
+  isPhoneViewport: boolean,
+  isCompactViewport: boolean,
+): VIEWPORT_TYPE => {
+  if (isPhoneViewport) {
+    return VIEWPORT_TYPE.PHONE;
   }
-  return isCompactLayout ? LAYOUT_TYPE.TABLET : LAYOUT_TYPE.DESKTOP;
+  return isCompactViewport ? VIEWPORT_TYPE.TABLET : VIEWPORT_TYPE.DESKTOP;
 };
 
 /**
- * Logs the layout and pointer the shell renders with once per page load, apart
- * from the router so media query changes never re-render the routes.
+ * Logs the device viewport and pointer once per page load, whether or not the
+ * responsive layout renders for them, apart from the router.
  */
 const LayoutDetectedTelemetry: React.FC = () => {
   const applicationStore = useLegendMarketplaceApplicationStore();
   const isResponsiveLayoutEnabled = useIsResponsiveLayoutEnabled();
-  const isPhoneLayout = useIsPhoneLayout();
-  const isCompactLayout = useIsCompactLayout();
-  const isCoarsePointer = useIsCoarsePointer();
+  const isPhoneViewport = useMediaQuery(
+    `(width < ${LEGEND_BREAKPOINTS.sm}px)`,
+    { noSsr: true },
+  );
+  const isCompactViewport = useMediaQuery(
+    `(width < ${LEGEND_BREAKPOINTS.md}px)`,
+    { noSsr: true },
+  );
+  const isCoarsePointer = useMediaQuery('(pointer: coarse)', { noSsr: true });
   const hasLoggedLayout = useRef(false);
 
   useEffect(() => {
@@ -296,7 +301,7 @@ const LayoutDetectedTelemetry: React.FC = () => {
     LegendMarketplaceTelemetryHelper.logEvent_LayoutDetected(
       applicationStore.telemetryService,
       {
-        layout: getLayoutType(isPhoneLayout, isCompactLayout),
+        viewport: getViewportType(isPhoneViewport, isCompactViewport),
         pointer: isCoarsePointer ? POINTER_TYPE.COARSE : POINTER_TYPE.FINE,
         responsiveLayout: isResponsiveLayoutEnabled,
       },
@@ -304,8 +309,8 @@ const LayoutDetectedTelemetry: React.FC = () => {
   }, [
     applicationStore.telemetryService,
     isResponsiveLayoutEnabled,
-    isPhoneLayout,
-    isCompactLayout,
+    isPhoneViewport,
+    isCompactViewport,
     isCoarsePointer,
   ]);
 
