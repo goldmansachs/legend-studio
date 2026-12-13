@@ -64,7 +64,6 @@ import { showTaskActionAlert } from './showTaskActionAlert.js';
 import {
   type ContractErrorLayer,
   UserRenderer,
-  getOrganizationalScopeTypeDetails,
   DataAccessRequestViewer,
 } from '@finos/legend-extension-dsl-data-product';
 import {
@@ -80,6 +79,7 @@ import {
   type EntitlementsRow,
   ROW_KIND_CONTRACT,
   ROW_KIND_REQUEST,
+  ConsumerTypeRenderer,
   getSelectedRowId,
   getSelectedContractGuid,
   getAccessRequestAccessPointGroup,
@@ -556,26 +556,15 @@ export const EntitlementsPendingTasksDashboard = observer(
             params: DataGridCellRendererParams<V1_PendingTaskRecord>,
           ) => {
             const contractId = params.data?.accessRequestId;
-            const contract = pendingTaskContracts.find(
-              (c) => c.guid === contractId,
-            );
-            const plugins =
-              dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins();
-            const typeDetails = contract
-              ? getOrganizationalScopeTypeDetails(contract.consumer, plugins)
-              : undefined;
             return (
-              <>
-                {getAccessRequestConsumerType(contract, plugins)}
-                {typeDetails !== undefined && (
-                  <InfoHint
-                    className="marketplace-lakehouse-entitlements__grid__consumer-type__tooltip__icon"
-                    details={typeDetails}
-                    label="Consumer type details"
-                    touchDisplay={InfoHintTouchDisplay.NONE}
-                  />
-                )}
-              </>
+              <ConsumerTypeRenderer
+                consumer={
+                  pendingTaskContracts.find((c) => c.guid === contractId)
+                    ?.consumer
+                }
+                plugins={dashboardState.lakehouseEntitlementsStore.applicationStore.pluginManager.getApplicationPlugins()}
+                touchDisplay={InfoHintTouchDisplay.NONE}
+              />
             );
           },
         },

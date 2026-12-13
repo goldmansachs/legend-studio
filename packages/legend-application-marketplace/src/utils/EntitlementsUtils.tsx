@@ -37,6 +37,7 @@ import {
   V1_WorkflowTaskStatus,
   type V1_DataRequestWithWorkflow,
   type V1_LiteAccessRequest,
+  type V1_OrganizationalScope,
   type V1_PendingTaskRecord,
   V1_deserializeDataRequestsWithWorkflowResponse,
 } from '@finos/legend-graph';
@@ -49,7 +50,11 @@ import type {
   EntitlementsDashboardState,
 } from '../stores/lakehouse/entitlements/EntitlementsDashboardState.js';
 import { formatOrderDate } from '../stores/orders/OrderHelpers.js';
-import { InfoCircleIcon } from '@finos/legend-art';
+import {
+  InfoCircleIcon,
+  InfoHint,
+  type InfoHintTouchDisplay,
+} from '@finos/legend-art';
 import { Tooltip } from '@mui/material';
 import { observer } from 'mobx-react-lite';
 import type { LakehouseEntitlementsStore } from '../stores/lakehouse/entitlements/LakehouseEntitlementsStore.js';
@@ -309,6 +314,34 @@ export const PendingTaskTargetUserRenderer = (props: {
     />
   ) : (
     <>{UNKNOWN}</>
+  );
+};
+
+/**
+ * A consumer's scope type, with its details behind an info hint whose coarse
+ * pointer display `touchDisplay` sets; shared by the grids and their cards.
+ */
+export const ConsumerTypeRenderer = (props: {
+  consumer: V1_OrganizationalScope | undefined;
+  plugins: DataProductDataAccess_LegendApplicationPlugin_Extension[];
+  touchDisplay: InfoHintTouchDisplay;
+}): React.ReactNode => {
+  const { consumer, plugins, touchDisplay } = props;
+  const typeDetails = consumer
+    ? getOrganizationalScopeTypeDetails(consumer, plugins)
+    : undefined;
+  return (
+    <>
+      {consumer ? getOrganizationalScopeTypeName(consumer, plugins) : UNKNOWN}
+      {typeDetails !== undefined && (
+        <InfoHint
+          className="marketplace-lakehouse-entitlements__grid__consumer-type__tooltip__icon"
+          details={typeDetails}
+          label="Consumer type details"
+          touchDisplay={touchDisplay}
+        />
+      )}
+    </>
   );
 };
 

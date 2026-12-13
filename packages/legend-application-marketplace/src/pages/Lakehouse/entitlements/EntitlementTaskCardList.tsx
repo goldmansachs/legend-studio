@@ -18,15 +18,13 @@ import type {
   V1_LiteAccessRequest,
   V1_PendingTaskRecord,
 } from '@finos/legend-graph';
-import { InfoHint } from '@finos/legend-art';
-import {
-  UserRenderer,
-  getOrganizationalScopeTypeDetails,
-} from '@finos/legend-extension-dsl-data-product';
+import { InfoHintTouchDisplay } from '@finos/legend-art';
+import { UserRenderer } from '@finos/legend-extension-dsl-data-product';
 import { observer } from 'mobx-react-lite';
 import type { EntitlementsDashboardState } from '../../../stores/lakehouse/entitlements/EntitlementsDashboardState.js';
 import {
   type EntitlementsCard,
+  ConsumerTypeRenderer,
   EntitlementsColumnHeader,
   PendingTaskTargetUserRenderer,
   UNKNOWN,
@@ -100,9 +98,6 @@ export const EntitlementTaskCardList = observer(
         const businessJustification =
           getAccessRequestBusinessJustification(contract);
         const consumerType = getAccessRequestConsumerType(contract, plugins);
-        const consumerTypeDetails = contract
-          ? getOrganizationalScopeTypeDetails(contract.consumer, plugins)
-          : undefined;
         if (
           !matchesSearchText(
             [
@@ -152,16 +147,11 @@ export const EntitlementTaskCardList = observer(
               {
                 label: EntitlementsColumnHeader.CONSUMER_TYPE,
                 value: (
-                  <>
-                    {consumerType}
-                    {consumerTypeDetails !== undefined && (
-                      <InfoHint
-                        className="marketplace-lakehouse-entitlements__grid__consumer-type__tooltip__icon"
-                        details={consumerTypeDetails}
-                        label="Consumer type details"
-                      />
-                    )}
-                  </>
+                  <ConsumerTypeRenderer
+                    consumer={contract?.consumer}
+                    plugins={plugins}
+                    touchDisplay={InfoHintTouchDisplay.TOGGLE}
+                  />
                 ),
               },
               {
