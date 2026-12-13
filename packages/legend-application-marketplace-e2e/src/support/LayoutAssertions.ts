@@ -17,8 +17,8 @@
 import { expect, type Locator, type ViewportSize } from '@playwright/test';
 
 /**
- * The width `useIsCompactLayout` turns compact below: keep in sync with
- * `LEGEND_BREAKPOINTS.md` in `@finos/legend-art`'s `src/utils/ResponsiveLayout.tsx`.
+ * The width `useIsCompactLayout` turns compact below: keep in sync with the `md` entry of
+ * `LEGEND_BREAKPOINTS` (`@finos/legend-art` ResponsiveLayout.tsx) and `$legend-breakpoints`.
  */
 export const COMPACT_LAYOUT_BREAKPOINT = 900;
 
