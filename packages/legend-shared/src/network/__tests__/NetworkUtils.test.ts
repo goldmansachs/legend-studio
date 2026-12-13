@@ -16,7 +16,11 @@
 
 import { test, expect, jest } from '@jest/globals';
 import { unitTest } from '../../__test-utils__/TestUtils.js';
-import { buildUrl, downloadBlob } from '../NetworkUtils.js';
+import {
+  buildUrl,
+  downloadBlob,
+  getSafeSameOriginPath,
+} from '../NetworkUtils.js';
 
 test(unitTest('Build URL'), () => {
   expect(buildUrl(['http://www.example.org/', '/subroute'])).toEqual(
@@ -64,3 +68,69 @@ test(unitTest('Download a blob'), () => {
     url.createObjectURL = createObjectURL;
   }
 });
+
+const ORIGIN = 'https://app.example.test';
+
+test.each([
+  ['/a?b#c', '/a?b#c'],
+  ['a/b', '/a/b'],
+  ['?b', '/?b'],
+  ['#c', '/#c'],
+  ['\\a', '/a'],
+  [`${ORIGIN}/a?b#c`, '/a?b#c'],
+  ['https://APP.example.test:443/a', '/a'],
+  ['https://user@app.example.test/a', '/a'],
+  ['%2F%2Fexample.test', '/%2F%2Fexample.test'],
+  ['/%2F%2Fexample.test', '/%2F%2Fexample.test'],
+  ['/%5C%5Cexample.test', '/%5C%5Cexample.test'],
+])(unitTest('Safe same-origin path keeps %j as %j'), (target, expected) => {
+  expect(getSafeSameOriginPath(target, ORIGIN)).toEqual(expected);
+});
+
+test.each([
+  '//example.test',
+  '///example.test',
+  '/\\example.test',
+  '\\\\example.test',
+  '\\/example.test',
+  '/\t/example.test',
+  '/\n/example.test',
+  ' //example.test',
+  '/.//example.test',
+  '/..//example.test',
+  '/a/..//example.test',
+  '/./\\example.test',
+  'https://example.test',
+  'https://example.test/a?b#c',
+  'http://app.example.test/a',
+  'https://app.example.test:8443/a',
+  'https://app.example.test@example.test',
+  'https://app.example.test.example.test/a',
+  'javascript:alert(1)',
+  'JaVaScRiPt:alert(1)',
+  'data:text/html,<script>alert(1)</script>',
+  'blob:https://example.test/id',
+  'blob:https://app.example.test/a',
+  'blob:https://app.example.test//example.test',
+])(unitTest('Safe same-origin path rejects %j'), (target) => {
+  expect(getSafeSameOriginPath(target, ORIGIN)).toEqual('/');
+});
+
+test.each<[unknown, string]>([
+  ['', ORIGIN],
+  [undefined, ORIGIN],
+  [null, ORIGIN],
+  [1, ORIGIN],
+  [{ href: '/a' }, ORIGIN],
+  ['https://[', ORIGIN],
+  ['/a', 'null'],
+  ['javascript:alert(1)', 'null'],
+  ['/a', 'file:///'],
+  ['/a', `${ORIGIN}/`],
+  ['/a', 'not an origin'],
+])(
+  unitTest('Safe same-origin path falls back to root for %j on %j'),
+  (target, origin) => {
+    expect(getSafeSameOriginPath(target, origin)).toEqual('/');
+  },
+);

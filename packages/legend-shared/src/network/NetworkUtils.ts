@@ -702,3 +702,21 @@ export const sanitizeURL = (val: string): string => {
 };
 
 export const isValidURL = (val: string): boolean => URL_REGEX.test(val);
+
+/**
+ * Returns the path, search and hash of `target` when it resolves to `origin`, otherwise `/`.
+ * Use it before navigating to an untrusted URL, such as the state carried through a sign-in redirect.
+ */
+export const getSafeSameOriginPath = (
+  target: unknown,
+  origin: string,
+): string => {
+  const url = isString(target)
+    ? returnUndefOnError(() => new URL(target, origin))
+    : undefined;
+  return url?.origin === origin &&
+    url.pathname.startsWith('/') &&
+    !url.pathname.startsWith('//')
+    ? `${url.pathname}${url.search}${url.hash}`
+    : '/';
+};
