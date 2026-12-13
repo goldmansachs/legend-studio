@@ -33,16 +33,11 @@ import {
   TEST__provideMockLegendMarketplaceBaseStore,
   TEST__setUpMarketplaceLakehouse,
 } from '../../components/__test-utils__/LegendMarketplaceStoreTestUtils.js';
-import {
-  TEST__getTestLegendMarketplaceApplicationConfig,
-  TestLegendMarketplaceApplicationPlugin,
-} from '../../application/__test-utils__/LegendMarketplaceApplicationTestUtils.js';
+import { TestLegendMarketplaceApplicationPlugin } from '../../application/__test-utils__/LegendMarketplaceApplicationTestUtils.js';
 import type { HomePageBannerConfig } from '../../application/LegendMarketplaceApplicationPlugin.js';
-import { LegendMarketplacePluginManager } from '../../application/LegendMarketplacePluginManager.js';
 import { LegendMarketplaceUserDataHelper } from '../../__lib__/LegendMarketplaceUserDataHelper.js';
 import { createSpy, integrationTest } from '@finos/legend-shared/test';
 import { guaranteeNonNullable, noop } from '@finos/legend-shared';
-import { ApplicationStore } from '@finos/legend-application';
 import {
   setPointer,
   setViewportWidth,
@@ -425,16 +420,9 @@ describe(integrationTest('Home page data product card links'), () => {
     viewportWidth: number;
   }) => {
     setViewportWidth(options.viewportWidth);
-    const pluginManager = LegendMarketplacePluginManager.create();
     const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore({
-      pluginManager,
       extraPlugins: [new TestLegendMarketplaceApplicationPlugin()],
-      applicationStore: new ApplicationStore(
-        TEST__getTestLegendMarketplaceApplicationConfig({
-          enableResponsiveLayout: options.enableResponsiveLayout,
-        }),
-        pluginManager,
-      ),
+      enableResponsiveLayout: options.enableResponsiveLayout,
     });
     createSpy(
       MOCK__baseStore.marketplaceServerClient,
@@ -518,16 +506,9 @@ const setUpHomePageForDevice = async (options: {
 }) => {
   setPointer(options.pointer);
   setViewportWidth(options.viewportWidth ?? DESKTOP_WIDTH);
-  const pluginManager = LegendMarketplacePluginManager.create();
   const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore({
-    pluginManager,
     extraPlugins: [new TestLegendMarketplaceApplicationPlugin()],
-    applicationStore: new ApplicationStore(
-      TEST__getTestLegendMarketplaceApplicationConfig({
-        enableResponsiveLayout: options.enableResponsiveLayout,
-      }),
-      pluginManager,
-    ),
+    enableResponsiveLayout: options.enableResponsiveLayout,
   });
   createSpy(
     MOCK__baseStore.marketplaceServerClient,
