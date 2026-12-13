@@ -615,6 +615,22 @@
       font-size: 0.85rem;
       color: var(--color-dark-grey-300);
     }
+
+    &__link--primary,
+    &__link--secondary {
+      @include touch {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+    }
+
+    &__external-row,
+    &__link--secondary {
+      @include touch {
+        font-size: 1.2rem;
+      }
+    }
   }
 
   &__timeline--one-sided &__step-links {
