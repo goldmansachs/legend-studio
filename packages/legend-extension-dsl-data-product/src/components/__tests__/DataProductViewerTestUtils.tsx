@@ -29,6 +29,7 @@ import {
 import { createSpy } from '@finos/legend-shared/test';
 import type { IngestDeploymentServerConfig } from '@finos/legend-server-lakehouse';
 import { AuthProvider } from 'react-oidc-context';
+import { LegendStyleProvider } from '@finos/legend-art';
 import { ProductViewer } from '../ProductViewer.js';
 import {
   TEST__getDataProductDataAccessState,
@@ -138,6 +139,7 @@ export const setupLakehouseDataProductTest = async (
     // replaces the default engine batch relation type response
     batchLambdasRelationType?: () => Promise<V1_BatchLambdaRelationTypeResponse>;
   },
+  enableResponsiveLayout?: boolean,
 ) => {
   const dataProductViewerState = await TEST__getDataProductViewerState(
     dataProduct,
@@ -430,13 +432,22 @@ export const setupLakehouseDataProductTest = async (
       dataProductViewerState.init(entitlementsDataProductDetails),
     );
     await flowResult(dataProductDataAccessState?.init(() => undefined));
+    const productViewer = (
+      <ProductViewer
+        productViewerState={dataProductViewerState}
+        productDataAccessState={dataProductDataAccessState}
+      />
+    );
     renderResult = render(
       <BrowserRouter>
         <AuthProvider>
-          <ProductViewer
-            productViewerState={dataProductViewerState}
-            productDataAccessState={dataProductDataAccessState}
-          />
+          {enableResponsiveLayout ? (
+            <LegendStyleProvider enableResponsiveLayout={true}>
+              {productViewer}
+            </LegendStyleProvider>
+          ) : (
+            productViewer
+          )}
         </AuthProvider>
       </BrowserRouter>,
     );

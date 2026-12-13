@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 
 .marketplace-lakehouse-subscriptions__subscriptions-viewer {
   &__content {
@@ -91,6 +92,10 @@
         display: flex;
         align-items: center;
         gap: 0.5rem;
+
+        @include touch {
+          flex-wrap: wrap;
+        }
       }
 
       &__tooltip__icon {

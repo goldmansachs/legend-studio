@@ -34,7 +34,6 @@ import {
   Select,
   Switch,
   TextField,
-  Tooltip,
 } from '@mui/material';
 import {
   type V1_DataSubscription,
@@ -59,7 +58,8 @@ import {
   CopyIcon,
   CubesLoadingIndicator,
   CubesLoadingIndicatorIcon,
-  InfoCircleIcon,
+  InfoHint,
+  InfoHintTouchDisplay,
 } from '@finos/legend-art';
 import {
   DataGrid,
@@ -88,8 +88,9 @@ const LakehouseSubscriptionsCreateDialogContractRenderer = observer(
   (props: {
     contract: V1_LiteDataContract | V1_DataRequest;
     dataAccessState: DataProductDataAccessState;
+    typeDetailsTouchDisplay: InfoHintTouchDisplay;
   }) => {
-    const { contract, dataAccessState } = props;
+    const { contract, dataAccessState, typeDetailsTouchDisplay } = props;
     const consumer = contract.consumer;
     let consumerComponent = null;
 
@@ -132,12 +133,12 @@ const LakehouseSubscriptionsCreateDialogContractRenderer = observer(
               dataAccessState.applicationStore.pluginManager.getApplicationPlugins(),
             )}
           {typeDetails !== undefined && (
-            <Tooltip
+            <InfoHint
               className="marketplace-lakehouse-subscriptions__subscription-creator__contract-details__users__tooltip__icon"
-              title={typeDetails}
-            >
-              <InfoCircleIcon />
-            </Tooltip>
+              label="Scope details"
+              details={typeDetails}
+              touchDisplay={typeDetailsTouchDisplay}
+            />
           )}
         </Box>
       );
@@ -382,6 +383,7 @@ const LakehouseSubscriptionsCreateDialog = observer(
                   <LakehouseSubscriptionsCreateDialogContractRenderer
                     contract={contract}
                     dataAccessState={dataAccessState}
+                    typeDetailsTouchDisplay={InfoHintTouchDisplay.NONE}
                   />
                 ) : (
                   ''
@@ -430,6 +432,7 @@ const LakehouseSubscriptionsCreateDialog = observer(
                   <LakehouseSubscriptionsCreateDialogContractRenderer
                     contract={_contract}
                     dataAccessState={dataAccessState}
+                    typeDetailsTouchDisplay={InfoHintTouchDisplay.INLINE}
                   />
                 </MenuItem>
               ))}

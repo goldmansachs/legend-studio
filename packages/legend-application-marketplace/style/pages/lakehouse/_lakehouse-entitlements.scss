@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 
 .marketplace-lakehouse-entitlements-dashboard {
   @include flexHCenter;
@@ -251,6 +252,9 @@
     &__ordered-by,
     &__ordered-for {
       @include flexVCenter;
+      @include responsiveDown(sm) {
+        flex-wrap: wrap;
+      }
     }
 
     .legend-user-display {
@@ -258,6 +262,10 @@
     }
 
     &__ordered-for {
+      @include touch {
+        flex-wrap: wrap;
+      }
+
       &__select {
         margin-left: 1rem;
 
@@ -481,6 +489,10 @@
   &__timeline {
     width: 100%;
 
+    &--one-sided .MuiTimelineItem-missingOppositeContent::before {
+      display: none;
+    }
+
     &__content {
       padding-top: 1.2rem;
       font-size: 1.4rem;
@@ -599,6 +611,34 @@
       font-size: 0.85rem;
       color: var(--color-dark-grey-300);
     }
+  }
+
+  &__timeline--one-sided &__step-links {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+
+    &__dual-links {
+      align-items: flex-start;
+    }
+
+    &__copy-btn {
+      @include touchTarget;
+    }
+
+    &__external-row,
+    &__link--secondary {
+      font-size: 1.2rem;
+    }
+  }
+
+  &__timeline--one-sided &__icon-group {
+    height: auto;
+
+    @include touchTarget;
+  }
+
+  &__timeline--one-sided &__icon-label {
+    font-size: 1.2rem;
   }
 
   &__justification-field {

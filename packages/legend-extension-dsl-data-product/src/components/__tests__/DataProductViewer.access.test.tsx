@@ -36,6 +36,10 @@ import {
 } from '@finos/legend-shared';
 import type * as LegendApplication from '@finos/legend-application';
 import {
+  type LegendApplicationPluginManager,
+  LegendApplicationPlugin,
+} from '@finos/legend-application';
+import {
   type V1_DataContract,
   type V1_LiteDataContract,
   V1_AccessPointGroupReferenceType,
@@ -64,7 +68,13 @@ import {
   MockedMonacoEditorInstance,
   MockedMonacoEditorModel,
 } from '@finos/legend-lego/code-editor/test';
+import { setPointer } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { setupLakehouseDataProductTest } from './DataProductViewerTestUtils.js';
+import {
+  type ContractConsumerTypeRendererConfig,
+  DataAccessRequestType,
+} from '../../stores/DataProduct/DataProductDataAccessState.js';
+import type { DataProductDataAccess_LegendApplicationPlugin_Extension } from '../../stores/DataProductDataAccess_LegendApplicationPlugin_Extension.js';
 
 jest.mock('react-oidc-context', () => {
   const { MOCK__reactOIDCContext } = jest.requireActual<{
@@ -100,6 +110,36 @@ jest.mock('@finos/legend-application', () => ({
     },
   }),
 }));
+
+const TEST_SCOPE_DETAILS = 'Test scope details';
+
+class TEST__ScopeDetailsPlugin
+  extends LegendApplicationPlugin
+  implements DataProductDataAccess_LegendApplicationPlugin_Extension
+{
+  constructor() {
+    super('TEST__ScopeDetailsPlugin', '0.0.0');
+  }
+
+  install(
+    pluginManager: LegendApplicationPluginManager<LegendApplicationPlugin>,
+  ): void {
+    pluginManager.registerApplicationPlugin(this);
+  }
+
+  getContractConsumerTypeRendererConfigs(): ContractConsumerTypeRendererConfig[] {
+    return [
+      {
+        type: 'test-scope',
+        createContractRenderer: () => ({
+          component: null,
+          requestType: DataAccessRequestType.CONTRACT,
+        }),
+        organizationalScopeTypeDetailsRenderer: () => TEST_SCOPE_DETAILS,
+      },
+    ];
+  }
+}
 
 describe('DataProductViewer', () => {
   describe('Access/contract logic', () => {
@@ -2087,6 +2127,7 @@ describe('DataProductViewer', () => {
 
     afterEach(() => {
       jest.restoreAllMocks();
+      setPointer('fine');
     });
 
     test('Manage Subscriptions button opens subscriptions modal', async () => {
@@ -2332,6 +2373,135 @@ describe('DataProductViewer', () => {
       expect(document.activeElement).toBe(searchInput);
       fireEvent.change(searchInput, { target: { value: 'oth' } });
       expect(document.activeElement).toBe(searchInput);
+    });
+
+    test('Create New Subscription contract field shows scope details as plain text, with no toggle, on a coarse pointer', async () => {
+      const mockLiteContracts: V1_LiteDataContract[] = [
+        {
+          description: 'Test approved contract',
+          guid: 'test-approved-contract-id',
+          version: 0,
+          state: V1_ContractState.COMPLETED,
+          members: [],
+          consumer: {
+            _type: V1_OrganizationalScopeType.AdHocTeam,
+            users: [
+              {
+                name: 'test-consumer-user-id',
+                type: V1_UserType.WORKFORCE_USER,
+              },
+            ],
+          },
+          createdBy: 'test-user',
+          createdAt: '2025-12-22T15:18:41.998+00:00',
+          resourceId: 'MOCK_SDLC_DATAPRODUCT',
+          resourceType: V1_ResourceType.ACCESS_POINT_GROUP,
+          deploymentId: 11111,
+          accessPointGroup: 'GROUP1',
+        },
+        {
+          description: 'Producer team contract',
+          guid: 'test-producer-contract-id',
+          version: 0,
+          state: V1_ContractState.COMPLETED,
+          members: [],
+          consumer: {
+            _type: V1_OrganizationalScopeType.Producer,
+            did: 'test-producer-did',
+          },
+          createdBy: 'test-user',
+          createdAt: '2025-12-22T15:18:41.998+00:00',
+          resourceId: 'MOCK_SDLC_DATAPRODUCT',
+          resourceType: V1_ResourceType.ACCESS_POINT_GROUP,
+          deploymentId: 11111,
+          accessPointGroup: 'GROUP1',
+        },
+      ];
+
+      const mockDataContracts: V1_DataContract[] = [
+        {
+          description: 'Test approved contract',
+          guid: 'test-approved-contract-id',
+          version: 0,
+          state: V1_ContractState.COMPLETED,
+          members: [],
+          consumer: {
+            _type: V1_OrganizationalScopeType.AdHocTeam,
+            users: [
+              {
+                name: 'test-consumer-user-id',
+                type: V1_UserType.WORKFORCE_USER,
+              },
+            ],
+          },
+          createdBy: 'test-user',
+          createdAt: '2025-12-22T15:18:41.998+00:00',
+          resource: {
+            _type: V1_AccessPointGroupReferenceType.AccessPointGroupReference,
+            accessPointGroup: 'GROUP1',
+            dataProduct: {
+              name: 'MOCK_SDLC_DATAPRODUCT',
+              owner: {
+                appDirId: 12345,
+              },
+            },
+          },
+        },
+      ];
+
+      setPointer('coarse');
+      const { dataProductDataAccessState } =
+        await setupLakehouseDataProductTest(
+          mockSDLCDataProduct,
+          mockEntitlementsSDLCDataProduct,
+          mockLiteContracts,
+          mockDataContracts,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          true,
+        );
+      jest
+        .spyOn(
+          guaranteeNonNullable(dataProductDataAccessState).applicationStore
+            .pluginManager,
+          'getApplicationPlugins',
+        )
+        .mockReturnValue([new TEST__ScopeDetailsPlugin()]);
+
+      await screen.findByText('Main Group Test');
+      fireEvent.click(await screen.findByTitle('More options'));
+      fireEvent.click(await screen.findByText('Manage Subscriptions'));
+      await screen.findByText('Data Product Subscriptions');
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Create New Subscription' }),
+      );
+
+      const contractSelectTrigger = await waitFor(() =>
+        guaranteeNonNullable(document.getElementById('contract-select')),
+      );
+      fireEvent.mouseDown(contractSelectTrigger);
+
+      const listbox = await screen.findByRole('listbox');
+      within(listbox).getByText(TEST_SCOPE_DETAILS);
+      expect(
+        screen.queryByRole('button', { name: 'Scope details' }),
+      ).toBeNull();
+
+      fireEvent.click(within(listbox).getByText(/Producer team contract/));
+
+      await waitFor(() => {
+        expect(screen.queryByRole('listbox')).toBeNull();
+      });
+      within(contractSelectTrigger).getByText(/test-producer-contract-id/);
+      expect(
+        within(contractSelectTrigger).queryByText(TEST_SCOPE_DETAILS),
+      ).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: 'Scope details' }),
+      ).toBeNull();
     });
 
     describe('data request subscriptions', () => {

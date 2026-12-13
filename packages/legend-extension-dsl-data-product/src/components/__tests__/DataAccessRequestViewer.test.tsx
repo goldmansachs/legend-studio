@@ -21,6 +21,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { guaranteeNonNullable, type PlainObject } from '@finos/legend-shared';
 import {
@@ -49,6 +50,7 @@ import {
 import { createSpy } from '@finos/legend-shared/test';
 import {
   resetViewport,
+  setPointer,
   setViewportWidth,
 } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { AuthProvider } from 'react-oidc-context';
@@ -100,6 +102,14 @@ jest.mock('react-oidc-context', () => {
   return MOCK__reactOIDCContext;
 });
 
+const PHONE_WIDTH = 375;
+const DEFAULT_WIDTH = 1024;
+
+afterEach(() => {
+  setViewportWidth(DEFAULT_WIDTH);
+  setPointer('fine');
+});
+
 const setupDataContractViewerTest = async (
   mockContractCallback: (
     plugins: PureProtocolProcessorPlugin[],
@@ -110,6 +120,7 @@ const setupDataContractViewerTest = async (
     plugins: PureProtocolProcessorPlugin[],
   ) => V1_DataContract,
   mockSubscription?: V1_DataSubscription,
+  enableResponsiveLayout?: boolean,
 ) => {
   const pluginManager = TEST__LegendApplicationPluginManager.create();
   const MOCK__applicationStore = new ApplicationStore(
@@ -190,7 +201,9 @@ const setupDataContractViewerTest = async (
       <AuthProvider>
         <ApplicationStoreProvider store={MOCK__applicationStore}>
           <TEST__BrowserEnvironmentProvider initialEntries={['/']}>
-            <ApplicationFrameworkProvider>
+            <ApplicationFrameworkProvider
+              enableResponsiveLayout={enableResponsiveLayout}
+            >
               <Routes>
                 <Route
                   path="*"
@@ -1061,7 +1074,6 @@ describe('DataAccessRequestViewer', () => {
     });
 
     describe('opens Marketplace links in the same tab on phones', () => {
-      const PHONE_WIDTH = 375;
       const DESKTOP_WIDTH = 1280;
       const SAME_ORIGIN_TASK_PAGE =
         '/lakehouse/entitlements/tasks/permit-req-1';
@@ -1296,6 +1308,99 @@ describe('DataAccessRequestViewer', () => {
           );
         });
       });
+    });
+  });
+
+  describe('compact layout', () => {
+    const setUpPhoneViewer = async (enableResponsiveLayout: boolean) => {
+      setViewportWidth(PHONE_WIDTH);
+      setPointer('coarse');
+      await setupDataContractViewerTest(
+        mockContracts.pendingPrivilegeManager,
+        getMockPendingManagerApprovalTasksResponse(),
+        undefined,
+        undefined,
+        undefined,
+        enableResponsiveLayout,
+      );
+      await screen.findByText('Pending Data Access Request');
+    };
+
+    test('shows a one-sided timeline in a full screen dialog on a phone', async () => {
+      await setUpPhoneViewer(true);
+
+      expect(
+        document.querySelectorAll('.MuiDialog-paperFullScreen'),
+      ).toHaveLength(1);
+      screen.getByRole('button', { name: 'Close' });
+      expect(document.querySelector('.MuiTimelineOppositeContent-root')).toBe(
+        null,
+      );
+      const activeStep = guaranteeNonNullable(
+        screen.getByText('Privilege Manager Approval').closest('li'),
+        'Expected the privilege manager step in the timeline',
+      );
+      const stepContent = guaranteeNonNullable(
+        activeStep.querySelector<HTMLElement>('.MuiTimelineContent-root'),
+        'Expected the privilege manager step content',
+      );
+      within(stepContent).getByText('Privilege Manager Approval');
+      within(stepContent).getByText('Assignee:');
+    });
+
+    test('expands the consumer type details on tap on a phone', async () => {
+      await setUpPhoneViewer(true);
+
+      const toggle = screen.getByRole('button', { name: 'Scope details' });
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      const details = guaranteeNonNullable(
+        document.getElementById(
+          guaranteeNonNullable(toggle.getAttribute('aria-controls')),
+        ),
+        'Expected the consumer type details panel',
+      );
+      expect(details.hidden).toBe(true);
+      expect(details.closest('b')).toBeNull();
+
+      fireEvent.click(toggle);
+
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(details.hidden).toBe(false);
+      within(details).getByText(/Request consumer type:/);
+    });
+
+    test('shows the escalation dialog full screen on a phone', async () => {
+      await setUpPhoneViewer(true);
+
+      const escalateButton = guaranteeNonNullable(
+        (await screen.findByTitle('Escalate request')).querySelector('button'),
+        'Expected the escalate button',
+      );
+      fireEvent.click(escalateButton);
+
+      await screen.findByText(
+        'Are you sure you want to escalate the privilege manager approval request?',
+      );
+      expect(
+        document.querySelectorAll('.MuiDialog-paperFullScreen'),
+      ).toHaveLength(2);
+    });
+
+    test('keeps the desktop layout on a phone while the responsive layout is off', async () => {
+      await setUpPhoneViewer(false);
+
+      expect(document.querySelector('.MuiDialog-paperFullScreen')).toBeNull();
+      expect(
+        document.querySelectorAll('.MuiTimelineOppositeContent-root'),
+      ).toHaveLength(4);
+      expect(
+        screen.queryByRole('button', { name: 'Scope details' }),
+      ).toBeNull();
+      expect(
+        screen
+          .getByText('Privilege Manager Approval')
+          .closest('.MuiTimelineOppositeContent-root'),
+      ).not.toBeNull();
     });
   });
 });

@@ -75,11 +75,13 @@ import {
   CubesLoadingIndicatorIcon,
   ExclamationTriangleIcon,
   ExpandMoreIcon,
-  InfoCircleIcon,
+  InfoHint,
   RefreshIcon,
   TimesIcon,
   TrashIcon,
+  useIsPhoneLayout,
   useOpensAppRoutesInSameTab,
+  useResponsiveDialogProps,
 } from '@finos/legend-art';
 import {
   getOrganizationalScopeTypeDetails,
@@ -370,10 +372,17 @@ const RequestEscalationModal = (props: {
   const auth = useAuth();
   const tokenRef = useRef(auth.user?.access_token);
   tokenRef.current = auth.user?.access_token;
+  const responsiveDialogProps = useResponsiveDialogProps();
 
   if (!selectedUser) {
     return (
-      <Dialog open={open} onClose={onClose} fullWidth={true} maxWidth="sm">
+      <Dialog
+        open={open}
+        onClose={onClose}
+        fullWidth={true}
+        maxWidth="sm"
+        {...responsiveDialogProps}
+      >
         <DialogContent className="marketplace-lakehouse-entitlements__data-access-request-viewer__escalation__content">
           <div>
             Can&apos;t escalate privilege manager approval request. No user
@@ -425,7 +434,13 @@ const RequestEscalationModal = (props: {
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth={true} maxWidth="sm">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth={true}
+      maxWidth="sm"
+      {...responsiveDialogProps}
+    >
       <DialogContent className="marketplace-lakehouse-entitlements__data-access-request-viewer__escalation__content">
         <CubesLoadingIndicator
           isLoading={viewerState.escalatingState.isInProgress}
@@ -634,6 +649,7 @@ export const DataAccessRequestContent = observer(
     const tokenRef = useRef(auth.user?.access_token);
     tokenRef.current = auth.user?.access_token;
     const getLinkTargetProps = useLinkTargetProps();
+    const isPhoneLayout = useIsPhoneLayout();
     const isInitialized = viewerState.initializationState.hasCompleted;
 
     const targetUsers = viewerState.targetUsers;
@@ -811,28 +827,25 @@ export const DataAccessRequestContent = observer(
         </div>
         {isInitialized && (
           <div className="marketplace-lakehouse-entitlements__data-access-request-viewer__metadata__ordered-for">
-            <b>
-              Ordered For
-              <Tooltip
-                className="marketplace-lakehouse-entitlements__data-access-request-viewer__metadata__ordered-for__tooltip__icon"
-                title={
-                  <>
-                    Request consumer type:{' '}
-                    {getOrganizationalScopeTypeName(
-                      viewerState.consumer,
-                      viewerState.applicationStore.pluginManager.getApplicationPlugins(),
-                    )}
-                    {getOrganizationalScopeTypeDetails(
-                      viewerState.consumer,
-                      viewerState.applicationStore.pluginManager.getApplicationPlugins(),
-                    )}
-                  </>
-                }
-              >
-                <InfoCircleIcon />
-              </Tooltip>
-              :&nbsp;
-            </b>
+            <b>Ordered For</b>
+            <InfoHint
+              className="marketplace-lakehouse-entitlements__data-access-request-viewer__metadata__ordered-for__tooltip__icon"
+              label="Scope details"
+              details={
+                <>
+                  Request consumer type:{' '}
+                  {getOrganizationalScopeTypeName(
+                    viewerState.consumer,
+                    viewerState.applicationStore.pluginManager.getApplicationPlugins(),
+                  )}
+                  {getOrganizationalScopeTypeDetails(
+                    viewerState.consumer,
+                    viewerState.applicationStore.pluginManager.getApplicationPlugins(),
+                  )}
+                </>
+              }
+            />
+            <b>:&nbsp;</b>
             {!(viewerState.consumer instanceof V1_ProducerScope) &&
             targetUsers !== undefined ? (
               isReadOnly || targetUsers.length === 1 ? (
@@ -884,28 +897,42 @@ export const DataAccessRequestContent = observer(
       </Box>
     );
 
+    const renderTimelineStepLinks = (step: TimelineStep): React.ReactNode => (
+      <TimelineStepLinks
+        step={step}
+        onCopyToClipboard={onCopyToClipboard}
+        onEscalate={() => setShowEscalationModal(true)}
+        isEscalating={viewerState.escalatingState.isInProgress}
+      />
+    );
+
     const timelineSection =
       viewerState.resourceType === V1_ResourceType.ACCESS_POINT_GROUP ? (
-        <Box className="marketplace-lakehouse-entitlements__data-access-request-viewer__timeline">
+        <Box
+          className={clsx(
+            'marketplace-lakehouse-entitlements__data-access-request-viewer__timeline',
+            {
+              'marketplace-lakehouse-entitlements__data-access-request-viewer__timeline--one-sided':
+                isPhoneLayout,
+            },
+          )}
+        >
           <Timeline>
             {timelineSteps.map((step, index) => (
               <TimelineItem key={step.key}>
-                <TimelineOppositeContent
-                  className={clsx(
-                    'marketplace-lakehouse-entitlements__data-access-request-viewer__timeline__content',
-                    {
-                      'marketplace-lakehouse-entitlements__data-access-request-viewer__timeline__content--with-button':
-                        step.status === 'active',
-                    },
-                  )}
-                >
-                  <TimelineStepLinks
-                    step={step}
-                    onCopyToClipboard={onCopyToClipboard}
-                    onEscalate={() => setShowEscalationModal(true)}
-                    isEscalating={viewerState.escalatingState.isInProgress}
-                  />
-                </TimelineOppositeContent>
+                {!isPhoneLayout && (
+                  <TimelineOppositeContent
+                    className={clsx(
+                      'marketplace-lakehouse-entitlements__data-access-request-viewer__timeline__content',
+                      {
+                        'marketplace-lakehouse-entitlements__data-access-request-viewer__timeline__content--with-button':
+                          step.status === 'active',
+                      },
+                    )}
+                  >
+                    {renderTimelineStepLinks(step)}
+                  </TimelineOppositeContent>
+                )}
                 <TimelineSeparator>
                   <TimelineDot
                     color={
@@ -928,6 +955,7 @@ export const DataAccessRequestContent = observer(
                   {index < timelineSteps.length - 1 && <TimelineConnector />}
                 </TimelineSeparator>
                 <TimelineContent className="marketplace-lakehouse-entitlements__data-access-request-viewer__timeline__content">
+                  {isPhoneLayout && renderTimelineStepLinks(step)}
                   {step.status === 'active' && step.assignees ? (
                     <AssigneesList
                       userIds={step.assignees}
@@ -1080,12 +1108,14 @@ export const DataAccessRequestViewer = observer(
       props;
 
     const isRequestInProgress = viewerState.isInProgress;
+    const responsiveDialogProps = useResponsiveDialogProps();
     return (
       <Dialog
         open={open}
         onClose={onClose}
         fullWidth={true}
         maxWidth="md"
+        {...responsiveDialogProps}
         slotProps={{
           backdrop: { invisible: isRequestInProgress },
         }}
@@ -1097,7 +1127,11 @@ export const DataAccessRequestViewer = observer(
             </span>
           </Box>
         </DialogTitle>
-        <IconButton onClick={onClose} className="marketplace-dialog-close-btn">
+        <IconButton
+          onClick={onClose}
+          className="marketplace-dialog-close-btn"
+          aria-label="Close"
+        >
           <CloseIcon />
         </IconButton>
         <DialogContent className="marketplace-lakehouse-entitlements__data-access-request-viewer__content">

@@ -147,6 +147,8 @@ select {
   position: absolute;
   top: 8px;
   right: 8px;
+
+  @include touchTarget;
 }
 
 .blocking-alert {
