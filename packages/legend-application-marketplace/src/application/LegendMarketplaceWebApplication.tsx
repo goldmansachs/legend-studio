@@ -54,6 +54,7 @@ import {
 import { MarketplaceLakehouseHeader } from '../components/Header/LegendMarketplaceHeader.js';
 import { LegendMarketplacePage } from '../pages/LegendMarketplacePage.js';
 import { LegendMarketplaceNotFoundScreen } from '../pages/LegendMarketplaceNotFoundScreen.js';
+import { withLocalSignOutGate } from '../pages/Lakehouse/MarketplaceLakehouseSignedOut.js';
 import { CartToast } from '../components/Toast/CartToast.js';
 import { FeedbackWidget } from '../components/Feedback/FeedbackWidget.js';
 import { flowResult } from 'mobx';
@@ -243,16 +244,18 @@ const NotFoundPage = observer(() => {
 });
 
 const useProtectedPage = (PageComponent: React.FC): React.FC =>
-  withAuthenticationRequired(PageComponent, {
-    OnRedirecting: () => (
-      <CubesLoadingIndicator isLoading={true}>
-        <CubesLoadingIndicatorIcon />
-      </CubesLoadingIndicator>
-    ),
-    signinRedirectArgs: {
-      state: `${window.location.pathname}${window.location.search}${window.location.hash}`,
-    },
-  });
+  withLocalSignOutGate(
+    withAuthenticationRequired(PageComponent, {
+      OnRedirecting: () => (
+        <CubesLoadingIndicator isLoading={true}>
+          <CubesLoadingIndicatorIcon />
+        </CubesLoadingIndicator>
+      ),
+      signinRedirectArgs: {
+        state: `${window.location.pathname}${window.location.search}${window.location.hash}`,
+      },
+    }),
+  );
 
 export const LegendMarketplaceWebApplicationRouter = observer(() => {
   const marketplaceBaseStore = useLegendMarketplaceBaseStore();
@@ -266,9 +269,8 @@ export const LegendMarketplaceWebApplicationRouter = observer(() => {
     }
   }, [applicationStore.alertUnhandledError, marketplaceBaseStore]);
 
-  const ProtectedYourOrders = withAuthenticationRequired(
-    LegendMarketplaceYourOrders,
-    {
+  const ProtectedYourOrders = withLocalSignOutGate(
+    withAuthenticationRequired(LegendMarketplaceYourOrders, {
       OnRedirecting: () => (
         <CubesLoadingIndicator isLoading={true}>
           <CubesLoadingIndicatorIcon />
@@ -277,7 +279,7 @@ export const LegendMarketplaceWebApplicationRouter = observer(() => {
       signinRedirectArgs: {
         state: `${window.location.pathname}${window.location.search}${window.location.hash}`,
       },
-    },
+    }),
   );
 
   // Loading fallback for lazy-loaded components

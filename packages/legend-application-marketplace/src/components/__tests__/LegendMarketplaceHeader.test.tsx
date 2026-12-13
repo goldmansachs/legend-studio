@@ -37,7 +37,6 @@ import {
 import { TEST__getTestLegendMarketplaceApplicationConfig } from '../../application/__test-utils__/LegendMarketplaceApplicationTestUtils.js';
 import { LegendMarketplacePluginManager } from '../../application/LegendMarketplacePluginManager.js';
 import { LEGEND_MARKETPLACE_TEST_ID } from '../../__lib__/LegendMarketplaceTesting.js';
-import { LEGEND_MARKETPLACE_APP_EVENT } from '../../__lib__/LegendMarketplaceAppEvent.js';
 import { LEGEND_MARKETPLACE_ROUTE_PATTERN } from '../../__lib__/LegendMarketplaceNavigation.js';
 import { LegendMarketplaceTelemetryHelper } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
 
@@ -93,6 +92,7 @@ const openNavDrawer = async (): Promise<HTMLElement> => {
 
 afterEach(() => {
   setViewportWidth(DEFAULT_WIDTH);
+  window.sessionStorage.clear();
 });
 
 describe(unitTest('LegendMarketplaceHeader layout'), () => {
@@ -362,22 +362,19 @@ describe(unitTest('LegendMarketplaceMobileNavDrawer'), () => {
     ).toBeDefined();
   });
 
-  test('signs out at the identity provider', async () => {
+  test('signs out from its last row and keeps this tab signed out', async () => {
     const { MOCK__baseStore } = await setUpHeader({
       enableResponsiveLayout: true,
       viewportWidth: PHONE_WIDTH,
     });
-    const applicationStore = MOCK__baseStore.applicationStore;
     const auth = useAuth();
     const signoutRedirect = createSpy(auth, 'signoutRedirect').mockReturnValue(
       new Promise(noop),
     );
-    const removeUser = createSpy(auth, 'removeUser');
-    const setAccessToken = createSpy(applicationStore, 'setAccessToken');
-    const goToLocation = createSpy(
-      applicationStore.navigationService.navigator,
-      'goToLocation',
-    ).mockImplementation(noop);
+    const setAccessToken = createSpy(
+      MOCK__baseStore.applicationStore,
+      'setAccessToken',
+    );
 
     const drawer = await openNavDrawer();
     fireEvent.click(
@@ -386,62 +383,8 @@ describe(unitTest('LegendMarketplaceMobileNavDrawer'), () => {
 
     expect(setAccessToken).toHaveBeenCalledWith(undefined);
     expect(signoutRedirect).toHaveBeenCalledTimes(1);
-    expect(removeUser).not.toHaveBeenCalled();
-    expect(goToLocation).not.toHaveBeenCalled();
+    expect(MOCK__baseStore.isSignedOutLocally).toBe(true);
   });
-
-  test.each([
-    ['resolves without redirecting', (): Promise<void> => Promise.resolve()],
-    [
-      'throws',
-      (): Promise<void> => Promise.reject(new Error('No end session endpoint')),
-    ],
-  ])(
-    'signs out locally when the identity provider redirect %s',
-    async (_description, signoutRedirectResult) => {
-      const { MOCK__baseStore } = await setUpHeader({
-        enableResponsiveLayout: true,
-        viewportWidth: PHONE_WIDTH,
-      });
-      const applicationStore = MOCK__baseStore.applicationStore;
-      const auth = useAuth();
-      createSpy(auth, 'signoutRedirect').mockImplementation(
-        signoutRedirectResult,
-      );
-      const removeUser = createSpy(auth, 'removeUser').mockResolvedValue(
-        undefined,
-      );
-      const warn = createSpy(applicationStore.logService, 'warn');
-      const alertUnhandledError = createSpy(
-        applicationStore,
-        'alertUnhandledError',
-      );
-      const goToLocation = createSpy(
-        applicationStore.navigationService.navigator,
-        'goToLocation',
-      ).mockImplementation(noop);
-
-      removeUser.mockClear();
-      const drawer = await openNavDrawer();
-      fireEvent.click(
-        within(drawer).getByTestId(LEGEND_MARKETPLACE_TEST_ID.SIGN_OUT_BUTTON),
-      );
-
-      await waitFor(() =>
-        expect(goToLocation).toHaveBeenCalledWith(
-          LEGEND_MARKETPLACE_ROUTE_PATTERN.HOME_PAGE,
-        ),
-      );
-      expect(removeUser).toHaveBeenCalledTimes(1);
-      expect(warn).toHaveBeenCalledWith(
-        expect.objectContaining({
-          name: LEGEND_MARKETPLACE_APP_EVENT.SIGN_OUT_REDIRECT_FAILURE,
-        }),
-        expect.any(String),
-      );
-      expect(alertUnhandledError).not.toHaveBeenCalled();
-    },
-  );
 
   test('offers no sign out to a signed-out user', async () => {
     jest.replaceProperty(useAuth(), 'isAuthenticated', false);

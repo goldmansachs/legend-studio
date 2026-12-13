@@ -88,6 +88,8 @@ export type LegendMarketplaceApplicationStore = ApplicationStore<
   LegendMarketplacePluginManager
 >;
 
+const LOCAL_SIGN_OUT_STORAGE_KEY = 'legend-marketplace.signed-out-locally';
+
 export class LegendMarketplaceBaseStore {
   readonly applicationStore: LegendMarketplaceApplicationStore;
   readonly envState: LegendMarketplaceEnvState;
@@ -115,6 +117,8 @@ export class LegendMarketplaceBaseStore {
 
   showDemoModal = false;
   isFeedbackWidgetOpen = false;
+  isSignedOutLocally =
+    window.sessionStorage.getItem(LOCAL_SIGN_OUT_STORAGE_KEY) !== null;
 
   constructor(applicationStore: LegendMarketplaceApplicationStore) {
     makeObservable<LegendMarketplaceBaseStore>(this, {
@@ -122,6 +126,8 @@ export class LegendMarketplaceBaseStore {
       setDemoModal: action,
       isFeedbackWidgetOpen: observable,
       setFeedbackWidgetOpen: action,
+      isSignedOutLocally: observable,
+      setSignedOutLocally: action,
       initialize: flow,
     });
 
@@ -558,6 +564,19 @@ export class LegendMarketplaceBaseStore {
 
   setFeedbackWidgetOpen(val: boolean): void {
     this.isFeedbackWidgetOpen = val;
+  }
+
+  /**
+   * Records, for this tab only, that the user signed out, so protected pages
+   * wait for an explicit sign in instead of signing the user straight back in.
+   */
+  setSignedOutLocally(val: boolean): void {
+    this.isSignedOutLocally = val;
+    if (val) {
+      window.sessionStorage.setItem(LOCAL_SIGN_OUT_STORAGE_KEY, 'true');
+    } else {
+      window.sessionStorage.removeItem(LOCAL_SIGN_OUT_STORAGE_KEY);
+    }
   }
 
   *initialize(): GeneratorFn<void> {

@@ -24,16 +24,14 @@ import {
   ListItemButton,
   ListItemText,
 } from '@mui/material';
-import { type AuthContextProps, useAuth } from 'react-oidc-context';
+import { useAuth } from 'react-oidc-context';
 import { CloseIcon } from '@finos/legend-art';
 import { matchPath } from '@finos/legend-application/browser';
-import { assertErrorThrown, LogEvent } from '@finos/legend-shared';
-import type { LegendMarketplaceApplicationStore } from '../../stores/LegendMarketplaceBaseStore.js';
 import { useLegendMarketplaceBaseStore } from '../../application/providers/LegendMarketplaceFrameworkProvider.js';
-import { LEGEND_MARKETPLACE_APP_EVENT } from '../../__lib__/LegendMarketplaceAppEvent.js';
 import { LEGEND_MARKETPLACE_ROUTE_PATTERN } from '../../__lib__/LegendMarketplaceNavigation.js';
 import { LEGEND_MARKETPLACE_TEST_ID } from '../../__lib__/LegendMarketplaceTesting.js';
 import { toggleMarketplaceColorTheme } from '../../__lib__/LegendMarketplaceColorTheme.js';
+import { signOut } from '../../__lib__/LegendMarketplaceSignOut.js';
 import {
   type LegendMarketplaceHeaderPage,
   isSelectedPage,
@@ -45,30 +43,6 @@ const FEEDBACK_HIDDEN_ROUTES = [
   LEGEND_MARKETPLACE_ROUTE_PATTERN.SDLC_DATA_PRODUCT,
   LEGEND_MARKETPLACE_ROUTE_PATTERN.LEGACY_DATA_PRODUCT,
 ];
-
-/**
- * Ends the identity provider session. A successful `signoutRedirect` never settles,
- * and react-oidc-context resolves it on failure, so returning means sign out locally.
- */
-const signOut = async (
-  auth: AuthContextProps,
-  applicationStore: LegendMarketplaceApplicationStore,
-): Promise<void> => {
-  applicationStore.setAccessToken(undefined);
-  try {
-    await auth.signoutRedirect();
-  } catch (error) {
-    assertErrorThrown(error);
-  }
-  applicationStore.logService.warn(
-    LogEvent.create(LEGEND_MARKETPLACE_APP_EVENT.SIGN_OUT_REDIRECT_FAILURE),
-    'Identity provider sign out is unavailable, signing out locally',
-  );
-  await auth.removeUser();
-  applicationStore.navigationService.navigator.goToLocation(
-    LEGEND_MARKETPLACE_ROUTE_PATTERN.HOME_PAGE,
-  );
-};
 
 export const LegendMarketplaceMobileNavDrawer = observer(
   (props: {
@@ -179,7 +153,7 @@ export const LegendMarketplaceMobileNavDrawer = observer(
               className="legend-marketplace-mobile-nav-drawer__item"
               onClick={() => {
                 onClose();
-                signOut(auth, applicationStore).catch(
+                signOut(auth, marketplaceBaseStore).catch(
                   applicationStore.alertUnhandledError,
                 );
               }}
