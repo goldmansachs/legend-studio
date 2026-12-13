@@ -277,7 +277,7 @@ const getLayoutType = (
 };
 
 /**
- * Logs the layout and pointer the shell renders with once per session, apart
+ * Logs the layout and pointer the shell renders with once per page load, apart
  * from the router so media query changes never re-render the routes.
  */
 const LayoutDetectedTelemetry: React.FC = () => {

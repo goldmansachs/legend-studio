@@ -103,7 +103,7 @@ afterEach(() => {
 });
 
 describe(unitTest('Marketplace layout telemetry'), () => {
-  test('logs a phone layout with a coarse pointer once per session', async () => {
+  test('logs a phone layout with a coarse pointer once per page load', async () => {
     const logEvent = await setUpMarketplace({
       enableResponsiveLayout: true,
       viewportWidth: PHONE_WIDTH,
