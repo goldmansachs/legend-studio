@@ -21,6 +21,10 @@ import {
   TEST_OIDC_CLIENT_ID,
   TEST_USER_ID,
 } from './AuthSeed.js';
+import {
+  DATA_SPACE_ENTITY,
+  DATA_SPACE_SEARCH_RESPONSE,
+} from './SearchAnswers.js';
 
 const IDENTITY_PROVIDER_DISCOVERY_URL = `${TEST_OIDC_AUTHORITY}/.well-known/openid-configuration`;
 
@@ -44,7 +48,8 @@ interface BackendAnswer {
 
 /**
  * The `GET` answers that let the home page, the header and the Data APIs page
- * load: the user, an empty cart, no data products, tasks or services.
+ * load (the user, an empty cart, no data products, tasks or services) and a
+ * DataSpaces search find a page of example DataSpaces.
  */
 const BACKEND_ANSWERS: BackendAnswer[] = [
   { path: /^\/api\/server\/v1\/currentUser$/u, json: TEST_USER_ID },
@@ -66,6 +71,15 @@ const BACKEND_ANSWERS: BackendAnswer[] = [
   {
     path: /^\/api\/datacontractsReader\/tasks\/pending$/u,
     json: { privilegeManager: [], dataOwner: [], contracts: {} },
+  },
+  { path: /^\/api\/v1\/autosuggest\/dataSpaces$/u, json: { results: [] } },
+  {
+    path: /^\/api\/v1\/search\/dataSpaces$/u,
+    json: DATA_SPACE_SEARCH_RESPONSE,
+  },
+  {
+    path: /^\/depot\/api\/projects\/[^/]+\/[^/]+\/versions\/[^/]+\/entities\/[^/]+$/u,
+    json: DATA_SPACE_ENTITY,
   },
 ];
 
