@@ -150,7 +150,11 @@ export const LegendMarketplaceIconToolbar = observer(() => {
         <IconButton
           onClick={(event) => setAnchorEl(event.currentTarget)}
           className="legend-marketplace-header__menu__icon"
-          aria-label="Account menu"
+          aria-label={
+            pendingTasksCount > 0
+              ? `Account menu, ${pendingTasksCount} pending tasks`
+              : 'Account menu'
+          }
           aria-haspopup="menu"
           aria-expanded={open}
         >
@@ -249,10 +253,13 @@ export const LegendMarketplaceIconToolbar = observer(() => {
 
   const CartIconRenderer = () => {
     const cartStore = marketplaceStore.cartStore;
+    const cartItemsCount = cartStore.cartSummary.total_items;
     return (
       <IconButton
         className="legend-marketplace-header__menu__icon"
-        aria-label="Cart"
+        aria-label={
+          cartItemsCount > 0 ? `Cart, ${cartItemsCount} items` : 'Cart'
+        }
         onClick={() => {
           // eslint-disable-next-line no-void
           void cartStore.initialize();
@@ -459,6 +466,9 @@ export const LegendMarketplaceIconToolbar = observer(() => {
 
   const layoutService = applicationStore.layoutService;
   const isDarkMode = !layoutService.TEMPORARY__isLightColorThemeEnabled;
+  const themeToggleLabel = isDarkMode
+    ? 'Switch to Light Mode'
+    : 'Switch to Dark Mode';
 
   const handleThemeToggle = () => {
     toggleMarketplaceColorTheme(applicationStore);
@@ -469,9 +479,8 @@ export const LegendMarketplaceIconToolbar = observer(() => {
       <IconButton
         onClick={handleThemeToggle}
         className="legend-marketplace-header__menu__icon legend-marketplace-header__theme-toggle"
-        data-tooltip={
-          isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'
-        }
+        aria-label={themeToggleLabel}
+        data-tooltip={themeToggleLabel}
       >
         {isDarkMode ? <MoonIcon /> : <SunFilledIcon />}
       </IconButton>

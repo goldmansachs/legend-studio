@@ -23,6 +23,7 @@ import {
   within,
 } from '@testing-library/react';
 import { useAuth } from 'react-oidc-context';
+import { runInAction } from 'mobx';
 import {
   ApplicationStore,
   LEGEND_APPLICATION_COLOR_THEME,
@@ -149,6 +150,33 @@ describe(unitTest('LegendMarketplaceHeader layout'), () => {
 
     expect(await screen.findByRole('menu')).toBeDefined();
     expect(helpButton.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  test('names the theme toggle and announces the cart items on a desktop', async () => {
+    const { MOCK__baseStore, header } = await setUpHeader({
+      enableResponsiveLayout: true,
+      viewportWidth: DESKTOP_WIDTH,
+    });
+    const isDarkMode =
+      !MOCK__baseStore.applicationStore.layoutService
+        .TEMPORARY__isLightColorThemeEnabled;
+
+    within(header).getByRole('button', {
+      name: isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+    });
+    within(header).getByRole('button', { name: 'Cart' });
+
+    act(() => {
+      runInAction(() => {
+        MOCK__baseStore.cartStore.cartSummary = {
+          total_items: 2,
+          total_cost: 20,
+          formatted_total_cost: '$20.00',
+        };
+      });
+    });
+
+    within(header).getByRole('button', { name: 'Cart, 2 items' });
   });
 
   test('keeps the page tabs on a desktop', async () => {
