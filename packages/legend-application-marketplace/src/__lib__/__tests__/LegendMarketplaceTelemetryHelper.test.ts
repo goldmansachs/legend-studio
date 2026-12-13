@@ -35,8 +35,10 @@ import {
   CONTRACT_ACTION,
   DATA_PRODUCT_ID_TYPE,
   ICON_TOOLBAR_TYPE,
+  LAYOUT_TYPE,
   LEGEND_MARKETPLACE_PAGE,
   LegendMarketplaceTelemetryHelper,
+  POINTER_TYPE,
   SINGLE_TASK_SOURCE,
   TERMINAL_SEARCH_LOCATION,
 } from '../LegendMarketplaceTelemetryHelper.js';
@@ -481,6 +483,51 @@ describe('logEvent_ToggleThemeMode', () => {
 
     const payload = getLoggedCall(calls).data;
     expect(payload.currentTheme).toBe('light');
+  });
+});
+
+describe('logEvent_LayoutDetected', () => {
+  test('logs the layout, pointer and responsive layout flag with the session', () => {
+    const { service, calls } = buildTelemetryStub();
+    LegendMarketplaceTelemetryHelper.logEvent_LayoutDetected(service, {
+      layout: LAYOUT_TYPE.TABLET,
+      pointer: POINTER_TYPE.FINE,
+      responsiveLayout: false,
+    });
+
+    expect(calls).toHaveLength(1);
+    expect(getLoggedCall(calls).event).toBe(
+      LEGEND_MARKETPLACE_APP_EVENT.LAYOUT_DETECTED,
+    );
+    expect(getLoggedCall(calls).data).toEqual({
+      layout: 'tablet',
+      pointer: 'fine',
+      responsiveLayout: false,
+      eventId: 1,
+    });
+  });
+
+  test('drops any field other than the layout, pointer and flag', () => {
+    const { service, calls } = buildTelemetryStub();
+    const layoutData = {
+      layout: LAYOUT_TYPE.PHONE,
+      pointer: POINTER_TYPE.COARSE,
+      responsiveLayout: true,
+      userAgent: 'example-agent',
+      url: 'https://example.test/',
+      token: 'example-token',
+    };
+    LegendMarketplaceTelemetryHelper.logEvent_LayoutDetected(
+      service,
+      layoutData,
+    );
+
+    expect(Object.keys(getLoggedCall(calls).data).sort()).toEqual([
+      'eventId',
+      'layout',
+      'pointer',
+      'responsiveLayout',
+    ]);
   });
 });
 

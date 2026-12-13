@@ -14,11 +14,15 @@
  * limitations under the License.
  */
 
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useEffect, useRef } from 'react';
 import { observer } from 'mobx-react-lite';
 import {
   CubesLoadingIndicator,
   CubesLoadingIndicatorIcon,
+  useIsCoarsePointer,
+  useIsCompactLayout,
+  useIsPhoneLayout,
+  useIsResponsiveLayoutEnabled,
 } from '@finos/legend-art';
 import {
   useApplicationStore,
@@ -44,6 +48,11 @@ import {
   generateLegacyDataProductPath,
   type LegacyDataProductPathParams,
 } from '../__lib__/LegendMarketplaceNavigation.js';
+import {
+  LAYOUT_TYPE,
+  LegendMarketplaceTelemetryHelper,
+  POINTER_TYPE,
+} from '../__lib__/LegendMarketplaceTelemetryHelper.js';
 import { guaranteeNonNullable } from '@finos/legend-shared';
 import { AuthProvider, withAuthenticationRequired } from 'react-oidc-context';
 import { useLocation } from 'react-router-dom';
@@ -257,6 +266,52 @@ const useProtectedPage = (PageComponent: React.FC): React.FC =>
     }),
   );
 
+const getLayoutType = (
+  isPhoneLayout: boolean,
+  isCompactLayout: boolean,
+): LAYOUT_TYPE => {
+  if (isPhoneLayout) {
+    return LAYOUT_TYPE.PHONE;
+  }
+  return isCompactLayout ? LAYOUT_TYPE.TABLET : LAYOUT_TYPE.DESKTOP;
+};
+
+/**
+ * Logs the layout and pointer the shell renders with once per session, apart
+ * from the router so media query changes never re-render the routes.
+ */
+const LayoutDetectedTelemetry: React.FC = () => {
+  const applicationStore = useLegendMarketplaceApplicationStore();
+  const isResponsiveLayoutEnabled = useIsResponsiveLayoutEnabled();
+  const isPhoneLayout = useIsPhoneLayout();
+  const isCompactLayout = useIsCompactLayout();
+  const isCoarsePointer = useIsCoarsePointer();
+  const hasLoggedLayout = useRef(false);
+
+  useEffect(() => {
+    if (hasLoggedLayout.current) {
+      return;
+    }
+    hasLoggedLayout.current = true;
+    LegendMarketplaceTelemetryHelper.logEvent_LayoutDetected(
+      applicationStore.telemetryService,
+      {
+        layout: getLayoutType(isPhoneLayout, isCompactLayout),
+        pointer: isCoarsePointer ? POINTER_TYPE.COARSE : POINTER_TYPE.FINE,
+        responsiveLayout: isResponsiveLayoutEnabled,
+      },
+    );
+  }, [
+    applicationStore.telemetryService,
+    isResponsiveLayoutEnabled,
+    isPhoneLayout,
+    isCompactLayout,
+    isCoarsePointer,
+  ]);
+
+  return null;
+};
+
 export const LegendMarketplaceWebApplicationRouter = observer(() => {
   const marketplaceBaseStore = useLegendMarketplaceBaseStore();
   const applicationStore = useLegendMarketplaceApplicationStore();
@@ -291,6 +346,9 @@ export const LegendMarketplaceWebApplicationRouter = observer(() => {
 
   return (
     <div className="app">
+      {marketplaceBaseStore.initState.hasSucceeded && (
+        <LayoutDetectedTelemetry />
+      )}
       {marketplaceBaseStore.initState.hasCompleted && (
         <Routes>
           <Route

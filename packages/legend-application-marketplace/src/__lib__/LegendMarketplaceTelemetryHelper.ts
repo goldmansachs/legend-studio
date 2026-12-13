@@ -70,6 +70,23 @@ export enum DATA_PRODUCT_ID_TYPE {
   DEPLOYMENT_ID = 'deploymentId',
 }
 
+export enum LAYOUT_TYPE {
+  PHONE = 'phone',
+  TABLET = 'tablet',
+  DESKTOP = 'desktop',
+}
+
+export enum POINTER_TYPE {
+  COARSE = 'coarse',
+  FINE = 'fine',
+}
+
+export type MarketplaceLayout_TelemetryData = {
+  layout: LAYOUT_TYPE;
+  pointer: POINTER_TYPE;
+  responsiveLayout: boolean;
+};
+
 type MarketplaceDataProductOrigin_TelemetryData = {
   type: DATAPRODUCT_TYPE;
   groupId?: string | undefined;
@@ -1564,5 +1581,23 @@ export class LegendMarketplaceTelemetryHelper {
       LEGEND_MARKETPLACE_APP_EVENT.ACTION_SINGLE_TASK,
       data,
     );
+  }
+
+  /**
+   * Logs the layout and pointer the Marketplace rendered with and whether the
+   * responsive layout is enabled, without any user agent or address.
+   */
+  static logEvent_LayoutDetected(
+    telemetryService: TelemetryService,
+    layoutData: MarketplaceLayout_TelemetryData,
+  ): void {
+    this.updateEventId();
+    const session = this.getOrCreateUserSession();
+    telemetryService.logEvent(LEGEND_MARKETPLACE_APP_EVENT.LAYOUT_DETECTED, {
+      layout: layoutData.layout,
+      pointer: layoutData.pointer,
+      responsiveLayout: layoutData.responsiveLayout,
+      ...session,
+    });
   }
 }
