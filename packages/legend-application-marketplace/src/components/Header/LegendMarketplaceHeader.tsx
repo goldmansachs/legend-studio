@@ -25,22 +25,16 @@ import {
 } from '@finos/legend-application';
 import { LEGEND_MARKETPLACE_ROUTE_PATTERN } from '../../__lib__/LegendMarketplaceNavigation.js';
 import { LegendMarketplaceIconToolbar } from './LegendMarketplaceIconToolbar.js';
-import { matchPath } from '@finos/legend-application/browser';
 import { useEffect, useState } from 'react';
-import { LegendMarketplaceTelemetryHelper } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
 import { useAuth } from 'react-oidc-context';
+import {
+  type LegendMarketplaceHeaderPage,
+  isSelectedPage,
+  selectPage,
+} from './LegendMarketplaceHeaderHelper.js';
 
 const HEADER_HEIGHT = 64;
 const MIN_HEADER_OPACITY = 0.75;
-
-interface LegendMarketplaceHeaderPage {
-  title: string;
-  urlRoute: string;
-  /**
-   * Optional short label rendered as a pill next to the tab title, e.g. `NEW`.
-   */
-  badge?: string;
-}
 
 const LegendMarketPlaceHeaderTabs = observer(
   (props: { pages: LegendMarketplaceHeaderPage[] }) => {
@@ -48,18 +42,10 @@ const LegendMarketPlaceHeaderTabs = observer(
 
     const applicationStore = useApplicationStore();
 
-    const navigateToPage = (route: string): void => {
-      applicationStore.navigationService.navigator.goToLocation(route);
-    };
-
     return (
       <Box className="legend-marketplace-header__tabs">
         {pages.map((page) => {
-          const isSelectedTab =
-            matchPath(
-              page.urlRoute,
-              applicationStore.navigationService.navigator.getCurrentLocation(),
-            ) !== null;
+          const isSelectedTab = isSelectedPage(applicationStore, page);
 
           return (
             <a
@@ -67,13 +53,7 @@ const LegendMarketPlaceHeaderTabs = observer(
               className={clsx('legend-marketplace-header__tab', {
                 'legend-marketplace-header__tab--selected': isSelectedTab,
               })}
-              onClick={() => {
-                navigateToPage(page.urlRoute);
-                LegendMarketplaceTelemetryHelper.logEvent_ClickHeadertab(
-                  applicationStore.telemetryService,
-                  page.title,
-                );
-              }}
+              onClick={() => selectPage(applicationStore, page)}
             >
               {page.title}
               {page.badge !== undefined && (

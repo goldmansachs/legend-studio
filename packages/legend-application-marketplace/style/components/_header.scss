@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use '../marketplace-mixins' as *;
 
 .legend-marketplace-header__theme-toggle {
   position: relative;
@@ -196,16 +197,9 @@
     }
 
     &__badge {
+      @include marketplacePillBadge;
+
       margin-left: 0.6rem;
-      padding: 0.1rem 0.6rem;
-      border-radius: 1rem;
-      background: var(--color-hclight-blue-60);
-      color: var(--color-white);
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.6rem;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
     }
   }
 

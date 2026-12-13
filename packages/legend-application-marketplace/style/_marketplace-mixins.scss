@@ -65,6 +65,19 @@
   }
 }
 
+/// Small uppercase pill, such as the `NEW` label next to a header page title.
+@mixin marketplacePillBadge {
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  background: var(--color-hclight-blue-60);
+  color: var(--color-white);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.6rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
 @mixin marketplaceEmptyState {
   @include flexVCenter;
 

@@ -33,7 +33,6 @@ import {
   LegendUser,
   LogEvent,
 } from '@finos/legend-shared';
-import { LEGEND_APPLICATION_COLOR_THEME } from '@finos/legend-application';
 import { LEGEND_MARKETPLACE_ROUTE_PATTERN } from '../../__lib__/LegendMarketplaceNavigation.js';
 import { LegendMarketplaceAppInfo } from './LegendMarketplaceAppInfo.js';
 import { useLegendMarketplaceBaseStore } from '../../application/providers/LegendMarketplaceFrameworkProvider.js';
@@ -47,6 +46,7 @@ import {
   ICON_TOOLBAR_TYPE,
   LegendMarketplaceTelemetryHelper,
 } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
+import { toggleMarketplaceColorTheme } from '../../__lib__/LegendMarketplaceColorTheme.js';
 
 export const LegendMarketplaceIconToolbar = observer(() => {
   const marketplaceStore = useLegendMarketplaceBaseStore();
@@ -450,15 +450,7 @@ export const LegendMarketplaceIconToolbar = observer(() => {
   const isDarkMode = !layoutService.TEMPORARY__isLightColorThemeEnabled;
 
   const handleThemeToggle = () => {
-    const newTheme = isDarkMode
-      ? LEGEND_APPLICATION_COLOR_THEME.HIGH_CONTRAST_LIGHT
-      : LEGEND_APPLICATION_COLOR_THEME.HIGH_CONTRAST_DARK;
-
-    layoutService.setColorTheme(newTheme, { persist: true });
-    LegendMarketplaceTelemetryHelper.logEvent_ToggleThemeMode(
-      applicationStore.telemetryService,
-      newTheme === LEGEND_APPLICATION_COLOR_THEME.HIGH_CONTRAST_DARK,
-    );
+    toggleMarketplaceColorTheme(applicationStore);
   };
 
   const renderThemeToggle = () => {
