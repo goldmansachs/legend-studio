@@ -36,7 +36,10 @@ import {
   type LegendApplicationConfigurationInput,
   LegendApplicationConfig,
 } from '@finos/legend-application';
-import type { AuthProviderProps } from 'react-oidc-context';
+import {
+  type LegendMarketplaceOidcConfig,
+  validateLegendMarketplaceOidcConfig,
+} from './LegendMarketplaceOidcConfig.js';
 import { DataProductConfig } from '@finos/legend-extension-dsl-data-product';
 import { LegendMarketplaceEnv } from '../stores/LegendMarketplaceEnvState.js';
 import {
@@ -102,12 +105,6 @@ class LegendMarketplaceApplicationCoreOptions {
       configData,
     );
   }
-}
-
-export interface LegendMarketplaceOidcConfig {
-  redirectPath: string;
-  silentRedirectPath: string;
-  authProviderProps: AuthProviderProps;
 }
 
 type LegendStudioApplicationInstanceConfigurationData = {
@@ -318,6 +315,7 @@ export class LegendMarketplaceApplicationConfig extends LegendApplicationConfig 
         );
     }
     this.marketplaceOidcConfig = input.configData.marketplace.oidcConfig;
+    validateLegendMarketplaceOidcConfig(this.marketplaceOidcConfig);
 
     // engine
     assertNonNullable(

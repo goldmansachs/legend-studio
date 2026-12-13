@@ -17,6 +17,10 @@
 // application
 export * from './application/LegendMarketplace.js';
 export * from './application/LegendMarketplaceApplicationConfig.js';
+export type {
+  LegendMarketplaceOidcConfig,
+  LegendMarketplaceOriginScopedAuthProviderProps,
+} from './application/LegendMarketplaceOidcConfig.js';
 export * from './application/LegendMarketplacePluginManager.js';
 export {
   useLegendMarketplaceApplicationStore,

@@ -17,11 +17,38 @@
 @use 'mixins' as *;
 
 .legend-marketplace-oauth-callback {
+  &__container {
+    display: flex;
+    flex: 1;
+  }
+
   &__content {
     @include flexCenter;
 
-    height: 100%;
+    flex: 1;
     flex-direction: column;
+    gap: 1.6rem;
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 0 1.6rem;
+    text-align: center;
+  }
+
+  &__title {
+    margin: 0 0 0.8rem;
+    font-size: 1.8rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  &__detail {
+    margin: 0;
+    font-size: 1.6rem;
+    line-height: 1.4;
+  }
+
+  &__action {
+    min-height: 44px;
   }
 
   &__loading-indicator {

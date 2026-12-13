@@ -44,18 +44,13 @@ import {
   generateLegacyDataProductPath,
   type LegacyDataProductPathParams,
 } from '../__lib__/LegendMarketplaceNavigation.js';
-import {
-  getSafeSameOriginPath,
-  guaranteeNonNullable,
-} from '@finos/legend-shared';
-import {
-  type AuthProviderProps,
-  AuthProvider,
-  withAuthenticationRequired,
-} from 'react-oidc-context';
+import { guaranteeNonNullable } from '@finos/legend-shared';
+import { AuthProvider, withAuthenticationRequired } from 'react-oidc-context';
 import { useLocation } from 'react-router-dom';
-import type { User } from 'oidc-client-ts';
-import type { LegendMarketplaceOidcConfig } from './LegendMarketplaceApplicationConfig.js';
+import {
+  type LegendMarketplaceOidcConfig,
+  buildLegendMarketplaceAuthProviderProps,
+} from './LegendMarketplaceOidcConfig.js';
 import { MarketplaceLakehouseHeader } from '../components/Header/LegendMarketplaceHeader.js';
 import { LegendMarketplacePage } from '../pages/LegendMarketplacePage.js';
 import { LegendMarketplaceNotFoundScreen } from '../pages/LegendMarketplaceNotFoundScreen.js';
@@ -280,7 +275,7 @@ export const LegendMarketplaceWebApplicationRouter = observer(() => {
         </CubesLoadingIndicator>
       ),
       signinRedirectArgs: {
-        state: `${window.location.pathname}${window.location.search}`,
+        state: `${window.location.pathname}${window.location.search}${window.location.hash}`,
       },
     },
   );
@@ -549,25 +544,15 @@ export const LegendMarketplaceWebApplication = observer(
   }) => {
     const { baseUrl, oidcConfig } = props;
 
-    const onSigninCallback = (_user: User | undefined) => {
-      window.location.href = getSafeSameOriginPath(
-        _user?.state,
-        window.location.origin,
-      );
-    };
-
-    const mergedOIDCConfig: AuthProviderProps | undefined = oidcConfig
-      ? {
-          ...oidcConfig.authProviderProps,
-          redirect_uri: `${window.location.origin}${oidcConfig.redirectPath}`,
-          silent_redirect_uri: `${window.location.origin}${oidcConfig.silentRedirectPath}`,
-          onSigninCallback,
-        }
+    const mergedOIDCConfig = oidcConfig
+      ? buildLegendMarketplaceAuthProviderProps(oidcConfig, window.location)
       : undefined;
 
     return (
       <AuthProvider {...mergedOIDCConfig}>
-        <LegendTokenSync>
+        <LegendTokenSync
+          enableSessionRecovery={oidcConfig?.enableSessionRecovery}
+        >
           <BrowserEnvironmentProvider baseUrl={baseUrl}>
             <LegendMarketplaceFrameworkProvider>
               <LegendMarketplaceWebApplicationRouter />

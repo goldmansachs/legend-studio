@@ -19,6 +19,7 @@ import {
   type LegendMarketplaceApplicationConfigurationData,
   LegendMarketplaceApplicationConfig,
 } from '../LegendMarketplaceApplicationConfig.js';
+import type { LegendMarketplaceOidcConfig } from '../LegendMarketplaceOidcConfig.js';
 import { LegendMarketplaceApplicationPlugin } from '../LegendMarketplaceApplicationPlugin.js';
 import type { LegendMarketplaceBaseStore } from '../../stores/LegendMarketplaceBaseStore.js';
 import { ProductCardState } from '../../stores/lakehouse/dataProducts/ProductCardState.js';
@@ -116,6 +117,7 @@ export const TEST__getTestLegendMarketplaceApplicationConfig = (overrides?: {
   engineUseCookieAuthOnly?: boolean | undefined;
   permitWorkflowClientName?: string | undefined;
   sdlc?: LegendMarketplaceApplicationConfigurationData['sdlc'];
+  oidcConfig?: LegendMarketplaceOidcConfig | undefined;
 }): LegendMarketplaceApplicationConfig => {
   const lakehouseConfig = guaranteeNonNullable(TEST_DATA__appConfig.lakehouse);
   const config = new LegendMarketplaceApplicationConfig({
@@ -144,6 +146,9 @@ export const TEST__getTestLegendMarketplaceApplicationConfig = (overrides?: {
           TEST_DATA__appConfig.marketplace.dataProductEnv,
         ...(overrides?.adjacentEnvUrl !== undefined
           ? { adjacentEnvUrl: overrides.adjacentEnvUrl }
+          : {}),
+        ...(overrides?.oidcConfig !== undefined
+          ? { oidcConfig: overrides.oidcConfig }
           : {}),
       },
     },
