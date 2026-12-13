@@ -14,10 +14,7 @@
  * limitations under the License.
  */
 
-import {
-  useIsPhoneLayout,
-  useIsResponsiveLayoutEnabled,
-} from '@finos/legend-art';
+import { useIsPhoneLayout } from '@finos/legend-art';
 import type { ColDef, GridApi } from 'ag-grid-community';
 import type { AgGridReactProps } from 'ag-grid-react';
 import { useEffect, useMemo, useRef } from 'react';
@@ -54,10 +51,7 @@ export function ResponsiveDataGrid<TData>(
   props: ResponsiveDataGridProps<TData>,
 ): React.ReactNode {
   const { columnDefs, onGridReady, ...gridProps } = props;
-  const isResponsiveLayoutEnabled = useIsResponsiveLayoutEnabled();
-  const isPhoneLayout = useIsPhoneLayout();
-  const isFirstColumnPinnedForPhone =
-    isResponsiveLayoutEnabled && isPhoneLayout;
+  const isFirstColumnPinnedForPhone = useIsPhoneLayout();
   const gridApiRef = useRef<GridApi<TData> | undefined>(undefined);
   const wasFirstColumnPinnedForPhoneRef = useRef(isFirstColumnPinnedForPhone);
   const displayedColumnDefs = useMemo(

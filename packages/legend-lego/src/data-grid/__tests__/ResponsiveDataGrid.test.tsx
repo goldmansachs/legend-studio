@@ -28,6 +28,7 @@ interface TestRow {
 }
 
 const PHONE_WIDTH = 390;
+const PHONE_COLUMN_MIN_WIDTH = 140;
 const DESKTOP_WIDTH = 1024;
 
 const ROWS: TestRow[] = [{ name: 'id', type: 'Integer' }];
@@ -71,11 +72,25 @@ describe('ResponsiveDataGrid', () => {
     act(() => setViewportWidth(DESKTOP_WIDTH));
   });
 
-  test('pins the first column on a phone with the responsive layout', async () => {
+  test('pins the first column and widens every column on a phone with the responsive layout', async () => {
+    let gridApi: GridApi<TestRow> | undefined;
     setViewportWidth(PHONE_WIDTH);
-    await renderGrid(true);
+    render(
+      <TestGrid
+        enableResponsiveLayout={true}
+        onGridReady={(event) => {
+          gridApi = event.api;
+        }}
+      />,
+    );
+    await screen.findByText('Integer');
 
     expect(getPinnedHeaderLabels()).toEqual(['Name']);
+    expect(
+      guaranteeNonNullable(gridApi, 'grid API not ready')
+        .getColumn('type')
+        ?.getColDef().minWidth,
+    ).toBe(PHONE_COLUMN_MIN_WIDTH);
   });
 
   test('unpins the first column when the screen grows past the phone breakpoint', async () => {
@@ -100,7 +115,7 @@ describe('ResponsiveDataGrid', () => {
     expect(getPinnedHeaderLabels()).toEqual([]);
 
     act(() => {
-      guaranteeNonNullable(gridApi).applyColumnState({
+      guaranteeNonNullable(gridApi, 'grid API not ready').applyColumnState({
         state: [{ colId: 'name', pinned: 'left' }],
       });
     });
