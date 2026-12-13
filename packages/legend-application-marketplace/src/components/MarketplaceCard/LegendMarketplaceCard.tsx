@@ -39,6 +39,7 @@ import {
 } from '@finos/legend-graph';
 
 export const LegendMarketplaceCard = (props: {
+  title: string;
   content: JSX.Element;
   size: 'small' | 'large';
   actions?: JSX.Element;
@@ -50,6 +51,7 @@ export const LegendMarketplaceCard = (props: {
   loadingMedia?: boolean;
 }): JSX.Element => {
   const {
+    title,
     content,
     size,
     actions,
@@ -205,7 +207,7 @@ export const LegendMarketplaceCard = (props: {
         <IconButton
           ref={moreInfoToggleRef}
           className="legend-marketplace-card__more-info-toggle"
-          aria-label={isMoreInfoVisible ? 'Hide details' : 'Show details'}
+          aria-label={`Details for ${title}`}
           aria-expanded={isMoreInfoVisible}
           aria-controls={moreInfoId}
           onClick={() => setIsMoreInfoVisible(!isMoreInfoVisible)}

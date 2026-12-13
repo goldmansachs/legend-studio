@@ -130,6 +130,7 @@ export const LegendServiceCard = observer(
 
     return (
       <LegendMarketplaceCard
+        title={serviceCardState.title}
         size="large"
         content={content}
         onClick={onClick}

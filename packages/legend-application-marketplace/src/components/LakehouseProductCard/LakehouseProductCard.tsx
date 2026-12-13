@@ -402,6 +402,7 @@ export const LakehouseProductCard = observer(
 
     return (
       <LegendMarketplaceCard
+        title={productCardState.title}
         size="large"
         content={content}
         onClick={() => onClick(productCardState)}

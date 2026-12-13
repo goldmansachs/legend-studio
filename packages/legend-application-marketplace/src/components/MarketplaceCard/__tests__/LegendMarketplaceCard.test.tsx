@@ -22,6 +22,7 @@ import { unitTest } from '@finos/legend-shared/test';
 import { setPointer } from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { LegendMarketplaceCard } from '../LegendMarketplaceCard.js';
 
+const CARD_TITLE = 'Test Product';
 const MORE_INFO_TEXT = 'Card details';
 const VISIBLE_PANEL_CLASS = 'legend-marketplace-card__more-info--visible';
 
@@ -41,6 +42,7 @@ const renderCard = (options: {
       enableResponsiveLayout={options.enableResponsiveLayout}
     >
       <LegendMarketplaceCard
+        title={CARD_TITLE}
         size="large"
         content={<span>Card content</span>}
         moreInfo={
@@ -66,7 +68,7 @@ const getMoreInfoPanel = (): HTMLElement =>
     'expected the card to render its more info panel',
   );
 
-const MORE_INFO_TOGGLE_NAME = /^(?:Show|Hide) details$/;
+const MORE_INFO_TOGGLE_NAME = `Details for ${CARD_TITLE}`;
 
 const queryMoreInfoToggle = (): HTMLElement | null =>
   screen.queryByRole('button', { name: MORE_INFO_TOGGLE_NAME });
@@ -114,18 +116,16 @@ describe(unitTest('LegendMarketplaceCard more info'), () => {
     await activateClickAwayListener();
 
     const toggle = getMoreInfoToggle();
-    expect(toggle.getAttribute('aria-label')).toBe('Show details');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(toggle.getAttribute('aria-controls')).toBe(getMoreInfoPanel().id);
 
     fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-label')).toBe('Hide details');
+    expect(toggle.getAttribute('aria-label')).toBe(MORE_INFO_TOGGLE_NAME);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(getMoreInfoPanel().classList).toContain(VISIBLE_PANEL_CLASS);
 
     fireEvent.touchEnd(toggle);
     fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-label')).toBe('Show details');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(getMoreInfoPanel().classList).not.toContain(VISIBLE_PANEL_CLASS);
     expect(onClick).not.toHaveBeenCalled();

@@ -551,7 +551,7 @@ const getCarouselSwiper = (): Swiper => {
   return carousel.swiper;
 };
 
-const MORE_INFO_TOGGLE_NAME = /^(?:Show|Hide) details$/;
+const MORE_INFO_TOGGLE_NAME = /^Details for /;
 
 const getTrendingCardToggle = (): HTMLElement =>
   within(

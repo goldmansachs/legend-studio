@@ -179,11 +179,11 @@ $-more-info-toggle-offset: 0.8rem;
     bottom: $-more-info-toggle-offset;
     z-index: 2;
     color: var(--color-white);
-    background-color: rgb(0 0 0 / 40%);
+    background-color: rgb(0 0 0 / 65%);
 
     &:focus-visible {
-      outline: 2px solid currentcolor;
-      outline-offset: -2px;
+      outline: 2px solid var(--marketplace-link-color);
+      outline-offset: 2px;
     }
 
     svg {

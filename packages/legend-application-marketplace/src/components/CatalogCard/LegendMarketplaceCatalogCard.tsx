@@ -70,6 +70,7 @@ export const LegendMarketplaceCatalogCard = (props: {
 
   return (
     <LegendMarketplaceCard
+      title={title}
       size="large"
       content={content}
       moreInfo={moreInfoContent}
