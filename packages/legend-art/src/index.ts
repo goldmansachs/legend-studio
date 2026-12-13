@@ -75,6 +75,7 @@ export * from './list-editor/ListEditor.js';
 export * from './loader/ProgressBar.js';
 
 export * from './tooltip/Tooltip.js';
+export * from './tooltip/InfoHint.js';
 
 export * from './notification/Notification.js';
 
