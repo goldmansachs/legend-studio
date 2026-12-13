@@ -694,3 +694,28 @@ test('regroups the carousel by section from the first slide when a phone viewpor
   expect(swiper.activeIndex).toBe(0);
   expect(getCarouselTitle()).toBe('Trending');
 });
+
+test('makes the carousel bullets named buttons and enables arrow keys while the responsive layout is on', async () => {
+  await setUpHomePageForDevice({
+    pointer: 'coarse',
+    enableResponsiveLayout: true,
+    viewportWidth: PHONE_WIDTH,
+  });
+
+  expect(getCarouselSwiper().keyboard.enabled).toBe(true);
+  expect(
+    screen
+      .getByRole('button', { name: 'Go to slide 1' })
+      .getAttribute('tabindex'),
+  ).toBe('0');
+});
+
+test('keeps the carousel bullets and keys as before while the responsive layout is off', async () => {
+  await setUpHomePageForDevice({
+    pointer: 'fine',
+    enableResponsiveLayout: false,
+  });
+
+  expect(getCarouselSwiper().params.keyboard).toEqual({ enabled: false });
+  expect(screen.queryByRole('button', { name: /^Go to slide/ })).toBeNull();
+});

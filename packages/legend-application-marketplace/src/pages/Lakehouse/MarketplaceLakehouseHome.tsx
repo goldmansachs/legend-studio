@@ -30,6 +30,7 @@ import {
   useIsCoarsePointer,
   useIsCompactLayout,
   useIsPhoneLayout,
+  useIsResponsiveLayoutEnabled,
 } from '@finos/legend-art';
 import { generateSearchResultsRouteForMode } from '../../__lib__/LegendMarketplaceNavigation.js';
 import {
@@ -40,7 +41,13 @@ import {
 import { useLegendMarketplaceBaseStore } from '../../application/providers/LegendMarketplaceFrameworkProvider.js';
 import { DemoModal } from './DemoModal.js';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+import {
+  A11y,
+  Autoplay,
+  Keyboard,
+  Navigation,
+  Pagination,
+} from 'swiper/modules';
 import {
   LEGEND_MARKETPLACE_PAGE,
   LegendMarketplaceTelemetryHelper,
@@ -64,6 +71,7 @@ export const MarketplaceLakehouseHome = observer(() => {
   const isCoarsePointer = useIsCoarsePointer();
   const isCompactLayout = useIsCompactLayout();
   const isPhoneLayout = useIsPhoneLayout();
+  const isResponsiveLayoutEnabled = useIsResponsiveLayoutEnabled();
 
   const isDarkMode =
     !applicationStore.layoutService.TEMPORARY__isLightColorThemeEnabled;
@@ -316,7 +324,12 @@ export const MarketplaceLakehouseHome = observer(() => {
             </div>
             <Swiper
               key={`${isCompactLayout}-${isPhoneLayout}`}
-              modules={[Navigation, Pagination, Autoplay]}
+              modules={
+                isResponsiveLayoutEnabled
+                  ? [Navigation, Pagination, Autoplay, A11y, Keyboard]
+                  : [Navigation, Pagination, Autoplay]
+              }
+              keyboard={{ enabled: isResponsiveLayoutEnabled }}
               slidesPerView={1}
               autoHeight={isCompactLayout}
               navigation={false}
