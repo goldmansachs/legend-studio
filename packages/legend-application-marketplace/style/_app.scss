@@ -33,6 +33,13 @@
   --marketplace-info-text: var(--color-legacylight-dark-grey-200);
 }
 
+@include responsiveRootDown(md) {
+  --legend-marketplace-header-toolbar-height: 56px;
+  --legend-marketplace-header-height: calc(
+    var(--legend-marketplace-header-toolbar-height) + env(safe-area-inset-top)
+  );
+}
+
 html * {
   font-family: 'GS Sans', Helvetica, Arial, sans-serif;
 }

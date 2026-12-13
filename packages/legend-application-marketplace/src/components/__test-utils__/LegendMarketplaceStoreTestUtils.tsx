@@ -24,6 +24,9 @@ import {
 } from '@finos/legend-application';
 import { AuthProvider } from 'react-oidc-context';
 import { TEST__BrowserEnvironmentProvider } from '@finos/legend-application/test';
+// NOTE: Swiper on the Lakehouse home page fills a missing `window.matchMedia` with a stub
+// returning `{}`, which breaks MUI `useMediaQuery`, so install a complete mock up front
+import '@finos/legend-dev-utils/jest/mockMatchMedia';
 import {
   type LegendMarketplaceApplicationStore,
   LegendMarketplaceBaseStore,

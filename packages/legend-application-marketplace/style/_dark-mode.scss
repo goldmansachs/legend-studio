@@ -101,7 +101,8 @@
       color: var(--color-dark-theme-text-primary);
     }
 
-    &__menu__icon {
+    &__menu__icon,
+    &__menu-button {
       color: var(--color-dark-theme-text-primary);
 
       svg {

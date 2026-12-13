@@ -1,0 +1,137 @@
+/**
+ * Copyright (c) 2026-present, Goldman Sachs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { observer } from 'mobx-react-lite';
+import { useId } from 'react';
+import {
+  Divider,
+  Drawer,
+  IconButton,
+  List,
+  ListItemButton,
+  ListItemText,
+} from '@mui/material';
+import { CloseIcon } from '@finos/legend-art';
+import { useLegendMarketplaceBaseStore } from '../../application/providers/LegendMarketplaceFrameworkProvider.js';
+import { LEGEND_MARKETPLACE_TEST_ID } from '../../__lib__/LegendMarketplaceTesting.js';
+import { toggleMarketplaceColorTheme } from '../../__lib__/LegendMarketplaceColorTheme.js';
+import {
+  type LegendMarketplaceHeaderPage,
+  isSelectedPage,
+  selectPage,
+} from './LegendMarketplaceHeaderHelper.js';
+
+export const LegendMarketplaceMobileNavDrawer = observer(
+  (props: {
+    id: string;
+    open: boolean;
+    onClose: () => void;
+    pages: LegendMarketplaceHeaderPage[];
+  }) => {
+    const { id, open, onClose, pages } = props;
+
+    const marketplaceBaseStore = useLegendMarketplaceBaseStore();
+    const applicationStore = marketplaceBaseStore.applicationStore;
+    const titleId = useId();
+
+    const isDarkMode =
+      !applicationStore.layoutService.TEMPORARY__isLightColorThemeEnabled;
+
+    return (
+      <Drawer
+        anchor="left"
+        open={open}
+        onClose={onClose}
+        slotProps={{
+          paper: {
+            id,
+            className: 'legend-marketplace-mobile-nav-drawer',
+            role: 'dialog',
+            'aria-modal': true,
+            'aria-labelledby': titleId,
+          },
+        }}
+        data-testid={LEGEND_MARKETPLACE_TEST_ID.MOBILE_NAV_DRAWER}
+      >
+        <div className="legend-marketplace-mobile-nav-drawer__header">
+          <h2
+            id={titleId}
+            className="legend-marketplace-mobile-nav-drawer__title"
+          >
+            Menu
+          </h2>
+          <IconButton
+            className="legend-marketplace-mobile-nav-drawer__close-btn"
+            aria-label="Close navigation menu"
+            onClick={onClose}
+          >
+            <CloseIcon />
+          </IconButton>
+        </div>
+        <Divider />
+        <nav aria-label="Main navigation">
+          <List className="legend-marketplace-mobile-nav-drawer__list">
+            {pages.map((page) => {
+              const isSelected = isSelectedPage(applicationStore, page);
+
+              return (
+                <ListItemButton
+                  key={page.title}
+                  className="legend-marketplace-mobile-nav-drawer__item"
+                  selected={isSelected}
+                  aria-current={isSelected ? 'page' : undefined}
+                  onClick={() => {
+                    onClose();
+                    selectPage(applicationStore, page);
+                  }}
+                >
+                  <ListItemText primary={page.title} />
+                  {page.badge !== undefined && (
+                    <span className="legend-marketplace-mobile-nav-drawer__badge">
+                      {page.badge}
+                    </span>
+                  )}
+                </ListItemButton>
+              );
+            })}
+          </List>
+        </nav>
+        <Divider />
+        <List className="legend-marketplace-mobile-nav-drawer__list">
+          <ListItemButton
+            className="legend-marketplace-mobile-nav-drawer__item"
+            onClick={() => toggleMarketplaceColorTheme(applicationStore)}
+          >
+            <ListItemText
+              primary={
+                isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'
+              }
+            />
+          </ListItemButton>
+          <ListItemButton
+            className="legend-marketplace-mobile-nav-drawer__item"
+            onClick={() => {
+              onClose();
+              marketplaceBaseStore.setFeedbackWidgetOpen(true);
+            }}
+          >
+            <ListItemText primary="Send feedback" />
+          </ListItemButton>
+        </List>
+      </Drawer>
+    );
+  },
+);

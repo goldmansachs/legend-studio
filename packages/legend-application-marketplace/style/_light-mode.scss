@@ -425,7 +425,8 @@
       color: var(--color-hclight-black);
     }
 
-    &__menu__icon {
+    &__menu__icon,
+    &__menu-button {
       color: var(--color-hclight-black);
 
       svg {

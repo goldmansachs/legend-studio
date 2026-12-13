@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@use 'breakpoints' as *;
+
 // Hide feedback widget on Data Product and DataSpace pages (AI toggle replaces it)
 .app:has(.legend-marketplace-lakehouse-data-product)
   .legend-marketplace-feedback-widget {
@@ -30,6 +32,10 @@
   align-items: flex-end;
   gap: 1.2rem;
   font-family: 'GS Sans', Helvetica, Arial, sans-serif;
+
+  @include responsiveDown(md) {
+    display: none;
+  }
 
   &--dragged {
     bottom: auto;
@@ -82,6 +88,15 @@
     box-shadow:
       0 8px 32px rgb(0 0 0 / 12%),
       0 4px 12px rgb(0 0 0 / 8%);
+
+    @include responsiveDown(md) {
+      left: 1.6rem;
+      right: 1.6rem;
+      bottom: calc(1.6rem + env(safe-area-inset-bottom));
+      width: auto;
+      max-height: calc(100% - 3.2rem - env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
   }
 
   &__header {

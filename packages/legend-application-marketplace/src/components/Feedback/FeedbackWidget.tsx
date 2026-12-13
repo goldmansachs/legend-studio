@@ -24,6 +24,7 @@ import {
   TimesIcon,
   CheckCircleIcon,
   clsx,
+  useIsCompactLayout,
 } from '@finos/legend-art';
 import { assertErrorThrown, LogEvent } from '@finos/legend-shared';
 import { useLegendMarketplaceBaseStore } from '../../application/providers/LegendMarketplaceFrameworkProvider.js';
@@ -52,6 +53,7 @@ interface DragPosition {
 export const FeedbackWidget = observer(() => {
   const baseStore = useLegendMarketplaceBaseStore();
   const applicationStore = baseStore.applicationStore;
+  const isCompactLayout = useIsCompactLayout();
 
   const isOpen = baseStore.isFeedbackWidgetOpen;
   const [rating, setRating] = useState(0);
@@ -237,6 +239,7 @@ export const FeedbackWidget = observer(() => {
     >
       <Popover
         open={isOpen}
+        anchorReference={isCompactLayout ? 'none' : 'anchorEl'}
         anchorEl={toggleRef.current}
         anchorOrigin={{
           vertical: 'top',
@@ -247,7 +250,7 @@ export const FeedbackWidget = observer(() => {
           horizontal: 'right',
         }}
         onClose={handleClose}
-        disableRestoreFocus={true}
+        disableRestoreFocus={!isCompactLayout}
         slotProps={{
           paper: {
             className: 'legend-marketplace-feedback-widget__popup',

@@ -15,6 +15,7 @@
  */
 
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 @use '../marketplace-mixins' as *;
 
 .legend-marketplace-header__theme-toggle {
@@ -79,6 +80,14 @@
   top: 0;
   z-index: 1000;
 
+  @include responsiveDown(md) {
+    width: auto !important;
+    margin: 0 calc(-1 * env(safe-area-inset-right)) 0
+      calc(-1 * env(safe-area-inset-left));
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
+      env(safe-area-inset-left);
+  }
+
   &__backdrop-image,
   &__backdrop {
     position: absolute;
@@ -99,6 +108,27 @@
 
     svg {
       font-size: 2.7rem;
+    }
+  }
+
+  &__menu-button {
+    width: 4.4rem;
+    height: 4.4rem;
+    color: var(--color-black);
+
+    svg {
+      font-size: 2.7rem;
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: -2px;
+    }
+  }
+
+  &__toolbar {
+    @include responsiveDown(md) {
+      min-height: var(--legend-marketplace-header-toolbar-height);
     }
   }
 
@@ -151,6 +181,10 @@
     margin: 1rem;
     cursor: pointer;
     gap: 0.5rem;
+
+    @include responsiveDown(md) {
+      margin: 0 0.8rem;
+    }
   }
 
   &__logo {
@@ -159,6 +193,11 @@
     height: fit-content;
     margin: -2rem 0;
     padding: 0;
+
+    @include responsiveDown(md) {
+      max-height: 32px;
+      margin: 0;
+    }
   }
 
   &__tabs {
@@ -207,6 +246,11 @@
     display: flex;
     flex-grow: 0;
     gap: 2rem;
+
+    @include responsiveDown(md) {
+      margin-left: auto;
+      gap: 0.8rem;
+    }
   }
 
   &__icon {
@@ -216,6 +260,16 @@
     width: 3rem;
     font-size: 2rem;
     cursor: pointer;
+
+    @include responsiveDown(md) {
+      width: 4.4rem;
+    }
+
+    &:has(> .legend-marketplace-header__theme-toggle) {
+      @include responsiveDown(md) {
+        display: none;
+      }
+    }
   }
 }
 

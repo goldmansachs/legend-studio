@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-import { clsx } from '@finos/legend-art';
-import { AppBar, Box, Container, Toolbar } from '@mui/material';
+import { clsx, MenuIcon, useIsCompactLayout } from '@finos/legend-art';
+import { AppBar, Box, Container, IconButton, Toolbar } from '@mui/material';
 import { observer } from 'mobx-react-lite';
 import { LEGEND_MARKETPLACE_TEST_ID } from '../../__lib__/LegendMarketplaceTesting.js';
 import {
@@ -27,6 +27,7 @@ import { LEGEND_MARKETPLACE_ROUTE_PATTERN } from '../../__lib__/LegendMarketplac
 import { LegendMarketplaceIconToolbar } from './LegendMarketplaceIconToolbar.js';
 import { useEffect, useState } from 'react';
 import { useAuth } from 'react-oidc-context';
+import { LegendMarketplaceMobileNavDrawer } from './LegendMarketplaceMobileNavDrawer.js';
 import {
   type LegendMarketplaceHeaderPage,
   isSelectedPage,
@@ -35,6 +36,7 @@ import {
 
 const HEADER_HEIGHT = 64;
 const MIN_HEADER_OPACITY = 0.75;
+const MOBILE_NAV_DRAWER_ID = 'legend-marketplace-mobile-nav-drawer';
 
 const LegendMarketPlaceHeaderTabs = observer(
   (props: { pages: LegendMarketplaceHeaderPage[] }) => {
@@ -80,6 +82,14 @@ const LegendMarketplaceBaseHeader = observer(
 
     const applicationStore = useApplicationStore();
     const auth = useAuth();
+    const isCompactLayout = useIsCompactLayout();
+    const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
+
+    useEffect(() => {
+      if (!isCompactLayout) {
+        setIsNavDrawerOpen(false);
+      }
+    }, [isCompactLayout]);
 
     const isDarkMode =
       !applicationStore.layoutService.TEMPORARY__isLightColorThemeEnabled;
@@ -146,7 +156,22 @@ const LegendMarketplaceBaseHeader = observer(
           className="legend-marketplace-header__container"
           maxWidth={false}
         >
-          <Toolbar disableGutters={true}>
+          <Toolbar
+            className="legend-marketplace-header__toolbar"
+            disableGutters={true}
+          >
+            {isCompactLayout && (
+              <IconButton
+                className="legend-marketplace-header__menu-button"
+                aria-label="Open navigation menu"
+                aria-expanded={isNavDrawerOpen}
+                aria-controls={MOBILE_NAV_DRAWER_ID}
+                onClick={() => setIsNavDrawerOpen(true)}
+                data-testid={LEGEND_MARKETPLACE_TEST_ID.HEADER_MENU_BUTTON}
+              >
+                <MenuIcon />
+              </IconButton>
+            )}
             <div
               className="legend-marketplace-header__name"
               onClick={() => navigateToHome()}
@@ -161,10 +186,18 @@ const LegendMarketplaceBaseHeader = observer(
                 className="legend-marketplace-header__logo"
               />
             </div>
-            <LegendMarketPlaceHeaderTabs pages={pages} />
+            {!isCompactLayout && <LegendMarketPlaceHeaderTabs pages={pages} />}
             {showIcons && <LegendMarketplaceIconToolbar />}
           </Toolbar>
         </Container>
+        {isCompactLayout && (
+          <LegendMarketplaceMobileNavDrawer
+            id={MOBILE_NAV_DRAWER_ID}
+            open={isNavDrawerOpen}
+            onClose={() => setIsNavDrawerOpen(false)}
+            pages={pages}
+          />
+        )}
         <ReleaseLogManager />
         <ReleaseNotesManager />
       </AppBar>
