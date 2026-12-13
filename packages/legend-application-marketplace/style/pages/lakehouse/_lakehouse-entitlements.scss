@@ -769,6 +769,12 @@ $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-task
       position: relative;
       bottom: -10px;
     }
+
+    code {
+      @include responsiveDown(sm) {
+        overflow-wrap: anywhere;
+      }
+    }
   }
 }
 

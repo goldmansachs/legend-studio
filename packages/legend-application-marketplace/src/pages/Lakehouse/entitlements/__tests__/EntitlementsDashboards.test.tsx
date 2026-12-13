@@ -537,6 +537,31 @@ describe('LakehouseEntitlements - phone layout', () => {
     expect(approveTasksSpy.mock.calls[0]?.[0]).toEqual(['pm-task-prod-1']);
   });
 
+  test('opens the bulk action results full screen when a task fails', async () => {
+    const mockedStore = await setupPhoneRenderTest();
+    createSpy(
+      mockedStore.lakehouseContractServerClient,
+      'approveTasks',
+    ).mockRejectedValue(new Error('Approval service unavailable'));
+
+    const card = await findCard(
+      'Privilege Manager Approvals',
+      'Prod PM task 1',
+    );
+    fireEvent.click(within(card).getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve 1 tasks' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: 'Approve',
+      }),
+    );
+
+    const results = await screen.findByRole('dialog', {
+      name: 'Approve Contract Requests',
+    });
+    expect(results.classList.contains('MuiDialog-paperFullScreen')).toBe(true);
+  });
+
   test('puts the bulk actions after the cards, with short labels', async () => {
     await setupPhoneRenderTest();
     const card = await findCard('Data Owner Approvals', 'Prod DO task 1');

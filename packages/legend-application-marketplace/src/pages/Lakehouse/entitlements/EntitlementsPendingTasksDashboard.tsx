@@ -53,6 +53,7 @@ import {
   InfoHint,
   InfoHintTouchDisplay,
   useIsPhoneLayout,
+  useResponsiveDialogProps,
 } from '@finos/legend-art';
 import { ActionAlertType } from '@finos/legend-application';
 import { flowResult } from 'mobx';
@@ -118,9 +119,16 @@ const EntitlementsDashboardActionResultsModal = (props: {
     () => new Map(pendingTaskContracts.map((c) => [c.guid, c])),
     [pendingTaskContracts],
   );
+  const responsiveDialogProps = useResponsiveDialogProps();
 
   return (
-    <Dialog open={true} onClose={onClose} fullWidth={true} maxWidth="md">
+    <Dialog
+      open={true}
+      onClose={onClose}
+      fullWidth={true}
+      maxWidth="md"
+      {...responsiveDialogProps}
+    >
       <DialogTitle>
         {action === TaskApprovalAction.APPROVE ? 'Approve' : 'Deny'} Contract
         Requests
