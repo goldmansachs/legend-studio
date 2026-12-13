@@ -36,6 +36,8 @@ const HEADER_PAGES = [
   'Terminals and Addons',
 ];
 
+const COMPACT_HEADER_ICON_BUTTONS = ['Account menu', 'Cart', 'Help'];
+
 const HEADER_TOOLBAR_SECTIONS = [
   'legend-marketplace-header__name',
   'legend-marketplace-header__tabs',
@@ -44,8 +46,18 @@ const HEADER_TOOLBAR_SECTIONS = [
 
 const IOS_NO_ZOOM_FONT_SIZE = 16;
 
-/** Enough presses to pass every drawer control and wrap back to the first. */
-const DRAWER_TAB_PRESSES = HEADER_PAGES.length + 5;
+/** Enough presses to pass every drawer control, Home included, and wrap back to the first. */
+const DRAWER_TAB_PRESSES = HEADER_PAGES.length + 6;
+
+const SHORT_VIEWPORT_HEIGHT = 500;
+
+const ACCESS_TOKEN_COOKIE_NAME = 'legend-access-token';
+
+const SIGN_IN_RETRY_WATCH_MS = 3_000;
+
+const MAX_DISCOVERY_CALLS_AFTER_RELOAD = 1;
+
+const KEYBOARD_INSET = 300;
 
 const getHeader = (page: Page) => page.getByRole('banner');
 
@@ -53,6 +65,9 @@ const getMenuButton = (page: Page) =>
   page.getByRole('button', { name: 'Open navigation menu' });
 
 const getNavDrawer = (page: Page) => page.getByRole('dialog', { name: 'Menu' });
+
+const getSignedOutTitle = (page: Page) =>
+  page.getByRole('heading', { name: 'You are signed out' });
 
 const getSearchField = (page: Page) =>
   page.getByPlaceholder('Which data can I help you find?');
@@ -66,6 +81,11 @@ const getStoredUser = (page: Page): Promise<string | null> =>
   page.evaluate(
     (storageKey) => window.sessionStorage.getItem(storageKey),
     TEST_OIDC_USER_STORAGE_KEY,
+  );
+
+const hasAccessTokenCookie = async (page: Page): Promise<boolean> =>
+  (await page.context().cookies()).some(
+    (cookie) => cookie.name === ACCESS_TOKEN_COOKIE_NAME,
   );
 
 const isFocusWithin = (page: Page): Promise<boolean> =>
@@ -160,6 +180,9 @@ test.describe('with the responsive layout on', () => {
     }) => {
       await expectTouchTarget(getMenuButton(page));
       await expectNotObscured(getMenuButton(page));
+      for (const name of COMPACT_HEADER_ICON_BUTTONS) {
+        await expectTouchTarget(getHeader(page).getByRole('button', { name }));
+      }
       for (const title of HEADER_PAGES) {
         await expect(
           getHeader(page).getByText(title, { exact: true }),
@@ -169,11 +192,12 @@ test.describe('with the responsive layout on', () => {
 
     test('the navigation drawer lists the pages and sign out', async ({
       page,
+      viewport,
     }) => {
       await getMenuButton(page).click();
       const drawer = getNavDrawer(page);
       await expect(drawer).toBeVisible();
-      for (const title of HEADER_PAGES) {
+      for (const title of ['Home', ...HEADER_PAGES]) {
         await expectTouchTarget(
           drawer.getByRole('button', { name: title, exact: true }),
         );
@@ -183,8 +207,17 @@ test.describe('with the responsive layout on', () => {
         exact: true,
       });
       await expectTouchTarget(signOut);
+      await signOut.scrollIntoViewIfNeeded();
       await expectNotObscured(signOut);
       await expectNoHorizontalOverflow(drawer);
+      if ((viewport?.height ?? Infinity) < SHORT_VIEWPORT_HEIGHT) {
+        expect(
+          await drawer.evaluate(
+            (element) => element.scrollHeight > element.clientHeight,
+          ),
+          'the drawer scrolls to the rows that do not fit',
+        ).toBe(true);
+      }
 
       await page.keyboard.press('Escape');
       await expect(drawer).toBeHidden();
@@ -223,27 +256,66 @@ test.describe('with the responsive layout on', () => {
       await expect(drawer).toBeHidden();
     });
 
-    test('signing out clears the stored user and survives a reload', async ({
+    test('signing out clears the stored user and the token cookie, and survives a reload', async ({
       page,
+      browserName,
     }) => {
       await expect(getSearchField(page)).toBeVisible();
+      if (browserName === 'chromium') {
+        expect(
+          await hasAccessTokenCookie(page),
+          'the token cookie is set before signing out',
+        ).toBe(true);
+      }
       await getMenuButton(page).click();
       await getNavDrawer(page)
         .getByRole('button', { name: 'Sign out', exact: true })
         .click();
+      await expect(getSignedOutTitle(page)).toBeVisible();
+      await expect(page).toHaveURL(/\/marketplace\/?$/u);
       await expect(getSearchField(page)).toBeHidden();
       expect(await getStoredUser(page)).toBeNull();
+      expect(await hasAccessTokenCookie(page)).toBe(false);
 
-      await page.reload();
-      const discoveryCallsAtReload =
+      const discoveryCallsBeforeReload =
         backends.identityProviderDiscoveryCalls.length;
-      await expect
-        .poll(() => backends.identityProviderDiscoveryCalls.length, {
-          message: 'the reloaded page redirects to sign in',
-        })
-        .toBeGreaterThan(discoveryCallsAtReload);
+      await page.reload();
+      await expect(getSignedOutTitle(page)).toBeVisible();
+      await page.waitForTimeout(SIGN_IN_RETRY_WATCH_MS);
+      expect(
+        backends.identityProviderDiscoveryCalls.length -
+          discoveryCallsBeforeReload,
+        'the signed-out page does not retry the sign-in redirect',
+      ).toBeLessThanOrEqual(MAX_DISCOVERY_CALLS_AFTER_RELOAD);
       expect(await getStoredUser(page)).toBeNull();
+      expect(await hasAccessTokenCookie(page)).toBe(false);
       await expect(getSearchField(page)).toBeHidden();
+    });
+
+    test('the feedback panel stays above the on-screen keyboard', async ({
+      page,
+    }) => {
+      await getMenuButton(page).click();
+      await getNavDrawer(page)
+        .getByRole('button', { name: 'Send feedback', exact: true })
+        .click();
+      const panel = page.locator('.legend-marketplace-feedback-widget__popup');
+      await expect(panel).toBeVisible();
+      await page.evaluate(
+        (inset) =>
+          document.body.style.setProperty(
+            '--legend-keyboard-inset',
+            `${inset}px`,
+          ),
+        KEYBOARD_INSET,
+      );
+      await expect
+        .poll(() =>
+          panel.evaluate((element) =>
+            parseFloat(window.getComputedStyle(element).bottom),
+          ),
+        )
+        .toBeGreaterThanOrEqual(KEYBOARD_INSET);
     });
 
     test('form fields keep a font size that stops iOS zooming in on focus', async ({
