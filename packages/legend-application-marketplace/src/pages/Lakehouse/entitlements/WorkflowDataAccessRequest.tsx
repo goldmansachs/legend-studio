@@ -37,6 +37,7 @@ import { Box, Button } from '@mui/material';
 import {
   CubesLoadingIndicator,
   CubesLoadingIndicatorIcon,
+  useIsPhoneLayout,
 } from '@finos/legend-art';
 import {
   DataAccessRequestContent,
@@ -66,6 +67,7 @@ export const WorkflowDataAccessRequestTask =
         WorkflowDataAccessRequestState | undefined
       >(undefined);
       const [isLoading, setIsLoading] = useState(false);
+      const isPhoneLayout = useIsPhoneLayout();
 
       const dataAccessRequestId = guaranteeNonNullable(
         params[LEGEND_MARKETPLACE_ROUTE_PATTERN_TOKEN.DATA_ACCESS_REQUEST_ID],
@@ -272,6 +274,33 @@ export const WorkflowDataAccessRequestTask =
         });
       };
 
+      const actionButtons = actionableTask !== undefined && (
+        <Box className="marketplace-lakehouse-single-contract-viewer__action-btns">
+          <Button
+            variant="contained"
+            color="success"
+            onClick={handleApproveClick}
+            title={
+              userCanAction ? '' : 'You are not assigned to review this task'
+            }
+            disabled={!userCanAction || isLoading}
+          >
+            Approve Request
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleDenyClick}
+            title={
+              userCanAction ? '' : 'You are not assigned to review this task'
+            }
+            disabled={!userCanAction || isLoading}
+          >
+            Deny Request
+          </Button>
+        </Box>
+      );
+
       return (
         <LegendMarketplacePage className="marketplace-lakehouse-single-contract-viewer">
           <CubesLoadingIndicator isLoading={isLoading}>
@@ -279,36 +308,7 @@ export const WorkflowDataAccessRequestTask =
           </CubesLoadingIndicator>
           {workflowState?.dataRequestWithWorkflow && (
             <div className="marketplace-lakehouse-single-contract-viewer__container">
-              {actionableTask !== undefined && (
-                <Box className="marketplace-lakehouse-single-contract-viewer__action-btns">
-                  <Button
-                    variant="contained"
-                    color="success"
-                    onClick={handleApproveClick}
-                    title={
-                      userCanAction
-                        ? ''
-                        : 'You are not assigned to review this task'
-                    }
-                    disabled={!userCanAction || isLoading}
-                  >
-                    Approve Request
-                  </Button>
-                  <Button
-                    variant="contained"
-                    color="error"
-                    onClick={handleDenyClick}
-                    title={
-                      userCanAction
-                        ? ''
-                        : 'You are not assigned to review this task'
-                    }
-                    disabled={!userCanAction || isLoading}
-                  >
-                    Deny Request
-                  </Button>
-                </Box>
-              )}
+              {!isPhoneLayout && actionButtons}
               <LakehouseResiliencyDisclaimer
                 applicationStore={marketplaceBaseStore.applicationStore}
               />
@@ -327,6 +327,7 @@ export const WorkflowDataAccessRequestTask =
                 }
                 isReadOnly={true}
               />
+              {isPhoneLayout && actionButtons}
             </div>
           )}
         </LegendMarketplacePage>

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { describe, test, expect, jest } from '@jest/globals';
+import { afterEach, describe, test, expect, jest } from '@jest/globals';
 import {
   type PureProtocolProcessorPlugin,
   type V1_TaskResponse,
@@ -32,6 +32,11 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { LegendStyleProvider } from '@finos/legend-art';
+import {
+  resetViewport,
+  setViewportWidth,
+} from '@finos/legend-dev-utils/jest/mockMatchMedia';
 import { LakehouseDataContractTask } from '../LakehouseDataContract.js';
 import { type PlainObject } from '@finos/legend-shared';
 import { type ReactElement } from 'react';
@@ -118,9 +123,12 @@ const setupLakehouseDataContractTest = async (
   ) => V1_DataContract,
   mockTasksResponse: V1_TaskResponse,
   currentUserId: string = 'test-user-id',
+  enableResponsiveLayout?: boolean,
 ) => {
   const marketplaceBaseStore =
-    await TEST__provideMockLegendMarketplaceBaseStore();
+    await TEST__provideMockLegendMarketplaceBaseStore({
+      enableResponsiveLayout,
+    });
 
   marketplaceBaseStore.applicationStore.identityService.setCurrentUser(
     currentUserId,
@@ -166,14 +174,16 @@ const setupLakehouseDataContractTest = async (
 
   await act(async () => {
     render(
-      <MemoryRouter initialEntries={[initialRoute]}>
-        <Routes>
-          <Route
-            path="/lakehouse/entitlements/:dataContractId/:dataContractTaskId"
-            element={<LakehouseDataContractTask />}
-          />
-        </Routes>
-      </MemoryRouter>,
+      <LegendStyleProvider enableResponsiveLayout={enableResponsiveLayout}>
+        <MemoryRouter initialEntries={[initialRoute]}>
+          <Routes>
+            <Route
+              path="/lakehouse/entitlements/:dataContractId/:dataContractTaskId"
+              element={<LakehouseDataContractTask />}
+            />
+          </Routes>
+        </MemoryRouter>
+      </LegendStyleProvider>,
     );
   });
   return { marketplaceBaseStore, notifyErrorSpy, getDataContractSpy };
@@ -462,6 +472,51 @@ describe('Lakehouse Data Contract', () => {
 
       expect(approveButton.disabled).toBe(true);
       expect(denyButton.disabled).toBe(true);
+    });
+  });
+
+  describe('Phone layout', () => {
+    const PHONE_WIDTH = 375;
+
+    const setupPendingPrivilegeManagerTask = () =>
+      setupLakehouseDataContractTest(
+        'contract-pending-pm-id',
+        'pm-task-pending-id',
+        mockContracts.pendingPrivilegeManager,
+        getMockPendingManagerApprovalTasksResponse(),
+        'test-privilege-manager-user-id',
+        true,
+      );
+
+    afterEach(() => {
+      act(() => resetViewport());
+    });
+
+    test('puts the task actions after the request on phones', async () => {
+      setViewportWidth(PHONE_WIDTH);
+      await setupPendingPrivilegeManagerTask();
+
+      const approveButton = await screen.findByRole('button', {
+        name: 'Approve Task',
+      });
+      const refreshButton = screen.getByRole('button', { name: 'Refresh' });
+      expect(
+        refreshButton.compareDocumentPosition(approveButton) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    test('keeps the task actions above the request on a desktop', async () => {
+      await setupPendingPrivilegeManagerTask();
+
+      const approveButton = await screen.findByRole('button', {
+        name: 'Approve Task',
+      });
+      const refreshButton = screen.getByRole('button', { name: 'Refresh' });
+      expect(
+        refreshButton.compareDocumentPosition(approveButton) &
+          Node.DOCUMENT_POSITION_PRECEDING,
+      ).toBeTruthy();
     });
   });
 

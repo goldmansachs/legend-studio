@@ -23,14 +23,13 @@ $-phone-action-bar-height: calc(
 );
 $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-tasks__action-btns__buttons, .marketplace-lakehouse-single-contract-viewer__action-btns';
 
-/// On phones, moves an action bar below its flex column's content and sticks it
-/// to the screen edge, its padding keeping the buttons above the home indicator.
+/// On phones, sticks an action bar, rendered after the content, to the screen
+/// edge, its padding keeping the buttons above the home indicator.
 @mixin -phoneStickyActionBar {
   @include responsiveDown(sm) {
     position: sticky;
     bottom: 0;
     z-index: 1;
-    order: 1;
     gap: 1rem;
     margin: 0;
     padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
@@ -793,8 +792,6 @@ $-phone-action-bar-selectors: '.marketplace-lakehouse-entitlements__pending-task
     }
 
     @include responsiveDown(sm) {
-      display: flex;
-      flex-direction: column;
       width: 100%;
       padding: 1rem 1rem 0;
     }

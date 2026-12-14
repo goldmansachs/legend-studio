@@ -43,6 +43,7 @@ import { Box, Button } from '@mui/material';
 import {
   CubesLoadingIndicator,
   CubesLoadingIndicatorIcon,
+  useIsPhoneLayout,
 } from '@finos/legend-art';
 import {
   DataAccessRequestContent,
@@ -73,6 +74,7 @@ export const LakehouseDataContractTask =
         string | undefined
       >(undefined);
       const [isLoading, setIsLoading] = useState(false);
+      const isPhoneLayout = useIsPhoneLayout();
 
       const contractId = guaranteeNonNullable(
         params[LEGEND_MARKETPLACE_ROUTE_PATTERN_TOKEN.DATA_CONTRACT_ID],
@@ -367,6 +369,41 @@ export const LakehouseDataContractTask =
         });
       };
 
+      const actionButtons = associatedTask !== undefined && (
+        <Box className="marketplace-lakehouse-single-contract-viewer__action-btns">
+          <Button
+            variant="contained"
+            color="success"
+            onClick={handleApproveClick}
+            title={
+              !isTaskPending
+                ? 'Task does not require review'
+                : userCanApprove
+                  ? ''
+                  : 'You are not assigned to review this task'
+            }
+            disabled={!userCanApprove || isLoading}
+          >
+            Approve Task
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleDenyClick}
+            title={
+              !isTaskPending
+                ? 'Task does not require review'
+                : userCanApprove
+                  ? ''
+                  : 'You are not assigned to review this task'
+            }
+            disabled={!userCanApprove || isLoading}
+          >
+            Deny Task
+          </Button>
+        </Box>
+      );
+
       return (
         <LegendMarketplacePage className="marketplace-lakehouse-single-contract-viewer">
           <CubesLoadingIndicator isLoading={isLoading}>
@@ -374,40 +411,7 @@ export const LakehouseDataContractTask =
           </CubesLoadingIndicator>
           {contractViewerState && (
             <div className="marketplace-lakehouse-single-contract-viewer__container">
-              {associatedTask !== undefined && (
-                <Box className="marketplace-lakehouse-single-contract-viewer__action-btns">
-                  <Button
-                    variant="contained"
-                    color="success"
-                    onClick={handleApproveClick}
-                    title={
-                      !isTaskPending
-                        ? 'Task does not require review'
-                        : userCanApprove
-                          ? ''
-                          : 'You are not assigned to review this task'
-                    }
-                    disabled={!userCanApprove || isLoading}
-                  >
-                    Approve Task
-                  </Button>
-                  <Button
-                    variant="contained"
-                    color="error"
-                    onClick={handleDenyClick}
-                    title={
-                      !isTaskPending
-                        ? 'Task does not require review'
-                        : userCanApprove
-                          ? ''
-                          : 'You are not assigned to review this task'
-                    }
-                    disabled={!userCanApprove || isLoading}
-                  >
-                    Deny Task
-                  </Button>
-                </Box>
-              )}
+              {!isPhoneLayout && actionButtons}
               <LakehouseResiliencyDisclaimer
                 applicationStore={marketplaceBaseStore.applicationStore}
               />
@@ -428,6 +432,7 @@ export const LakehouseDataContractTask =
                 isReadOnly={true}
                 dataProductEnvironment={dataProductEnvironment}
               />
+              {isPhoneLayout && actionButtons}
             </div>
           )}
         </LegendMarketplacePage>
