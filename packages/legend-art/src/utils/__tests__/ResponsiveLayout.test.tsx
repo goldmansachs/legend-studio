@@ -28,9 +28,13 @@ import { LegendStyleProvider } from '../LegendStyleProvider.js';
 import {
   LEGEND_BREAKPOINTS,
   useIsCoarsePointer,
+  useIsCoarsePointerDevice,
   useIsCompactLayout,
+  useIsCompactViewport,
   useIsPhoneLayout,
+  useIsPhoneViewport,
   useIsResponsiveLayoutEnabled,
+  useOpensAppRoutesInSameTab,
   useResponsiveDialogProps,
 } from '../ResponsiveLayout.js';
 
@@ -51,14 +55,24 @@ const useResponsiveLayout = () => ({
   dialogProps: useResponsiveDialogProps(),
 });
 
-const renderResponsiveLayout = (enableResponsiveLayout?: boolean) =>
-  renderHook(useResponsiveLayout, {
+const useDevice = () => ({
+  phoneViewport: useIsPhoneViewport(),
+  compactViewport: useIsCompactViewport(),
+  coarsePointer: useIsCoarsePointerDevice(),
+});
+
+function renderWithLayout<T>(hook: () => T, enableResponsiveLayout?: boolean) {
+  return renderHook(hook, {
     wrapper: ({ children }) => (
       <LegendStyleProvider enableResponsiveLayout={enableResponsiveLayout}>
         {children}
       </LegendStyleProvider>
     ),
   });
+}
+
+const renderResponsiveLayout = (enableResponsiveLayout?: boolean) =>
+  renderWithLayout(useResponsiveLayout, enableResponsiveLayout);
 
 const renderStyleProvider = (
   enableResponsiveLayout: boolean,
@@ -195,6 +209,52 @@ describe('Responsive layout hooks', () => {
     act(() => setPointer('coarse'));
     expect(result.current.coarsePointer).toBe(true);
   });
+
+  test(
+    unitTest('Report the device whether or not the layout is enabled'),
+    () => {
+      setViewportWidth(320);
+      setPointer('coarse');
+      expect(renderWithLayout(useDevice).result.current).toEqual({
+        phoneViewport: true,
+        compactViewport: true,
+        coarsePointer: true,
+      });
+
+      resetViewport();
+      setViewportWidth(700);
+      expect(renderWithLayout(useDevice, true).result.current).toEqual({
+        phoneViewport: false,
+        compactViewport: true,
+        coarsePointer: false,
+      });
+    },
+  );
+
+  test(
+    unitTest('Open app routes in the same tab on compact layouts and touch'),
+    () => {
+      setViewportWidth(320);
+      setPointer('coarse');
+      expect(renderWithLayout(useOpensAppRoutesInSameTab).result.current).toBe(
+        false,
+      );
+
+      resetViewport();
+      setViewportWidth(1200);
+      const { result } = renderWithLayout(useOpensAppRoutesInSameTab, true);
+      expect(result.current).toBe(false);
+
+      act(() => setViewportWidth(899));
+      expect(result.current).toBe(true);
+
+      act(() => {
+        setViewportWidth(1200);
+        setPointer('coarse');
+      });
+      expect(result.current).toBe(true);
+    },
+  );
 
   test(unitTest('Keep the hook order when the layout is toggled'), () => {
     setViewportWidth(599);

@@ -24,6 +24,7 @@ import {
   SunFilledIcon,
   UserCircleIcon,
   useIsCompactLayout,
+  useOpensAppRoutesInSameTab,
 } from '@finos/legend-art';
 import { observer } from 'mobx-react-lite';
 import { Avatar, Box, IconButton, Link, Menu, MenuItem } from '@mui/material';
@@ -48,14 +49,13 @@ import {
   LegendMarketplaceTelemetryHelper,
 } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
 import { toggleMarketplaceColorTheme } from '../../__lib__/LegendMarketplaceColorTheme.js';
-import { useOpensMarketplaceRoutesInSameTab } from '../../utils/MarketplaceNavigationHooks.js';
 
 export const LegendMarketplaceIconToolbar = observer(() => {
   const marketplaceStore = useLegendMarketplaceBaseStore();
   const applicationStore = marketplaceStore.applicationStore;
   const auth = useAuth();
   const isCompactLayout = useIsCompactLayout();
-  const opensRoutesInSameTab = useOpensMarketplaceRoutesInSameTab();
+  const opensRoutesInSameTab = useOpensAppRoutesInSameTab();
   const userId = applicationStore.identityService.currentUser;
   const [userData, setUserData] = useState<LegendUser | string | undefined>();
   const [pendingTasksCount, setPendingTasksCount] = useState<number>(0);

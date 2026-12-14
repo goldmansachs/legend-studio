@@ -79,8 +79,7 @@ import {
   RefreshIcon,
   TimesIcon,
   TrashIcon,
-  useIsCoarsePointer,
-  useIsCompactLayout,
+  useOpensAppRoutesInSameTab,
 } from '@finos/legend-art';
 import {
   getOrganizationalScopeTypeDetails,
@@ -204,17 +203,16 @@ const TaskApprovalView = (props: {
 };
 
 /**
- * Returns `target` and `rel` for a link: same-origin links open in this tab on compact layouts and
- * touch devices, where a new tab would start without the sign-in kept in this tab's session storage.
+ * Returns `target` and `rel` for a link: same-origin links open in this tab where
+ * `useOpensAppRoutesInSameTab` says so, and other links always open in a new tab.
  */
 const useLinkTargetProps = (): ((url: string) => {
   target?: string;
   rel?: string;
 }) => {
-  const isCompactLayout = useIsCompactLayout();
-  const isCoarsePointer = useIsCoarsePointer();
+  const opensAppRoutesInSameTab = useOpensAppRoutesInSameTab();
   return (url) =>
-    (isCompactLayout || isCoarsePointer) &&
+    opensAppRoutesInSameTab &&
     returnUndefOnError(() => new URL(url, window.location.href).origin) ===
       window.location.origin
       ? {}

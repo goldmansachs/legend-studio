@@ -19,10 +19,11 @@ import { observer } from 'mobx-react-lite';
 import {
   CubesLoadingIndicator,
   CubesLoadingIndicatorIcon,
-  LEGEND_BREAKPOINTS,
+  useIsCoarsePointerDevice,
+  useIsCompactViewport,
+  useIsPhoneViewport,
   useIsResponsiveLayoutEnabled,
 } from '@finos/legend-art';
-import { useMediaQuery } from '@mui/material';
 import {
   useApplicationStore,
   LegendTokenSync,
@@ -282,15 +283,9 @@ const getViewportType = (
 const LayoutDetectedTelemetry: React.FC = () => {
   const applicationStore = useLegendMarketplaceApplicationStore();
   const isResponsiveLayoutEnabled = useIsResponsiveLayoutEnabled();
-  const isPhoneViewport = useMediaQuery(
-    `(width < ${LEGEND_BREAKPOINTS.sm}px)`,
-    { noSsr: true },
-  );
-  const isCompactViewport = useMediaQuery(
-    `(width < ${LEGEND_BREAKPOINTS.md}px)`,
-    { noSsr: true },
-  );
-  const isCoarsePointer = useMediaQuery('(pointer: coarse)', { noSsr: true });
+  const isPhoneViewport = useIsPhoneViewport();
+  const isCompactViewport = useIsCompactViewport();
+  const isCoarsePointer = useIsCoarsePointerDevice();
   const hasLoggedLayout = useRef(false);
 
   useEffect(() => {

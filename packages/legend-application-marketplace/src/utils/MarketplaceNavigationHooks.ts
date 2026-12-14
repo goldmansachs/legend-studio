@@ -15,26 +15,16 @@
  */
 
 import { useCallback } from 'react';
-import { useIsCoarsePointer, useIsCompactLayout } from '@finos/legend-art';
+import { useOpensAppRoutesInSameTab } from '@finos/legend-art';
 import { useLegendMarketplaceApplicationStore } from '../application/providers/LegendMarketplaceFrameworkProvider.js';
 
 /**
- * Whether Marketplace routes open in this tab: on compact layouts and touch devices, a new
- * tab would start without the sign-in that this tab keeps in its session storage.
- */
-export const useOpensMarketplaceRoutesInSameTab = (): boolean => {
-  const isCompactLayout = useIsCompactLayout();
-  const isCoarsePointer = useIsCoarsePointer();
-  return isCompactLayout || isCoarsePointer;
-};
-
-/**
  * Opens a Marketplace route in a new tab, or in this tab where
- * `useOpensMarketplaceRoutesInSameTab` says so.
+ * `useOpensAppRoutesInSameTab` says so.
  */
 export const useOpenMarketplaceRoute = (): ((location: string) => void) => {
   const applicationStore = useLegendMarketplaceApplicationStore();
-  const opensInSameTab = useOpensMarketplaceRoutesInSameTab();
+  const opensInSameTab = useOpensAppRoutesInSameTab();
   return useCallback(
     (location: string): void => {
       const navigator = applicationStore.navigationService.navigator;
