@@ -2180,15 +2180,6 @@
   flex-shrink: 0;
   z-index: 11;
 
-  @include responsiveDown(md) {
-    position: absolute;
-    inset: 0;
-    width: 100% !important;
-    min-width: 0;
-    max-width: none;
-    border-left: none;
-  }
-
   .legend-ai {
     height: 100%;
     min-height: 0;
