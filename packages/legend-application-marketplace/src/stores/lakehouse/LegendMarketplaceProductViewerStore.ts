@@ -873,9 +873,15 @@ export class LegendMarketplaceProductViewerStore {
   *initWithLegacyProduct(
     gav: string,
     path: string,
-    openRoute: (location: string) => void,
     tokenProvider?: (() => string | undefined) | undefined,
+    openRoute?: ((location: string) => void) | undefined,
   ): GeneratorFn<void> {
+    const navigator =
+      this.marketplaceBaseStore.applicationStore.navigationService.navigator;
+    const openMarketplaceRoute =
+      openRoute ??
+      ((location: string): void =>
+        navigator.visitAddress(navigator.generateAddress(location)));
     try {
       this.loadingProductState.inProgress();
       const {
@@ -1101,7 +1107,7 @@ export class LegendMarketplaceProductViewerStore {
               dataProductPath: string,
               deploymentId: number,
             ): void => {
-              openRoute(
+              openMarketplaceRoute(
                 generateLakehouseDataProductPath(
                   extractElementNameFromPath(dataProductPath).toUpperCase(),
                   deploymentId,
@@ -1109,7 +1115,9 @@ export class LegendMarketplaceProductViewerStore {
               );
             },
             viewDataSpace: (gavPath: string): void => {
-              openRoute(`${TEMP_LEGACY_DATA_SPACE_PATH_PREFIX}${gavPath}`);
+              openMarketplaceRoute(
+                `${TEMP_LEGACY_DATA_SPACE_PATH_PREFIX}${gavPath}`,
+              );
             },
             generateTopicUrl: (topic: string): string =>
               this.marketplaceBaseStore.applicationStore.navigationService.navigator.generateAddress(

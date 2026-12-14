@@ -55,8 +55,8 @@ export const LegacyDataProduct = withLegendMarketplaceProductViewerStore(
         productViewerStore.initWithLegacyProduct(
           gav,
           path,
-          (location) => openMarketplaceRouteRef.current(location),
           () => auth.user?.access_token,
+          (location) => openMarketplaceRouteRef.current(location),
         );
       }
     }, [auth, gav, productViewerStore, path]);
