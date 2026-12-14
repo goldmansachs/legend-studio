@@ -44,7 +44,10 @@ import {
   generateLegacyDataProductPath,
   type LegacyDataProductPathParams,
 } from '../__lib__/LegendMarketplaceNavigation.js';
-import { guaranteeNonNullable } from '@finos/legend-shared';
+import {
+  getSafeSameOriginPath,
+  guaranteeNonNullable,
+} from '@finos/legend-shared';
 import {
   type AuthProviderProps,
   AuthProvider,
@@ -547,7 +550,10 @@ export const LegendMarketplaceWebApplication = observer(
     const { baseUrl, oidcConfig } = props;
 
     const onSigninCallback = (_user: User | undefined) => {
-      window.location.href = (_user?.state as string | undefined) ?? '/';
+      window.location.href = getSafeSameOriginPath(
+        _user?.state,
+        window.location.origin,
+      );
     };
 
     const mergedOIDCConfig: AuthProviderProps | undefined = oidcConfig
