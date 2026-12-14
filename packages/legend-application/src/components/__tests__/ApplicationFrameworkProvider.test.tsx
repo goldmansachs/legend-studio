@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { describe, expect, test } from '@jest/globals';
+import { afterEach, describe, expect, test } from '@jest/globals';
 import { render, screen } from '@testing-library/react';
 import { useIsResponsiveLayoutEnabled } from '@finos/legend-art';
 import { unitTest } from '@finos/legend-shared/test';
@@ -28,6 +28,10 @@ import { ApplicationFrameworkProvider } from '../ApplicationFrameworkProvider.js
 import { TEST__BrowserEnvironmentProvider } from '../__test-utils__/BrowserEnvironmentTestUtils.js';
 
 const RESPONSIVE_LAYOUT_CLASS_NAME = 'legend-responsive';
+const RESPONSIVE_VIEWPORT_CONTENT =
+  'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content';
+const LOCKED_VIEWPORT_CONTENT =
+  'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
 
 class TestApplicationConfig extends LegendApplicationConfig {
   override getDefaultApplicationStorageKey(): string {
@@ -40,6 +44,18 @@ const ResponsiveLayoutState: React.FC = () => (
     {useIsResponsiveLayoutEnabled() ? 'enabled' : 'disabled'}
   </div>
 );
+
+const getViewportTags = (): HTMLMetaElement[] =>
+  Array.from(
+    document.head.querySelectorAll<HTMLMetaElement>('meta[name="viewport"]'),
+  );
+
+const addViewportTag = (content: string): HTMLMetaElement => {
+  const tag = document.createElement('meta');
+  tag.name = 'viewport';
+  tag.content = content;
+  return document.head.appendChild(tag);
+};
 
 const renderApplication = async (options: {
   simple?: boolean;
@@ -94,6 +110,39 @@ describe('Responsive layout in the application framework', () => {
       expect(
         document.body.classList.contains(RESPONSIVE_LAYOUT_CLASS_NAME),
       ).toBe(true);
+    },
+  );
+});
+
+describe('Viewport meta tag in the application framework', () => {
+  afterEach(() => {
+    getViewportTags().forEach((tag) => tag.remove());
+  });
+
+  test(unitTest('Is left as the page serves it by default'), async () => {
+    const servedTag = addViewportTag(LOCKED_VIEWPORT_CONTENT);
+    await renderApplication({});
+    expect(getViewportTags()).toEqual([servedTag]);
+    expect(servedTag.content).toBe(LOCKED_VIEWPORT_CONTENT);
+  });
+
+  test(
+    unitTest('Follows the device width with the responsive layout'),
+    async () => {
+      const servedTag = addViewportTag(LOCKED_VIEWPORT_CONTENT);
+      await renderApplication({ enableResponsiveLayout: true });
+      expect(getViewportTags()).toEqual([servedTag]);
+      expect(servedTag.content).toBe(RESPONSIVE_VIEWPORT_CONTENT);
+    },
+  );
+
+  test(
+    unitTest('Is added with the responsive layout when the page has none'),
+    async () => {
+      await renderApplication({ simple: true, enableResponsiveLayout: true });
+      expect(getViewportTags().map((tag) => tag.content)).toEqual([
+        RESPONSIVE_VIEWPORT_CONTENT,
+      ]);
     },
   );
 });

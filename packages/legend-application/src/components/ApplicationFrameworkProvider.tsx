@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import {
   ApplicationComponentFrameworkProvider,
@@ -22,6 +22,21 @@ import {
 } from './ApplicationComponentFrameworkProvider.js';
 import { useApplicationStore } from './ApplicationStoreProvider.js';
 import { useApplicationPlatform } from './ApplicationPlatformProvider.js';
+
+const RESPONSIVE_VIEWPORT_CONTENT =
+  'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content';
+
+/**
+ * Points the viewport meta tag at the device width, adding the tag when the
+ * page has none, without locking pinch zoom.
+ */
+const applyResponsiveViewport = (): void => {
+  const viewport =
+    document.head.querySelector<HTMLMetaElement>('meta[name="viewport"]') ??
+    document.head.appendChild(document.createElement('meta'));
+  viewport.name = 'viewport';
+  viewport.content = RESPONSIVE_VIEWPORT_CONTENT;
+};
 
 export const ApplicationFrameworkProvider = observer(
   (props: {
@@ -42,6 +57,12 @@ export const ApplicationFrameworkProvider = observer(
     } = props;
     const platform = useApplicationPlatform();
     const applicationStore = useApplicationStore();
+
+    useLayoutEffect(() => {
+      if (enableResponsiveLayout) {
+        applyResponsiveViewport();
+      }
+    }, [enableResponsiveLayout]);
 
     useEffect(() => {
       applicationStore

@@ -32,7 +32,6 @@ import type { LegendMarketplaceApplicationStore } from '../stores/LegendMarketpl
 import { LegendMarketplaceWebApplication } from './LegendMarketplaceWebApplication.js';
 import { Core_LegendMarketplace_LegendApplicationPlugin } from './extensions/Core_LegendMarketplace_LegendApplicationPlugin.js';
 import { Core_DataProductDataAccess_LegendApplicationPlugin } from '@finos/legend-extension-dsl-data-product';
-import { applyResponsiveViewport } from '../__lib__/LegendMarketplaceResponsiveLayout.js';
 
 export class LegendMarketplace extends LegendApplication {
   declare config: LegendMarketplaceApplicationConfig;
@@ -59,9 +58,6 @@ export class LegendMarketplace extends LegendApplication {
   async loadApplication(
     applicationStore: LegendMarketplaceApplicationStore,
   ): Promise<void> {
-    if (this.config.options.TEMPORARY__enableResponsiveLayout) {
-      applyResponsiveViewport();
-    }
     createRoot(getApplicationRootElement()).render(
       <ApplicationStoreProvider store={applicationStore}>
         <LegendMarketplaceWebApplication
