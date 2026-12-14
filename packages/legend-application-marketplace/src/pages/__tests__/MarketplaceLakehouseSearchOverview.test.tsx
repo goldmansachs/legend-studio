@@ -308,18 +308,17 @@ describe('MarketplaceLakehouseSearchOverview', () => {
       screen.queryByText('A Lakehouse-scoped data API used for entitlements.'),
     ).toBeNull();
     fireEvent.mouseOver(
-      dataProducts.getByLabelText(
-        'A Lakehouse-scoped data API used for entitlements.',
-      ),
+      dataProducts.getByRole('img', { name: 'Data Products details' }),
     );
     expect((await screen.findByRole('tooltip')).textContent).toBe(
       'A Lakehouse-scoped data API used for entitlements.',
     );
 
     expect(
-      within(getColumn('Data Spaces')).getByLabelText(
-        "The firm's data-domain artifact for business concepts.",
-      ),
+      within(getColumn('Data Spaces')).getByRole('img', {
+        name: 'Data Spaces details',
+        description: "The firm's data-domain artifact for business concepts.",
+      }),
     ).toBeDefined();
   });
 

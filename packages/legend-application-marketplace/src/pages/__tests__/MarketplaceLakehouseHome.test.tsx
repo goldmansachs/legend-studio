@@ -25,6 +25,9 @@ import type { HomePageBannerConfig } from '../../application/LegendMarketplaceAp
 import { LegendMarketplaceUserDataHelper } from '../../__lib__/LegendMarketplaceUserDataHelper.js';
 import { createSpy } from '@finos/legend-shared/test';
 import type { TrendingDataProductEntry } from '@finos/legend-server-marketplace';
+// NOTE: Swiper fills in a `matchMedia` stub with no listeners on the jsdom
+// window, which the media queries of the search mode info icons need.
+import '@finos/legend-dev-utils/jest/mockMatchMedia';
 
 jest.mock('react-oidc-context', () => {
   const { MOCK__reactOIDCContext } = jest.requireActual<{

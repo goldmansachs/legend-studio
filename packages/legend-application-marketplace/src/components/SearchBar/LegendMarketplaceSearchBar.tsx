@@ -29,7 +29,12 @@ import {
   Typography,
   type TextFieldProps,
 } from '@mui/material';
-import { clsx, SearchIcon, TuneIcon } from '@finos/legend-art';
+import {
+  clsx,
+  InfoHintTouchDisplay,
+  SearchIcon,
+  TuneIcon,
+} from '@finos/legend-art';
 import { observer } from 'mobx-react-lite';
 import { LegendMarketplaceInfoTooltip } from '../InfoTooltip/LegendMarketplaceInfoTooltip.js';
 import { LegendMarketplaceTelemetryHelper } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
@@ -106,7 +111,12 @@ const SearchModeToggleMenuItem: React.FC<{
       }
       label={
         <>
-          {option.label} <LegendMarketplaceInfoTooltip title={option.tooltip} />
+          {option.label}{' '}
+          <LegendMarketplaceInfoTooltip
+            title={option.tooltip}
+            label={`${option.label} details`}
+            touchDisplay={InfoHintTouchDisplay.INLINE}
+          />
         </>
       }
     />

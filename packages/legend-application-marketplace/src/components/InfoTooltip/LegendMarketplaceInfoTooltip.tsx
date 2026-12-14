@@ -14,26 +14,22 @@
  * limitations under the License.
  */
 
-import { clsx, InfoCircleIcon } from '@finos/legend-art';
-import { Tooltip } from '@mui/material';
+import { clsx, InfoHint, type InfoHintTouchDisplay } from '@finos/legend-art';
 
 export const LegendMarketplaceInfoTooltip = (props: {
   title: string;
+  label: string;
+  touchDisplay?: InfoHintTouchDisplay | undefined;
   className?: string | undefined;
 }) => {
-  const { title, className } = props;
+  const { title, label, touchDisplay, className } = props;
 
   return (
-    <Tooltip
+    <InfoHint
       className={clsx('legend-marketplace__info-tooltip__icon', className)}
-      title={title}
-      slotProps={{
-        tooltip: {
-          className: 'legend-marketplace__info-tooltip__content',
-        },
-      }}
-    >
-      <InfoCircleIcon />
-    </Tooltip>
+      details={title}
+      label={label}
+      touchDisplay={touchDisplay}
+    />
   );
 };

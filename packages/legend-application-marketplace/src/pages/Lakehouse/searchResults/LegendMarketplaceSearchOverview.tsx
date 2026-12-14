@@ -196,7 +196,10 @@ const SearchOverviewColumn = observer(
           <span>
             {isLoading || hasFailed ? title : `${totalItems} ${title}`}
           </span>
-          <LegendMarketplaceInfoTooltip title={description} />
+          <LegendMarketplaceInfoTooltip
+            title={description}
+            label={`${title} details`}
+          />
         </Typography>
         {renderBody()}
       </section>
