@@ -58,6 +58,24 @@ describe(unitTest('Protected pages after a sign out in this tab'), () => {
     expect(window.sessionStorage.length).toBe(0);
   });
 
+  test('stop showing the signed-out page once the user is signed in again', async () => {
+    const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore();
+    MOCK__baseStore.setSignedOutLocally(true);
+    const { renderResult } =
+      await TEST__setUpMarketplaceLakehouse(MOCK__baseStore);
+
+    await waitFor(() => expect(MOCK__baseStore.isSignedOutLocally).toBe(false));
+    expect(window.sessionStorage.length).toBe(0);
+    renderResult.unmount();
+
+    jest.replaceProperty(useAuth(), 'isAuthenticated', false);
+    await TEST__setUpMarketplaceLakehouse(MOCK__baseStore);
+
+    expect(
+      screen.queryByRole('heading', { name: SIGNED_OUT_TITLE }),
+    ).toBeNull();
+  });
+
   test('stay visible to a user who is still signed in', async () => {
     const MOCK__baseStore = await TEST__provideMockLegendMarketplaceBaseStore();
     MOCK__baseStore.setSignedOutLocally(true);

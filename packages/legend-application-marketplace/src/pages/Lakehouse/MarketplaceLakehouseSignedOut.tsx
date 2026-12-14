@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import type React from 'react';
+import { useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { Button } from '@mui/material';
 import { useAuth } from 'react-oidc-context';
@@ -44,13 +44,19 @@ export const MarketplaceLakehouseSignedOut = observer(() => {
 });
 
 /**
- * Shows the signed-out page instead of a protected page while this tab is signed out,
- * so the protected page does not start a sign in on its own.
+ * Shows the signed-out page instead of a protected page while this tab is signed out, so the
+ * protected page does not start a sign in on its own; any sign in clears the mark.
  */
 export const withLocalSignOutGate = (ProtectedPage: React.FC): React.FC => {
   const LocalSignOutGate = observer(() => {
     const marketplaceBaseStore = useLegendMarketplaceBaseStore();
     const auth = useAuth();
+
+    useEffect(() => {
+      if (auth.isAuthenticated && marketplaceBaseStore.isSignedOutLocally) {
+        marketplaceBaseStore.setSignedOutLocally(false);
+      }
+    }, [auth.isAuthenticated, marketplaceBaseStore]);
 
     return marketplaceBaseStore.isSignedOutLocally && !auth.isAuthenticated ? (
       <MarketplaceLakehouseSignedOut />
