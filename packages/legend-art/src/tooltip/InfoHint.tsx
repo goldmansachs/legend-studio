@@ -38,7 +38,7 @@ export enum InfoHintTouchDisplay {
 export const InfoHint: React.FC<{
   /** What the hint explains. */
   details: React.ReactNode;
-  /** The accessible name of the toggle, e.g. "Scope details". */
+  /** The accessible name of the icon or the toggle, e.g. "Scope details". */
   label: string;
   /** Set on the icon, or on the toggle on coarse pointers. */
   className?: string | undefined;
@@ -57,8 +57,14 @@ export const InfoHint: React.FC<{
 
   if (!isCoarsePointer) {
     return (
-      <Tooltip className={clsx('info-hint__icon', className)} title={details}>
-        <InfoCircleIcon />
+      <Tooltip
+        className={clsx('info-hint__icon', className)}
+        title={details}
+        describeChild={true}
+      >
+        <span tabIndex={0} role="img" aria-label={label}>
+          <InfoCircleIcon />
+        </span>
       </Tooltip>
     );
   }

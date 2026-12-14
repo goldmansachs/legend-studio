@@ -15,7 +15,7 @@
  */
 
 import { afterEach, describe, expect, test } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { guaranteeNonNullable } from '@finos/legend-shared';
 import { unitTest } from '@finos/legend-shared/test';
 import { setPointer } from '@finos/legend-dev-utils/jest/mockMatchMedia';
@@ -60,25 +60,42 @@ afterEach(() => {
 
 describe(unitTest('InfoHint'), () => {
   test('keeps the tooltip icon on a fine pointer', () => {
-    const { container } = renderHint({
-      enableResponsiveLayout: true,
-      pointer: 'fine',
-    });
+    renderHint({ enableResponsiveLayout: true, pointer: 'fine' });
 
     expect(screen.queryByRole('button', { name: LABEL })).toBeNull();
     expect(screen.queryByText(DETAILS)).toBeNull();
-    expect(container.querySelector(`svg.${ICON_CLASS_NAME}`)).not.toBeNull();
+    expect(
+      screen
+        .getByRole('img', { name: LABEL })
+        .classList.contains(ICON_CLASS_NAME),
+    ).toBe(true);
+  });
+
+  test('opens the tooltip when the keyboard focuses the icon on a fine pointer', async () => {
+    renderHint({ enableResponsiveLayout: true, pointer: 'fine' });
+
+    const icon = screen.getByRole('img', { name: LABEL });
+    act(() => icon.focus());
+
+    const tooltip = await screen.findByRole('tooltip');
+    expect(document.activeElement).toBe(icon);
+    expect(tooltip.textContent).toBe(DETAILS);
+    expect(icon.getAttribute('aria-describedby')).toBe(tooltip.id);
   });
 
   test('keeps the tooltip icon on a coarse pointer while the responsive layout is off', () => {
-    const { container } = renderHint({
+    renderHint({
       enableResponsiveLayout: false,
       pointer: 'coarse',
       touchDisplay: InfoHintTouchDisplay.NONE,
     });
 
     expect(screen.queryByRole('button', { name: LABEL })).toBeNull();
-    expect(container.querySelector(`svg.${ICON_CLASS_NAME}`)).not.toBeNull();
+    expect(
+      screen
+        .getByRole('img', { name: LABEL })
+        .classList.contains(ICON_CLASS_NAME),
+    ).toBe(true);
   });
 
   test('expands and collapses the details on tap on a coarse pointer', () => {
