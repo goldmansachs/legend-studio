@@ -26,9 +26,8 @@ import {
 } from '@mui/material';
 import { useAuth } from 'react-oidc-context';
 import { CloseIcon } from '@finos/legend-art';
-import { matchPath } from '@finos/legend-application/browser';
 import { useLegendMarketplaceBaseStore } from '../../application/providers/LegendMarketplaceFrameworkProvider.js';
-import { LEGEND_MARKETPLACE_ROUTE_PATTERN } from '../../__lib__/LegendMarketplaceNavigation.js';
+import { isFeedbackHiddenRoute } from '../../__lib__/LegendMarketplaceNavigation.js';
 import { LEGEND_MARKETPLACE_TEST_ID } from '../../__lib__/LegendMarketplaceTesting.js';
 import { toggleMarketplaceColorTheme } from '../../__lib__/LegendMarketplaceColorTheme.js';
 import { signOut } from '../../__lib__/LegendMarketplaceSignOut.js';
@@ -37,12 +36,6 @@ import {
   isSelectedPage,
   selectPage,
 } from './LegendMarketplaceHeaderHelper.js';
-
-const FEEDBACK_HIDDEN_ROUTES = [
-  LEGEND_MARKETPLACE_ROUTE_PATTERN.DATA_PRODUCT,
-  LEGEND_MARKETPLACE_ROUTE_PATTERN.SDLC_DATA_PRODUCT,
-  LEGEND_MARKETPLACE_ROUTE_PATTERN.LEGACY_DATA_PRODUCT,
-];
 
 export const LegendMarketplaceMobileNavDrawer = observer(
   (props: {
@@ -60,10 +53,8 @@ export const LegendMarketplaceMobileNavDrawer = observer(
 
     const isDarkMode =
       !applicationStore.layoutService.TEMPORARY__isLightColorThemeEnabled;
-    const currentLocation =
-      applicationStore.navigationService.navigator.getCurrentLocation();
-    const showFeedback = FEEDBACK_HIDDEN_ROUTES.every(
-      (route) => matchPath(route, currentLocation) === null,
+    const showFeedback = !isFeedbackHiddenRoute(
+      applicationStore.navigationService.navigator.getCurrentLocation(),
     );
 
     return (

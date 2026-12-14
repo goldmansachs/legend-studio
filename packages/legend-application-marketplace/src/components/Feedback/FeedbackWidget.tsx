@@ -16,6 +16,7 @@
 
 import { observer } from 'mobx-react-lite';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { IconButton, Popover } from '@mui/material';
 import {
   ChatIcon,
@@ -30,7 +31,10 @@ import { assertErrorThrown, LogEvent } from '@finos/legend-shared';
 import { useLegendMarketplaceBaseStore } from '../../application/providers/LegendMarketplaceFrameworkProvider.js';
 import { LegendMarketplaceTelemetryHelper } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
 import { LEGEND_MARKETPLACE_APP_EVENT } from '../../__lib__/LegendMarketplaceAppEvent.js';
-import { LEGEND_MARKETPLACE_LAKEHOUSE_SEARCH_RESULTS_QUERY_PARAM_TOKEN } from '../../__lib__/LegendMarketplaceNavigation.js';
+import {
+  LEGEND_MARKETPLACE_LAKEHOUSE_SEARCH_RESULTS_QUERY_PARAM_TOKEN,
+  isFeedbackHiddenRoute,
+} from '../../__lib__/LegendMarketplaceNavigation.js';
 import type { FeedbackRequest } from '@finos/legend-server-marketplace';
 
 const MAX_SUGGESTION_LENGTH = 1000;
@@ -54,6 +58,7 @@ export const FeedbackWidget = observer(() => {
   const baseStore = useLegendMarketplaceBaseStore();
   const applicationStore = baseStore.applicationStore;
   const isCompactLayout = useIsCompactLayout();
+  const location = useLocation();
 
   const isOpen = baseStore.isFeedbackWidgetOpen;
   const [rating, setRating] = useState(0);
@@ -224,6 +229,10 @@ export const FeedbackWidget = observer(() => {
 
   const isSubmitDisabled =
     rating === 0 || submissionState === FeedbackWidgetState.SUBMITTING;
+
+  if (isFeedbackHiddenRoute(location.pathname)) {
+    return null;
+  }
 
   return (
     <div

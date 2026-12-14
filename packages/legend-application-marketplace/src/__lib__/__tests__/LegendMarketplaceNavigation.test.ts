@@ -22,6 +22,7 @@ import {
   generateSearchOverviewRoute,
   generateSearchResultsRouteForMode,
   generateLakehouseSearchResultsRoute,
+  isFeedbackHiddenRoute,
 } from '../LegendMarketplaceNavigation.js';
 import { MarketplaceSearchMode } from '../LegendMarketplaceSearchMode.js';
 
@@ -133,5 +134,27 @@ describe(unitTest('generateLakehouseSearchResultsRoute'), () => {
     expect(generateLakehouseSearchResultsRoute('orders', false, [])).toBe(
       '/dataSpace/results?query=orders',
     );
+  });
+});
+
+describe(unitTest('Feedback entry'), () => {
+  test('is hidden on data product and data space pages', () => {
+    expect(isFeedbackHiddenRoute('/dataProduct/deployed/EXAMPLE/1')).toBe(true);
+    expect(
+      isFeedbackHiddenRoute(
+        '/dataProduct/com.example:product:1.0.0/model::Example',
+      ),
+    ).toBe(true);
+    expect(
+      isFeedbackHiddenRoute(
+        '/dataspace/com.example:space:1.0.0/model::Example',
+      ),
+    ).toBe(true);
+  });
+
+  test('is shown on other pages', () => {
+    expect(isFeedbackHiddenRoute('/')).toBe(false);
+    expect(isFeedbackHiddenRoute('/dataProduct/results')).toBe(false);
+    expect(isFeedbackHiddenRoute('/dataSpace/results')).toBe(false);
   });
 });

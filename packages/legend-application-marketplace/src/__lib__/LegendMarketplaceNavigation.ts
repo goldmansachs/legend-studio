@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { generatePath } from '@finos/legend-application/browser';
+import { generatePath, matchPath } from '@finos/legend-application/browser';
 import type { DataProductAccessType } from '@finos/legend-graph';
 import {
   addQueryParametersToUrl,
@@ -161,6 +161,21 @@ export const LEGEND_MARKETPLACE_ROUTE_PATTERN = Object.freeze({
 });
 
 export const TEMP_LEGACY_DATA_SPACE_PATH_PREFIX = '/dataProduct/legacy/';
+
+const FEEDBACK_HIDDEN_ROUTE_PATTERNS = [
+  LEGEND_MARKETPLACE_ROUTE_PATTERN.DATA_PRODUCT,
+  LEGEND_MARKETPLACE_ROUTE_PATTERN.SDLC_DATA_PRODUCT,
+  LEGEND_MARKETPLACE_ROUTE_PATTERN.LEGACY_DATA_PRODUCT,
+];
+
+/**
+ * Whether the page at `pathname` hides the feedback entry: on data product and
+ * data space pages, the AI chat launcher takes its place.
+ */
+export const isFeedbackHiddenRoute = (pathname: string): boolean =>
+  FEEDBACK_HIDDEN_ROUTE_PATTERNS.some(
+    (pattern) => matchPath(pattern, pathname) !== null,
+  );
 
 export const generateMcpServerRoute = (mcpServerName: string): string =>
   generatePath(LEGEND_MARKETPLACE_ROUTE_PATTERN.MCP_SERVER, {
