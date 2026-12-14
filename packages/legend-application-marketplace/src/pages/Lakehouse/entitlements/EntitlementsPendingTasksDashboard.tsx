@@ -92,6 +92,7 @@ import {
   getAccessRequestRequester,
   getPendingTaskTargetUser,
   PendingTaskTargetUserRenderer,
+  RequesterRenderer,
   useSelectedViewerState,
   useGetDataProductUrl,
 } from '../../../utils/EntitlementsUtils.js';
@@ -622,26 +623,16 @@ export const EntitlementsPendingTasksDashboard = observer(
           },
           cellRenderer: (
             params: DataGridCellRendererParams<V1_PendingTaskRecord>,
-          ) => {
-            const contractId = params.data?.accessRequestId;
-            const requester = pendingTaskContracts.find(
-              (c) => c.guid === contractId,
-            )?.createdBy;
-            return requester ? (
-              <UserRenderer
-                userId={requester}
-                applicationStore={marketplaceBaseStore.applicationStore}
-                userSearchService={marketplaceBaseStore.userSearchService}
-                options={{
-                  disableOnClick: true,
-                  className:
-                    'marketplace-lakehouse-entitlements__grid__user-display',
-                }}
-              />
-            ) : (
-              <>Unknown</>
-            );
-          },
+          ) => (
+            <RequesterRenderer
+              userId={
+                pendingTaskContracts.find(
+                  (c) => c.guid === params.data?.accessRequestId,
+                )?.createdBy
+              }
+              dashboardState={dashboardState}
+            />
+          ),
         },
         {
           minWidth: 50,
@@ -701,12 +692,7 @@ export const EntitlementsPendingTasksDashboard = observer(
           valueGetter: (params) => params.data?.accessRequestId ?? 'Unknown',
         },
       ],
-      [
-        dashboardState,
-        marketplaceBaseStore.applicationStore,
-        marketplaceBaseStore.userSearchService,
-        pendingTaskContracts,
-      ],
+      [dashboardState, pendingTaskContracts],
     );
 
     const privilegeManagerColDefs: DataGridColumnDefinition<V1_PendingTaskRecord>[] =

@@ -480,15 +480,14 @@ const getEntitlementsRowRequester = (
     ? (getContractData(row)?.createdBy ?? getRequestData(row)?.createdBy)
     : undefined;
 
-const RequesterRenderer = (props: {
-  row: EntitlementsRow | undefined;
+export const RequesterRenderer = (props: {
+  userId: string | undefined;
   dashboardState: EntitlementsDashboardState;
 }): React.ReactNode => {
-  const { row, dashboardState } = props;
-  const requester = getEntitlementsRowRequester(row);
-  return requester ? (
+  const { userId, dashboardState } = props;
+  return userId ? (
     <UserRenderer
-      userId={requester}
+      userId={userId}
       applicationStore={
         dashboardState.lakehouseEntitlementsStore.applicationStore
       }
@@ -559,7 +558,10 @@ export const getEntitlementsRowCards = (
         {
           label: EntitlementsColumnHeader.REQUESTER,
           value: (
-            <RequesterRenderer row={row} dashboardState={dashboardState} />
+            <RequesterRenderer
+              userId={getEntitlementsRowRequester(row)}
+              dashboardState={dashboardState}
+            />
           ),
         },
         ...getFields(row),
@@ -625,7 +627,10 @@ export const getCommonEntitlementsColDefs = (
     valueGetter: (params) =>
       getEntitlementsRowRequester(params.data) ?? UNKNOWN,
     cellRenderer: (params: DataGridCellRendererParams<EntitlementsRow>) => (
-      <RequesterRenderer row={params.data} dashboardState={dashboardState} />
+      <RequesterRenderer
+        userId={getEntitlementsRowRequester(params.data)}
+        dashboardState={dashboardState}
+      />
     ),
   },
   {

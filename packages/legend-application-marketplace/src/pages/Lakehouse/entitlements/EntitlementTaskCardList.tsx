@@ -19,7 +19,6 @@ import type {
   V1_PendingTaskRecord,
 } from '@finos/legend-graph';
 import { InfoHintTouchDisplay } from '@finos/legend-art';
-import { UserRenderer } from '@finos/legend-extension-dsl-data-product';
 import { observer } from 'mobx-react-lite';
 import type { EntitlementsDashboardState } from '../../../stores/lakehouse/entitlements/EntitlementsDashboardState.js';
 import {
@@ -27,7 +26,7 @@ import {
   ConsumerTypeRenderer,
   EntitlementsColumnHeader,
   PendingTaskTargetUserRenderer,
-  UNKNOWN,
+  RequesterRenderer,
   getAccessRequestAccessPointGroup,
   getAccessRequestBusinessJustification,
   getAccessRequestConsumerType,
@@ -74,8 +73,7 @@ export const EntitlementTaskCardList = observer(
       emptyMessage,
       onOpen,
     } = props;
-    const { applicationStore, marketplaceBaseStore } =
-      dashboardState.lakehouseEntitlementsStore;
+    const { applicationStore } = dashboardState.lakehouseEntitlementsStore;
     const plugins = applicationStore.pluginManager.getApplicationPlugins();
     const getContract = (
       task: V1_PendingTaskRecord,
@@ -93,7 +91,6 @@ export const EntitlementTaskCardList = observer(
         const dataProduct = getAccessRequestDataProduct(contract);
         const accessPointGroup = getAccessRequestAccessPointGroup(contract);
         const targetUser = getPendingTaskTargetUser(task, contract, plugins);
-        const requester = contract?.createdBy;
         const dateCreated = getAccessRequestDateCreated(contract);
         const businessJustification =
           getAccessRequestBusinessJustification(contract);
@@ -133,15 +130,11 @@ export const EntitlementTaskCardList = observer(
               },
               {
                 label: EntitlementsColumnHeader.REQUESTER,
-                value: requester ? (
-                  <UserRenderer
-                    userId={requester}
-                    applicationStore={applicationStore}
-                    userSearchService={marketplaceBaseStore.userSearchService}
-                    options={{ disableOnClick: true }}
+                value: (
+                  <RequesterRenderer
+                    userId={contract?.createdBy}
+                    dashboardState={dashboardState}
                   />
-                ) : (
-                  UNKNOWN
                 ),
               },
               {
