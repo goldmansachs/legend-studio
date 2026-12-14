@@ -31,6 +31,7 @@ import {
   TAXONOMY_UNDEFINED_NODE_ID,
   SOURCE_FILTER_COUNT_KEY,
   getDataProductLicenseTooltip,
+  getDisplayedSearchResultsViewMode,
 } from '../lakehouse/LegendMarketplaceSearchResultsStore.js';
 import type { LegendMarketplaceBaseStore } from '../LegendMarketplaceBaseStore.js';
 import { LegendMarketplaceTelemetryHelper } from '../../__lib__/LegendMarketplaceTelemetryHelper.js';
@@ -593,6 +594,18 @@ describe('LegendMarketplaceSearchResultsStore - ViewMode', () => {
 
     store.setViewMode(SearchResultsViewMode.TILE);
     expect(store.viewMode).toBe(SearchResultsViewMode.TILE);
+  });
+
+  test('phones display the grid view as a list and keep the other views', () => {
+    expect(
+      getDisplayedSearchResultsViewMode(SearchResultsViewMode.GRID, true),
+    ).toBe(SearchResultsViewMode.LIST);
+    expect(
+      getDisplayedSearchResultsViewMode(SearchResultsViewMode.GRID, false),
+    ).toBe(SearchResultsViewMode.GRID);
+    expect(
+      getDisplayedSearchResultsViewMode(SearchResultsViewMode.TILE, true),
+    ).toBe(SearchResultsViewMode.TILE);
   });
 });
 

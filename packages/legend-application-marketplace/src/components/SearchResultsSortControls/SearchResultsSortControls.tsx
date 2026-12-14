@@ -26,9 +26,9 @@ import {
 import { FormControl, IconButton, MenuItem, Select } from '@mui/material';
 import {
   DataProductSort,
+  getDisplayedSearchResultsViewMode,
   SearchResultsViewMode,
 } from '../../stores/lakehouse/LegendMarketplaceSearchResultsStore.js';
-import { useDisplayedSearchResultsViewMode } from '../SearchResultsCardGrid/SearchResultsCardGrid.js';
 
 /** The sort dropdown's placeholder option is not itself a sort value. */
 type SortSelectValue = DataProductSort | 'Sort';
@@ -57,7 +57,10 @@ export const SearchResultsSortControls: React.FC<{
     onSortChange,
   }) => {
     const isPhone = useIsPhoneLayout();
-    const displayedViewMode = useDisplayedSearchResultsViewMode(viewMode);
+    const displayedViewMode = getDisplayedSearchResultsViewMode(
+      viewMode,
+      isPhone,
+    );
     const showGridToggle = onGridViewClick !== undefined && !isPhone;
 
     return (

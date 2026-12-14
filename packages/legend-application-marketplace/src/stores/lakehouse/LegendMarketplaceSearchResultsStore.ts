@@ -183,6 +183,18 @@ export const getItemsPerPageOnViewModeChange = (
   return itemsPerPage;
 };
 
+/**
+ * The view mode to render: phones show the grid view as a list, without changing
+ * the view mode the user chose or its persisted setting.
+ */
+export const getDisplayedSearchResultsViewMode = (
+  viewMode: SearchResultsViewMode,
+  isPhone: boolean,
+): SearchResultsViewMode =>
+  isPhone && viewMode === SearchResultsViewMode.GRID
+    ? SearchResultsViewMode.LIST
+    : viewMode;
+
 /** The view mode a raw value (e.g. from the URL) stands for, if it is one. */
 export const parseSearchResultsViewMode = (
   value: string | null | undefined,
